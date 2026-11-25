@@ -1,0 +1,72 @@
+# Plan maestro · Detector de Subsidios Colombia
+
+Propuesta para aprobación · 25 de noviembre de 2026
+
+## Objetivo y alcance
+
+Centralizar oportunidades públicas colombianas verificables y ayudar a cada persona a identificar coincidencias con requisitos oficiales. Empezar con fuentes nacionales y ampliar a Medellín y Antioquia. La experiencia pública será anónima, accesible, responsive, en español de Colombia y ligera para conexiones lentas.
+
+El catálogo distinguirá subsidios no reembolsables, transferencias, becas, créditos, créditos condonables, descuentos, formación gratuita, convocatorias competitivas, beneficios sujetos a selección y programas permanentes. Las categorías abarcan vivienda, educación y becas, empleo, emprendimiento, agricultura y desarrollo rural, alimentación, transferencias, adultos mayores, juventud, familias, discapacidad, víctimas, formación tecnológica, cultura, deporte, conectividad, servicios públicos, financiamiento y programas municipales.
+
+## Diseño propuesto
+
+Una aplicación Next.js App Router con TypeScript estricto, React, Tailwind y componentes shadcn/ui según se necesiten. PostgreSQL en Neon, Drizzle para esquema y migraciones, Zod para contratos y formularios. Recolección TypeScript en el mismo repositorio mediante fetch y Cheerio. Playwright se reserva para E2E y para fuentes que lo requieran y admitan. Para PDF textual se evaluará pdfjs-dist con fixtures; documentos escaneados pasan a revisión. Extracción determinista mediante selectores, diccionarios, patrones y validaciones. Ninguna dependencia de IA de pago.
+
+La cadena será fuente registrada → adaptador → normalización y evidencia → reconciliación y versión → repositorio de lectura → directorio, ficha, calendario, territorio y asistente. La sincronización será incremental y reanudable. Los cambios ambiguos quedan en revisión. Ver [arquitectura](docs/ARCHITECTURE.md), [modelo de datos](docs/DATABASE.md) e [inventario de fuentes](docs/DATA_SOURCES.md).
+
+Entorno previsto: DATABASE_URL para persistencia, DATABASE_URL_UNPOOLED si las migraciones lo requieren, SOCRATA_APP_TOKEN opcional, CRON_SECRET solo para un endpoint programado y variables AUTH_* cuando se active administración. Ver [configuración](docs/ENVIRONMENT.md).
+
+## Fases, dependencias y aceptación
+
+Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEADO. Cada fila tiene un criterio observable.
+
+| ID | Trabajo | Depende de | Estado | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| F0.1 | Inspeccionar Git y presencia de archivos de entorno | — | COMPLETADO | Inventario y destino de publicación registrados en PROGRESS.md |
+| F0.2 | Probar fuentes piloto, revisar reutilización y cuotas | F0.1 | COMPLETADO | Evidencia de acceso, límites y pendientes documentados |
+| F0.3 | Elaborar plan, arquitectura, datos y traspaso | F0.2 | COMPLETADO | Documentos enlazados con criterios y dependencias |
+| F0.4 | Aprobar plan maestro | F0.3 | BLOQUEADO | Aprobación explícita del usuario |
+| F0.5 | Publicar documentación | F0.3 | BLOQUEADO | URL autorizada y SHA verificado en remoto |
+| F1.1 | Esqueleto Next.js, TS, Tailwind, lint, Vitest y Playwright | F0.4 | PENDIENTE | Lockfile, scripts, versiones compatibles y arranque reproducible |
+| F1.2 | Configuración Neon/Drizzle y migración inicial | F1.1 | PENDIENTE | Migración en base de prueba y ejemplo de entorno sin secretos |
+| F1.3 | Inicio, navegación y rutas públicas con estados vacíos | F1.1 | PENDIENTE | Esqueleto accesible en móvil, con rutas y E2E de navegación |
+| F2.1 | Registro de fuentes, transporte y adaptadores nacionales | F1.2 | PENDIENTE | Dos fuentes nacionales de programas si superan política y estabilidad, más SUIT como referencia de trámites |
+| F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | PENDIENTE | Datos reales trazables, reintentos acotados y repetición sin duplicados |
+| F3.1 | Directorio y ficha | F2.2, F1.3 | PENDIENTE | Búsqueda, orden, paginación y filtros por nombre, entidad, categoría, tipo, población, territorio, estado y fechas. Fichas con procedencia y campos desconocidos visibles |
+| F4.1 | Requisitos estructurados y motor determinista | F3.1 | PENDIENTE | Casos positivos, negativos, omitidos y contradictorios con explicación por requisito |
+| F4.2 | Asistente público | F4.1 | PENDIENTE | Progreso, omisión de preguntas y resultados sin cuentas, almacenamiento ni trazas de respuestas |
+| F5.1 | Cambios, estados e historial público | F2.2, F3.1 | PENDIENTE | Detecta altas, aperturas, prórrogas, cierres, cambios de requisitos, montos y cobertura mediante evidencia |
+| F6.1 | Pilotos territoriales Medellín y Antioquia | F5.1 | PENDIENTE | Coberturas comprobadas con códigos territoriales y dos decisiones de admisión documentadas |
+| F7.1 | Calendario, guías y páginas de territorio | F6.1, F3.1 | PENDIENTE | Fechas Colombia, vigencia confirmada diferenciada, pasos con evidencia y páginas solo donde haya datos |
+| F7.2 | Verificación de enlaces oficiales y autorizados | F3.1 | PENDIENTE | Destinos identificados, aviso para enlaces sin verificar y manejo seguro de redirecciones |
+| F8.1 | Programación, observabilidad y límites de gasto | F5.1 | PENDIENTE | Ejecución autónoma, aislamiento de errores, carga medida y recuperación por checkpoint |
+| F8.2 | Administración y ejecución manual | F8.1 | PENDIENTE | Acceso restringido, historial de ejecuciones y cola de revisión |
+| F9.1 | Despliegue y verificación de producción | F7.1, F7.2, F8.2 | PENDIENTE | Cuotas y términos confirmados, aplicación y sincronización comprobadas en producción |
+
+### Alcance de los recorridos
+
+- Inicio con búsqueda, acceso al asistente, categorías, novedades, cierres próximos y explorador.
+- Ficha con entidad, descripción, valor, cobertura, población, requisitos, documentos, fechas, estado, pasos, costos oficiales, contacto institucional, fuente, última verificación e historial.
+- Asistente con rangos de edad e ingresos, territorio, empleo, educación, Sisbén opcional, intereses de vivienda, educación, emprendimiento y agricultura, y preguntas adicionales justificadas. Nunca solicita cédula, documentos, credenciales ni datos bancarios.
+- Calendario con aperturas, cierres próximos, permanentes y fechas aún pendientes. Guías enlazan al canal oficial de inscripción.
+- Administración con estado por fuente, última ejecución, errores, conteos, cambios, verificación pendiente y disparo manual. El trabajo programado funciona sin intervención administrativa.
+
+## Pruebas y salida por fase
+
+Después de cada tarea de código, ejecutar las pruebas relacionadas, ESLint y tipos. Al cerrar cada fase de implementación ejecutar npm run test, npm run lint, npm run typecheck, npm run build y los E2E aplicables. Una falla de build impide avanzar. En fase 0 validar enlaces internos, formato Git y resultados de sondas; todavía no existe paquete npm.
+
+Vitest cubrirá extracción, normalización, clasificación, duplicados, diferencias, zona horaria y vencimientos, reglas, requisitos incompletos, territorios, validación, sincronización y fallos. Integración en Postgres aislado cubrirá migraciones, transacciones, concurrencia y reintentos. Playwright cubrirá búsqueda y filtros, detalle, omisiones y resultados del asistente, calendario, móvil y autorización. Las fixtures viven solo en pruebas.
+
+## Riesgos y alternativas
+
+| Riesgo | Tratamiento |
+| --- | --- |
+| Licencia o automatización incierta | Habilitar por fuente tras revisar política y licencia. Usar enlaces y metadatos permitidos o una fuente equivalente |
+| HTML cambiante o caído | Detectar cambios de estructura, conservar última versión e indicar antigüedad |
+| Fechas y reglas ambiguas | Conservar evidencia, distinguir publicación de vigencia y enviar conflictos a revisión |
+| Duplicación o carreras | Llaves estables, huellas normalizadas, transacciones y exclusión por fuente |
+| Agotamiento gratuito | Medir consumo, cachear lecturas, limitar lotes y pausar antes de exceder el presupuesto |
+| Vercel Hobby incompatible con uso comercial | Evaluar Cloudflare Workers con OpenNext y sus límites o mantener el piloto local hasta una decisión autorizada |
+| Dependencia de servicio externo | Postgres local para desarrollo; script TS ejecutable manualmente como alternativa de operación |
+
+Ver [despliegue y cuotas](docs/DEPLOYMENT.md), [decisiones](DECISIONS.md) y [bloqueos](docs/KNOWN_ISSUES.md).

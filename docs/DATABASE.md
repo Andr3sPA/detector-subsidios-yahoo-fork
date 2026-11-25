@@ -1,0 +1,15 @@
+# Modelo preliminar de datos
+
+| Entidades | Propósito y restricciones |
+| --- | --- |
+| government_entities, data_sources | Entidad responsable y configuración por fuente, licencia, cadencia, estado, última verificación |
+| programs, program_rounds | Programa estable y edición opcional con fechas, precisión, zona horaria, estado y evidencia |
+| categories, program_categories | Clasificación temática múltiple; tipo de beneficio separado |
+| departments, municipalities, program_locations | Códigos oficiales únicos, FK municipio–departamento y cobertura nacional explícita |
+| program_sources | Identificadores externos únicos por fuente, referencias canónicas, procedencia y confianza |
+| program_versions | Historial inmutable, huella y diferencias observables, incluida transición de estado |
+| program_requirements | Reglas versionadas, obligatoriedad, evidencia, revisión y parámetros tipados |
+| program_documents, program_application_steps | Documentos y pasos ordenados con referencia, costos y contacto cuando estén publicados |
+| sync_jobs, sync_checkpoints | Intentos, conteos, error resumido y cursor confirmado por fuente |
+
+Usar PK y FK tipadas, claves únicas por fuente e identificador externo, índices por localidad, tipo, categoría, estado y fechas, e índice de texto en español tras medir consultas. Crear versiones al cambiar la huella normalizada; registrar verificaciones repetidas sin duplicar contenido. Hacer upserts y avance de checkpoint en transacción con exclusión por fuente. Mantener evidencias acotadas, retención de bitácoras operativas y métricas de espacio. Separar permisos de migración y operación cuando sea viable. Incorporar tablas de administración solo si Auth.js o la auditoría las requieren.

@@ -1,0 +1,15 @@
+# Despliegue y cuotas
+
+Valores consultados el 25 de noviembre de 2026. Reconfirmar en la cuenta antes de activar sincronización y despliegue.
+
+| Servicio | Cuotas y condiciones relevantes | Uso propuesto |
+| --- | --- | --- |
+| Vercel Hobby | Uso personal y no comercial. 1 millón de invocaciones, 4 horas de CPU activa y 100 GB de transferencia rápida. Cron como máximo diario, con precisión horaria | Web y cron alternativo para lotes breves |
+| Neon Free | 1 GB de almacenamiento y 100 CU-h/mes por proyecto, hasta 2 CU de tamaño. La página y condiciones revisadas no muestran una restricción equivalente a la de Hobby; confirmar términos y límites de cuenta antes de producción | Un proyecto piloto con suspensión por inactividad |
+| GitHub Actions | Runners estándar gratuitos en repositorios públicos. GitHub Free privado dispone de 2.000 minutos mensuales y 500 MB de artefactos. La programación puede retrasarse, requiere rama predeterminada y se deshabilita en repositorios públicos tras 60 días de inactividad | Script programado con ejecución manual de respaldo y presupuesto sin sobrecostos |
+
+Referencias: [Vercel Hobby](https://vercel.com/docs/plans/hobby), [cron](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing), [Neon Free](https://neon.com/pricing), [términos de Neon](https://neon.com/platform-terms), [facturación de Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [programación de Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+Presupuesto inicial propuesto: una ejecución al día fuera del inicio de hora, 10 minutos máximo (unos 310 minutos/mes), concurrencia de una ejecución, métricas de antigüedad y límite por fuente. Reducir cadencia en fuentes de baja actividad. Mantener un solo programador activo durante el piloto. Validar en cuenta el presupuesto de Actions y la política de gastos antes de habilitarlo.
+
+En F9 preparar entorno de prueba, migrar la base autorizada y conectar la rama de producción. Revisar seguridad, variables, navegación, procedencia, sincronización y recuperación, y registrar carga y resultado de pruebas. Fallback operativo: script manual idempotente. Alternativa de hosting a evaluar si Hobby no aplica: [Cloudflare Workers con OpenNext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) y [límites del plan gratuito](https://developers.cloudflare.com/workers/platform/limits/).
