@@ -21,3 +21,9 @@
 - Ejecución local documentada en [README.md](README.md). Tras cerrar la validación de F1, sigue F2.1, con los candidatos y restricciones de [DATA_SOURCES.md](docs/DATA_SOURCES.md).
 - La instalación limpia y las verificaciones pasaron desde el repositorio: `npm ci`, `npm run test` (3 pruebas), `npm run lint`, `npm run typecheck`, `npm run build` y `npm run test:e2e` (4 pruebas en escritorio y móvil).
 - Estado: F1 completada. Próxima tarea F2.1, registro y adaptadores de fuentes oficiales. Push F0.5 pendiente de la URL del remoto. El despliegue queda sujeto a confirmar el entorno de producción.
+
+## Fase 2 · Primera fuente
+
+- F2.1 en progreso. El adaptador SUIT consulta el detalle oficial 48fq-mxnm, pagina y valida registros de trámites. Su procedencia y licencia están en [DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- El alcance de este cambio es la lectura. Siguen pendientes las fuentes nacionales de programas y el flujo de persistencia de F2.2.
+- Pasaron las seis pruebas unitarias, ESLint, tipos, build y cuatro pruebas E2E. El adaptador funciona con consulta anónima y admite el token opcional ya documentado.
