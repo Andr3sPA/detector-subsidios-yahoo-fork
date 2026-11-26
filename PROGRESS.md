@@ -17,6 +17,7 @@
 ## 26 de noviembre de 2026 · Fase 1
 
 - Se incorporó el esqueleto de Next.js con rutas públicas, estados vacíos, validación de entorno y scripts de pruebas. Se usa el lockfile de npm.
-- Drizzle generó la primera migración, validada en Postgres aislado con las cuatro tablas esperadas. La instancia Neon se mantiene en el estado verificado en fase 0.
+- Drizzle generó la primera migración, validada en Postgres aislado con las cuatro tablas esperadas. La migración queda aplicada en el entorno aislado. La conexión a Neon respondió a `SELECT 1` con el driver PostgreSQL, sin cambios en sus tablas.
 - Ejecución local documentada en [README.md](README.md). Tras cerrar la validación de F1, sigue F2.1, con los candidatos y restricciones de [DATA_SOURCES.md](docs/DATA_SOURCES.md).
-- La validación de entorno pasó sus 3 pruebas en copia local. También pasó la comprobación de tipos tras ajustar el contrato de configuración. Quedan por cerrar el build predeterminado y Playwright desde una instalación limpia.
+- La instalación limpia y las verificaciones pasaron desde el repositorio: `npm ci`, `npm run test` (3 pruebas), `npm run lint`, `npm run typecheck`, `npm run build` y `npm run test:e2e` (4 pruebas en escritorio y móvil).
+- Estado: F1 completada. Próxima tarea F2.1, registro y adaptadores de fuentes oficiales. Push F0.5 pendiente de la URL del remoto. El despliegue queda sujeto a confirmar el entorno de producción.
