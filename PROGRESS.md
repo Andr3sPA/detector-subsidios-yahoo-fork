@@ -13,3 +13,10 @@
 
 - Neon respondió a `SELECT 1` con `DATABASE_URL` y Datos.gov.co respondió a una consulta de SUIT sin token. Los valores se mantuvieron en el entorno local. Ver [resultados y variables condicionales](docs/ENVIRONMENT.md).
 - Vercel Hobby sigue como opción inicial para uso personal y no comercial. El MVP público prescinde de Google OAuth. La alternativa gratuita es Cloudflare Workers, condicionada a validar compatibilidad y presupuesto de CPU. Queda pendiente confirmar el entorno antes de desplegar.
+
+## 26 de noviembre de 2026 · Fase 1
+
+- Se incorporó el esqueleto de Next.js con rutas públicas, estados vacíos, validación de entorno y scripts de pruebas. Se usa el lockfile de npm.
+- Drizzle generó la primera migración, validada en Postgres aislado con las cuatro tablas esperadas. La instancia Neon se mantiene en el estado verificado en fase 0.
+- Ejecución local documentada en [README.md](README.md). Tras cerrar la validación de F1, sigue F2.1, con los candidatos y restricciones de [DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- La validación de entorno pasó sus 3 pruebas en copia local. También pasó la comprobación de tipos tras ajustar el contrato de configuración. Quedan por cerrar el build predeterminado y Playwright desde una instalación limpia.

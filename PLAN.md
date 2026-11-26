@@ -25,11 +25,11 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F0.1 | Inspeccionar Git y presencia de archivos de entorno | — | COMPLETADO | Inventario y destino de publicación registrados en PROGRESS.md |
 | F0.2 | Probar fuentes piloto, revisar reutilización y cuotas | F0.1 | COMPLETADO | Evidencia de acceso, límites y pendientes documentados |
 | F0.3 | Elaborar plan, arquitectura, datos y traspaso | F0.2 | COMPLETADO | Documentos enlazados con criterios y dependencias |
-| F0.4 | Aprobar plan maestro | F0.3 | BLOQUEADO | Aprobación explícita del usuario |
+| F0.4 | Aprobar plan maestro | F0.3 | COMPLETADO | Aprobación explícita del usuario |
 | F0.5 | Publicar documentación | F0.3 | BLOQUEADO | URL autorizada y SHA verificado en remoto |
-| F1.1 | Esqueleto Next.js, TS, Tailwind, lint, Vitest y Playwright | F0.4 | PENDIENTE | Lockfile, scripts, versiones compatibles y arranque reproducible |
-| F1.2 | Configuración Neon/Drizzle y migración inicial | F1.1 | PENDIENTE | Migración en base de prueba y ejemplo de entorno sin secretos |
-| F1.3 | Inicio, navegación y rutas públicas con estados vacíos | F1.1 | PENDIENTE | Esqueleto accesible en móvil, con rutas y E2E de navegación |
+| F1.1 | Esqueleto Next.js, TS, Tailwind, lint, Vitest y Playwright | F0.4 | EN VALIDACIÓN | Lockfile, scripts, versiones compatibles y arranque reproducible |
+| F1.2 | Configuración Neon/Drizzle y migración inicial | F1.1 | COMPLETADO | Migración en base de prueba y ejemplo de entorno sin secretos |
+| F1.3 | Inicio, navegación y rutas públicas con estados vacíos | F1.1 | EN VALIDACIÓN | Esqueleto accesible en móvil, con rutas y E2E de navegación |
 | F2.1 | Registro de fuentes, transporte y adaptadores nacionales | F1.2 | PENDIENTE | Dos fuentes nacionales de programas si superan política y estabilidad, más SUIT como referencia de trámites |
 | F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | PENDIENTE | Datos reales trazables, reintentos acotados y repetición sin duplicados |
 | F3.1 | Directorio y ficha | F2.2, F1.3 | PENDIENTE | Búsqueda, orden, paginación y filtros por nombre, entidad, categoría, tipo, población, territorio, estado y fechas. Fichas con procedencia y campos desconocidos visibles |

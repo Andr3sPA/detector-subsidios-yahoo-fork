@@ -1,0 +1,35 @@
+import { pgTable, integer, text, timestamp, primaryKey, index } from "drizzle-orm/pg-core";
+
+export const governmentEntities = pgTable("government_entities", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  officialUrl: text("official_url").notNull(),
+});
+
+export const dataSources = pgTable("data_sources", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  entityId: integer("entity_id").notNull().references(() => governmentEntities.id),
+  canonicalUrl: text("canonical_url").notNull().unique(),
+  format: text("format").notNull(),
+  license: text("license"),
+  lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
+}, (table) => [index("data_sources_entity_idx").on(table.entityId)]);
+
+export const programs = pgTable("programs", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  entityId: integer("entity_id").notNull().references(() => governmentEntities.id),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+}, (table) => [index("programs_entity_idx").on(table.entityId)]);
+
+export const programSources = pgTable("program_sources", {
+  programId: integer("program_id").notNull().references(() => programs.id),
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  externalId: text("external_id").notNull(),
+  officialUrl: text("official_url").notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  primaryKey({ name: "program_sources_pk", columns: [table.sourceId, table.externalId] }),
+  index("program_sources_program_idx").on(table.programId),
+]);

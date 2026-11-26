@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ink: #142c29;
+  --muted: #465e58;
+  --green: #155345;
+  --line: #dce7e1;
+  --canvas: #f7faf7;
+}
+
+body { background: var(--canvas); color: var(--ink); font-family: system-ui, sans-serif; }
+a:focus-visible, button:focus-visible { outline: 3px solid #0b6f73; outline-offset: 5px; }
+::selection { background: #b5e1d1; color: #142c29; }

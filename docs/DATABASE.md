@@ -13,3 +13,7 @@
 | sync_jobs, sync_checkpoints | Intentos, conteos, error resumido y cursor confirmado por fuente |
 
 Usar PK y FK tipadas, claves únicas por fuente e identificador externo, índices por localidad, tipo, categoría, estado y fechas, e índice de texto en español tras medir consultas. Crear versiones al cambiar la huella normalizada; registrar verificaciones repetidas sin duplicar contenido. Hacer upserts y avance de checkpoint en transacción con exclusión por fuente. Mantener evidencias acotadas, retención de bitácoras operativas y métricas de espacio. Separar permisos de migración y operación cuando sea viable. Incorporar tablas de administración solo si Auth.js o la auditoría las requieren.
+
+## Primera migración
+
+La migración inicial de Drizzle crea el núcleo de catálogo con entidades, fuentes, programas y sus referencias. El SQL se ejecutó en Postgres aislado (PGlite) y se comprobaron las cuatro tablas. Neon se verificó previamente con una consulta de solo lectura. Las migraciones sobre la instancia configurada requieren confirmar su destino.
