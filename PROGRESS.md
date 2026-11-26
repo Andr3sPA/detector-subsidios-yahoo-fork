@@ -8,3 +8,8 @@
 - Siguiente tarea de desarrollo: F1.1 después de aprobar F0.4. La configuración Neon corresponde a F1.2.
 - Publicación F0.5 pendiente de una URL GitHub autorizada. La rama a publicar es `main`. Ver [cómo retomar](README.md).
 - Validación de la entrega documental: sondas HTTP y comprobaciones Git/enlaces. Los scripts npm y E2E se introducen en F1.
+
+## Verificación de variables locales
+
+- Neon respondió a `SELECT 1` con `DATABASE_URL` y Datos.gov.co respondió a una consulta de SUIT sin token. Los valores se mantuvieron en el entorno local. Ver [resultados y variables condicionales](docs/ENVIRONMENT.md).
+- Vercel Hobby sigue como opción inicial para uso personal y no comercial. El MVP público prescinde de Google OAuth. La alternativa gratuita es Cloudflare Workers, condicionada a validar compatibilidad y presupuesto de CPU. Queda pendiente confirmar el entorno antes de desplegar.
