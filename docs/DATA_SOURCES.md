@@ -29,3 +29,9 @@ En preparación de F2 se identificó [ICETEX Becas Vigentes](https://www.datos.g
 ## SUIT detallado en F2.1
 
 El histórico S01 contiene conteos por entidad y periodo. Para consultar trámites individuales se verificó el [detalle SUIT 48fq-mxnm](https://www.datos.gov.co/Funci-n-p-blica/Detalle-de-la-informaci-n-registrada-en-el-SUIT-po/48fq-mxnm). Los [metadatos](https://www.datos.gov.co/api/views/48fq-mxnm.json) devolvieron HTTP 200 y licencia CC BY-SA 4.0. Una consulta anónima ordenada por ID devolvió HTTP 200 y un registro, con los campos de identidad, nombre, entidad y fecha de actualización. El adaptador conserva esos campos como referencias de trámites. La fecha se mantiene como dato de la fuente y el registro no se interpreta como un beneficio vigente.
+
+## Enlaces nacionales verificados
+
+La página Fuentes oficiales incluye enlaces institucionales de [Renta Ciudadana](https://prosperidadsocial.gov.co/sgpp/transferencias/renta-ciudadana/), [Renta Joven](https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/) y [Fondo Emprender](https://www.sena.edu.co/empleabilidad/fondo-emprender). El registro conserva únicamente el nombre del programa, la entidad y su URL pública. El verificador consulta cabeceras por HTTPS, restringe los destinos a los dominios aprobados y deja las redirecciones para revisión. Un HTTP 200 valida el acceso al enlace. La vigencia, los requisitos y la licencia para reutilizar contenido se evalúan a partir de evidencias adicionales.
+
+El [aviso de Prosperidad Social](https://prosperidadsocial.gov.co/aviso-de-privacidad/) no confirmó una licencia de republicación para las fichas. Los [términos publicados por SENA](https://historico.sena.edu.co/es-co/Paginas/politicasCondicionesUso.aspx) contemplan restricciones a la reproducción y el almacenamiento. Ambos portales quedan enlazados como referencias mientras se identifica evidencia con condiciones de reutilización apropiadas para importar campos al catálogo.

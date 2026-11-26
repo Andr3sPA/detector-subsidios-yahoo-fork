@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Renta Ciudadana",
+    "entity": "Prosperidad Social",
+    "url": "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-ciudadana/"
+  },
+  {
+    "name": "Renta Joven",
+    "entity": "Prosperidad Social",
+    "url": "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/"
+  },
+  {
+    "name": "Fondo Emprender",
+    "entity": "Servicio Nacional de Aprendizaje (SENA)",
+    "url": "https://www.sena.edu.co/empleabilidad/fondo-emprender"
+  }
+]

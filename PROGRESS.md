@@ -27,3 +27,6 @@
 - F2.1 en progreso. El adaptador SUIT consulta el detalle oficial 48fq-mxnm, pagina y valida registros de trámites. Su procedencia y licencia están en [DATA_SOURCES.md](docs/DATA_SOURCES.md).
 - El alcance de este cambio es la lectura. Siguen pendientes las fuentes nacionales de programas y el flujo de persistencia de F2.2.
 - Pasaron las seis pruebas unitarias, ESLint, tipos, build y cuatro pruebas E2E. El adaptador funciona con consulta anónima y admite el token opcional ya documentado.
+
+- La página Fuentes oficiales ofrece enlaces públicos de Renta Ciudadana, Renta Joven y Fondo Emprender. `npm run sources:verify` confirmó HTTP 200 en los tres destinos. Pasaron ocho pruebas unitarias, ESLint, tipos, build y seis pruebas E2E.
+- F2.1 continúa. La siguiente tarea es verificar condiciones de reutilización y evidencias de apertura de fuentes nacionales antes de estructurar sus convocatorias. La persistencia de los programas queda en F2.2.

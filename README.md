@@ -18,3 +18,5 @@ Requiere Node.js 20.19 o superior. Ejecuta `npm ci` y `npm run dev`, y abre http
 Para validar, ejecuta `npm run test`, `npm run lint`, `npm run typecheck` y `npm run build`. Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e` con el build disponible. Playwright usa el puerto local 3187. Si está ocupado, define `PLAYWRIGHT_TEST_PORT` en la terminal de pruebas.
 
 `npm run db:generate` genera migraciones a partir del esquema. `npm run db:migrate` aplica migraciones a la base configurada. Úsalo solo después de confirmar el destino y la autorización. Ver [entorno](docs/ENVIRONMENT.md).
+
+Ejecuta `npm run sources:verify` para comprobar los enlaces institucionales de la sección Fuentes oficiales. El comando revisa acceso a las páginas registradas. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
