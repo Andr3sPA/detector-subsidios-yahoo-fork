@@ -11,6 +11,7 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
+    env: { DATABASE_URL: " " },
     timeout: 120_000,
   },
   use: { baseURL },

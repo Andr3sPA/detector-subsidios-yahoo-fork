@@ -1,0 +1,52 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, expect, it, vi } from "vitest";
+import Page from "../../src/app/beneficios/page";
+import { connectDatabase } from "../../src/db";
+import { listProgramRounds } from "../../src/repositories/program-rounds";
+
+vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
+vi.mock("../../src/repositories/program-rounds", () => ({ listProgramRounds: vi.fn() }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetAllMocks();
+});
+
+it("muestra el estado vacío con la base sin configurar o sin ediciones", async () => {
+  vi.stubEnv("DATABASE_URL", " ");
+  expect(renderToStaticMarkup(await Page())).toContain("Aún no hay programas verificados");
+  expect(connectDatabase).not.toHaveBeenCalled();
+
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([]);
+  expect(renderToStaticMarkup(await Page())).toContain("Aún no hay programas verificados");
+  expect(connectDatabase).toHaveBeenCalledOnce();
+});
+
+it("muestra una edición cerrada y el enlace a su evidencia", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([{
+    programSlug: "programa-de-prueba",
+    programName: "Programa de prueba",
+    entityName: "Entidad de prueba",
+    edition: "2027-1",
+    opensOn: "2026-10-29",
+    publishedOn: "2026-10-29",
+    closesAt: new Date("2026-11-19T17:00:00Z"),
+    sourceUrl: "https://example.org/convocatoria",
+    status: "closed",
+    lastVerifiedAt: null,
+  }]);
+  const html = renderToStaticMarkup(await Page());
+  expect(html).toContain("Cerrada");
+  expect(html).toContain("https://example.org/convocatoria");
+  expect(html).toContain("2027-1");
+});
+
+it("distingue una falla de lectura y omite detalles internos", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockRejectedValue(new Error("detalle-privado-de-prueba"));
+  const html = renderToStaticMarkup(await Page());
+  expect(html).toContain("El directorio no está disponible");
+  expect(html).not.toContain("detalle-privado-de-prueba");
+});

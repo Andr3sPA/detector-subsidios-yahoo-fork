@@ -58,3 +58,10 @@
 - Siguiente paso: conectar esta lectura a la interfaz del directorio y probar estados vacíos y de error antes de usar la base remota.
 - Este bloque no requirió variables nuevas. La revisión final de variables de producción sigue siendo un requisito previo al despliegue en Vercel.
 - Validación: 15 pruebas unitarias, ESLint, tipos y build pasaron.
+
+## Fase 2 · Interfaz del directorio
+
+- La página de Beneficios consulta las ediciones a través del repositorio de lectura. Muestra estado, fechas en Colombia, entidad responsable y enlace HTTPS a la fuente. Distingue un catálogo vacío de una lectura fallida.
+- Playwright arranca su servidor con la conexión vacía para que sus visitas sean reproducibles y no consulten Neon. Las pruebas unitarias cubren el resultado vacío, una edición cerrada y la falla.
+- Este bloque no requiere variables nuevas. La migración y carga del piloto en un entorno Neon de prueba y la revisión final de variables para Vercel siguen pendientes.
+- Validación: 18 pruebas unitarias, ESLint, tipos y build correctos. Las 6 pruebas de navegador pasaron con los archivos de prueba copiados fuera de OneDrive, apuntando al build del repositorio. El listado directo de OneDrive los marcó como enlaces y Playwright no los descubrió.
