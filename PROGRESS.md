@@ -43,3 +43,9 @@
 - Se registró un comunicado oficial como ciclo de pagos y se agregó una comprobación de fechas y tipo de evidencia. El piloto todavía no alimenta el directorio ni escribe en Neon.
 - Próximo bloque: incorporar una convocatoria con condiciones de reutilización, apertura y cierre verificables y probar la persistencia en una base aislada.
 - Validación del bloque: 13 pruebas unitarias, ESLint, tipos y build pasaron.
+
+## Fase 2 · Persistencia aislada de una convocatoria
+
+- Se verificaron apertura, cierre y edición de Fondos Sapiencia Pregrados 2027-1 en el anuncio institucional. La convocatoria está cerrada según la fuente.
+- Piloto acotado de F2.2. Se generó la migración de program_rounds y se aplicó junto con la anterior en Postgres aislado. Dos escrituras conservaron un registro por entidad, programa, fuente y edición, el cierre al mediodía en Bogotá y la verificación más reciente.
+- El piloto no se ejecutó en Neon ni alimenta el directorio. El siguiente bloque es definir la lectura pública de ediciones con fuente y estado verificables.

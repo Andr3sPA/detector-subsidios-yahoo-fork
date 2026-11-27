@@ -8,6 +8,13 @@
       "when": 1795657106813,
       "tag": "0000_catalogo_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795745578609,
+      "tag": "0001_sapiencia_pilot",
+      "breakpoints": true
     }
   ]
 }

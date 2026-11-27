@@ -1,4 +1,4 @@
-import { pgTable, integer, text, timestamp, primaryKey, index } from "drizzle-orm/pg-core";
+import { pgTable, integer, text, timestamp, primaryKey, index, date } from "drizzle-orm/pg-core";
 
 export const governmentEntities = pgTable("government_entities", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -32,4 +32,16 @@ export const programSources = pgTable("program_sources", {
 }, (table) => [
   primaryKey({ name: "program_sources_pk", columns: [table.sourceId, table.externalId] }),
   index("program_sources_program_idx").on(table.programId),
+]);
+
+export const programRounds = pgTable("program_rounds", {
+  programId: integer("program_id").notNull().references(() => programs.id),
+  edition: text("edition").notNull(),
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  opensOn: date("opens_on").notNull(),
+  closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+  publishedOn: date("published_on").notNull(),
+}, (table) => [
+  primaryKey({ name: "program_rounds_pk", columns: [table.programId, table.edition] }),
+  index("program_rounds_source_idx").on(table.sourceId),
 ]);

@@ -17,3 +17,7 @@ Usar PK y FK tipadas, claves únicas por fuente e identificador externo, índice
 ## Primera migración
 
 La migración inicial de Drizzle crea el núcleo de catálogo con entidades, fuentes, programas y sus referencias. El SQL se ejecutó en Postgres aislado (PGlite) y se comprobaron las cuatro tablas. Neon se verificó previamente con una consulta de solo lectura. Las migraciones sobre la instancia configurada requieren confirmar su destino.
+
+## Ediciones de convocatorias
+
+La tabla program_rounds identifica cada edición por programa y nombre de edición. Enlaza su fuente, conserva la fecha de publicación y registra la apertura como fecha y el cierre con zona horaria. El piloto inserta entidad, fuente, programa y edición en una sola sentencia parametrizada. Repetir la carga aplica las mismas claves y conserva la fecha de verificación más reciente.

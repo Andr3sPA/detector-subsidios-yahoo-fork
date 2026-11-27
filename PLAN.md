@@ -31,7 +31,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F1.2 | Configuración Neon/Drizzle y migración inicial | F1.1 | COMPLETADO | Migración en base de prueba y ejemplo de entorno sin secretos |
 | F1.3 | Inicio, navegación y rutas públicas con estados vacíos | F1.1 | COMPLETADO | Esqueleto accesible en móvil, con rutas y E2E de navegación |
 | F2.1 | Registro de fuentes, transporte y adaptadores nacionales | F1.2 | EN PROGRESO | Dos fuentes nacionales de programas si superan política y estabilidad, más SUIT como referencia de trámites |
-| F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | PENDIENTE | Datos reales trazables, reintentos acotados y repetición sin duplicados |
+| F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | EN PROGRESO | Datos reales trazables, reintentos acotados y repetición sin duplicados |
 | F3.1 | Directorio y ficha | F2.2, F1.3 | PENDIENTE | Búsqueda, orden, paginación y filtros por nombre, entidad, categoría, tipo, población, territorio, estado y fechas. Fichas con procedencia y campos desconocidos visibles |
 | F4.1 | Requisitos estructurados y motor determinista | F3.1 | PENDIENTE | Casos positivos, negativos, omitidos y contradictorios con explicación por requisito |
 | F4.2 | Asistente público | F4.1 | PENDIENTE | Progreso, omisión de preguntas y resultados sin cuentas, almacenamiento ni trazas de respuestas |

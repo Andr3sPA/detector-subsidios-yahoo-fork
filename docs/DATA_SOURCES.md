@@ -47,3 +47,9 @@ También se revisaron los metadatos de Convocatorias culturales Distrito de Barr
 ## Evidencia de pagos para Renta Joven
 
 El [comunicado de Prosperidad Social del 25 de noviembre de 2026](https://prosperidadsocial.gov.co/Noticias/prosperidad-social-entregara-la-sexta-transferencia-de-renta-joven-a-72-244-participantes-del-programa/) informa un ciclo de transferencias del 26 de noviembre al 9 de diciembre de 2026 para participantes. El registro piloto conserva solo la fuente, el tipo de evidencia y las fechas publicadas. Para confirmar una apertura se necesita un comunicado de inscripción del mismo programa con un intervalo que cubra la fecha de consulta. Ante evidencia insuficiente, se conserva la apertura sin confirmar. Los avisos de cierre, modificaciones y ediciones superpuestas se tratarán antes de conectar esta lógica al catálogo.
+
+## Piloto de persistencia · Fondos Sapiencia Pregrados 2027-1
+
+[Sapiencia anunció la convocatoria](https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/) el 29 de octubre de 2026. La apertura se anunció para ese mismo día, sin horario en el comunicado, y el cierre para el 19 de noviembre de 2026 a las 12:00, hora de Medellín. El [listado oficial](https://sapiencia.gov.co/convocatorias/) identifica la convocatoria como cerrada. La modalidad publicada es crédito condonable.
+
+El piloto usa únicamente el nombre, la edición, las fechas, la entidad y el enlace institucional. La apertura se conserva con precisión de día y el cierre con hora exacta. El registro de prueba se mantiene en una base aislada y la incorporación pública de contenido sigue sujeta a las [políticas de Sapiencia](https://sapiencia.gov.co/politicas-institucionales-y-de-mipg/).
