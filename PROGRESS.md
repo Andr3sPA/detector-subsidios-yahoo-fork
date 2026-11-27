@@ -71,3 +71,9 @@
 - Con la `DATABASE_URL` existente se validaron las dos migraciones con tablas temporales en Neon, la consulta vacía, dos cargas de Fondos Sapiencia y la lectura de una sola edición cerrada con su fuente. Se comprobó el cierre exacto y que la fecha de verificación mantuviera el valor más reciente.
 - `ROLLBACK` eliminó las tablas temporales. `public.program_rounds` estaba ausente antes y después de la prueba. El catálogo permanente de Neon queda pendiente de aplicar las migraciones y cargar los datos admitidos.
 - La validación no requirió nuevas variables. Sigue pendiente el repaso del conjunto definitivo de producción antes de desplegar en Vercel.
+
+## Fase 2 · Primera edición en el catálogo Neon
+
+- El esquema público estaba vacío de tablas del catálogo. Se aplicaron las dos migraciones aditivas mediante `npm run db:migrate` con la `DATABASE_URL` existente y se cargaron los datos factuales de Fondos Sapiencia Pregrados 2027-1.
+- La lectura por Neon HTTP devolvió una sola edición cerrada, con cierre al mediodía en Colombia y su anuncio oficial. El servidor local de Next respondió HTTP 200 para `/beneficios` y mostró el registro con su fuente.
+- Próximo bloque: guardar y mostrar el tipo de beneficio. Sapiencia describe esta edición como crédito condonable. Continúa pendiente ampliar la cobertura con fuentes admitidas y verificar las variables definitivas antes de desplegar en Vercel.
