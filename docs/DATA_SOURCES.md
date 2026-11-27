@@ -43,3 +43,7 @@ La [Oferta Institucional del INDER](https://www.datos.gov.co/d/kvs2-zsr7) tiene 
 El adaptador conserva la identidad y el estado tal como los comunica el proveedor y normaliza las fechas de actividad. Excluye campos de formador y gestor territorial. La condición Activo describe el estado de la oferta en el conjunto. La disponibilidad de cupos y las fechas o condiciones de inscripción requieren evidencia adicional del INDER. Este piloto es de lectura y la integración territorial completa sigue en F6.1.
 
 También se revisaron los metadatos de Convocatorias culturales Distrito de Barranquilla (gkvy-gxyv) y de la oferta de trámites de la Rama Ejecutiva (k7xp-z2d2). El primero registra ganadores históricos y el segundo describe procedimientos. Ninguno aporta evidencia directa de inscripciones actuales.
+
+## Evidencia de pagos para Renta Joven
+
+El [comunicado de Prosperidad Social del 25 de noviembre de 2026](https://prosperidadsocial.gov.co/Noticias/prosperidad-social-entregara-la-sexta-transferencia-de-renta-joven-a-72-244-participantes-del-programa/) informa un ciclo de transferencias del 26 de noviembre al 9 de diciembre de 2026 para participantes. El registro piloto conserva solo la fuente, el tipo de evidencia y las fechas publicadas. Para confirmar una apertura se necesita un comunicado de inscripción del mismo programa con un intervalo que cubra la fecha de consulta. Ante evidencia insuficiente, se conserva la apertura sin confirmar. Los avisos de cierre, modificaciones y ediciones superpuestas se tratarán antes de conectar esta lógica al catálogo.

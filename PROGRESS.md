@@ -37,3 +37,9 @@
 - F2.1 permanece en progreso. El piloto territorial aporta una fuente con licencia explícita mientras se buscan fuentes nacionales con datos de inscripción y términos verificables.
 - GitHub ya está configurado como origin. El intento de push y la lectura directa del remoto requirieron autenticación. Pendiente iniciar sesión con Git Credential Manager y comparar el SHA remoto con HEAD.
 - Validación del piloto: 10 pruebas unitarias, ESLint, tipos y build pasaron. Una prueba E2E de escritorio agotó el tiempo de espera inicialmente. Al repetir la suite completa pasaron las 6 pruebas sin cambios.
+
+## Fase 2 · Evidencia de Renta Joven
+
+- Se registró un comunicado oficial como ciclo de pagos y se agregó una comprobación de fechas y tipo de evidencia. El piloto todavía no alimenta el directorio ni escribe en Neon.
+- Próximo bloque: incorporar una convocatoria con condiciones de reutilización, apertura y cierre verificables y probar la persistencia en una base aislada.
+- Validación del bloque: 13 pruebas unitarias, ESLint, tipos y build pasaron.
