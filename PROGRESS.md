@@ -30,3 +30,9 @@
 
 - La página Fuentes oficiales ofrece enlaces públicos de Renta Ciudadana, Renta Joven y Fondo Emprender. `npm run sources:verify` confirmó HTTP 200 en los tres destinos. Pasaron ocho pruebas unitarias, ESLint, tipos, build y seis pruebas E2E.
 - F2.1 continúa. La siguiente tarea es verificar condiciones de reutilización y evidencias de apertura de fuentes nacionales antes de estructurar sus convocatorias. La persistencia de los programas queda en F2.2.
+
+## Fase 2 · Piloto de oferta deportiva
+
+- Se agregó el adaptador del INDER de Medellín y se compartió el transporte Socrata con SUIT. La prueba en vivo devolvió cuatro ofertas válidas y una posición para continuar. Los campos conservan fechas de actividad, no fechas de inscripción.
+- F2.1 permanece en progreso. El piloto territorial aporta una fuente con licencia explícita mientras se buscan fuentes nacionales con datos de inscripción y términos verificables.
+- GitHub ya está configurado como origin. El intento de push y la lectura directa del remoto requirieron autenticación. Pendiente iniciar sesión con Git Credential Manager y comparar el SHA remoto con HEAD.
