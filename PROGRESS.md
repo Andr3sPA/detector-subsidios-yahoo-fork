@@ -65,3 +65,9 @@
 - Playwright arranca su servidor con la conexión vacía para que sus visitas sean reproducibles y no consulten Neon. Las pruebas unitarias cubren el resultado vacío, una edición cerrada y la falla.
 - Este bloque no requiere variables nuevas. La migración y carga del piloto en un entorno Neon de prueba y la revisión final de variables para Vercel siguen pendientes.
 - Validación: 18 pruebas unitarias, ESLint, tipos y build correctos. Las 6 pruebas de navegador pasaron con los archivos de prueba copiados fuera de OneDrive, apuntando al build del repositorio. El listado directo de OneDrive los marcó como enlaces y Playwright no los descubrió.
+
+## Fase 2 · Validación transaccional en Neon
+
+- Con la `DATABASE_URL` existente se validaron las dos migraciones con tablas temporales en Neon, la consulta vacía, dos cargas de Fondos Sapiencia y la lectura de una sola edición cerrada con su fuente. Se comprobó el cierre exacto y que la fecha de verificación mantuviera el valor más reciente.
+- `ROLLBACK` eliminó las tablas temporales. `public.program_rounds` estaba ausente antes y después de la prueba. El catálogo permanente de Neon queda pendiente de aplicar las migraciones y cargar los datos admitidos.
+- La validación no requirió nuevas variables. Sigue pendiente el repaso del conjunto definitivo de producción antes de desplegar en Vercel.
