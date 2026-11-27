@@ -2,20 +2,32 @@ import { sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 
-const evidence = programEvidenceSchema.parse({
-  kind: "registration",
-  programId: "fondos-sapiencia-pregrados",
-  sourceUrl: "https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/",
-  publishedOn: "2026-10-29",
-  startsOn: "2026-10-29",
-  endsOn: "2026-11-19",
-});
-const closingTime = `${evidence.endsOn}T12:00:00-05:00`;
+const editions = {
+  "2027-1": {
+    kind: "registration",
+    programId: "fondos-sapiencia-pregrados",
+    sourceUrl: "https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/",
+    publishedOn: "2026-10-29",
+    startsOn: "2026-10-29",
+    endsOn: "2026-11-19",
+  },
+  "2026-1": {
+    kind: "registration",
+    programId: "fondos-sapiencia-pregrados",
+    sourceUrl: "https://sapiencia.gov.co/alcaldia-de-medellin-359-cupos-creditos-condonables-educacion-superior/",
+    publishedOn: "2025-10-27",
+    startsOn: "2025-10-27",
+    endsOn: "2025-11-20",
+  },
+} as const;
 
 export async function saveSapienciaPilot(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
+  edition: keyof typeof editions = "2027-1",
 ) {
+  const evidence = programEvidenceSchema.parse(editions[edition]);
+  const closingTime = `${evidence.endsOn}T12:00:00-05:00`;
   await db.execute(sql`
     with entity as (
       insert into government_entities (slug, name, official_url)
@@ -35,7 +47,7 @@ export async function saveSapienciaPilot(
       returning id
     )
     insert into program_rounds (program_id, edition, source_id, opens_on, closes_at, published_on, benefit_type)
-    select program.id, '2027-1', source.id, ${evidence.startsOn}::date,
+    select program.id, ${edition}, source.id, ${evidence.startsOn}::date,
       ${closingTime}::timestamptz, ${evidence.publishedOn}::date, 'forgivable_credit'::program_benefit_type
     from program cross join source
     on conflict (program_id, edition) do update set

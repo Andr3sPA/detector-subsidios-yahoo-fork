@@ -84,3 +84,10 @@
 - La edición 2027-1 de Fondos Sapiencia Pregrados conserva el estado cerrada y la clasificación crédito condonable respaldada por [Sapiencia](https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/).
 - No se agregaron variables. El próximo bloque es ampliar la cobertura con una segunda convocatoria verificable. La revisión final de variables para Vercel sigue pendiente.
 - Validación: 18 pruebas unitarias, ESLint, tipos, build y 6 pruebas de navegador desde la copia temporal. `/beneficios` respondió HTTP 200 con el estado y tipo leídos de Neon.
+
+## Fase 2 · Segunda edición verificada
+
+- Se añadió Fondos Sapiencia Pregrados 2026-1, crédito condonable con cierre el 20 de noviembre de 2025 al mediodía de Colombia. El cargador usa la edición solicitada y mantiene la llamada anterior con 2027-1 como valor predeterminado.
+- Postgres aislado comprobó la coexistencia de ambas ediciones y el reintento sin duplicados. Neon devolvió dos ediciones cerradas y el directorio local respondió HTTP 200 con ambos enlaces.
+- El esquema y las variables existentes bastaron. Continúa pendiente añadir convocatorias de otra entidad y revisar las variables definitivas antes de Vercel.
+- Validación: 18 pruebas unitarias, ESLint, tipos y build correctos, además de la lectura real de ambas ediciones.

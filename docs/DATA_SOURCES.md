@@ -53,3 +53,7 @@ El [comunicado de Prosperidad Social del 25 de noviembre de 2026](https://prospe
 [Sapiencia anunció la convocatoria](https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/) el 29 de octubre de 2026. La apertura se anunció para ese mismo día, sin horario en el comunicado, y el cierre para el 19 de noviembre de 2026 a las 12:00, hora de Medellín. El [listado oficial](https://sapiencia.gov.co/convocatorias/) identifica la convocatoria como cerrada. La modalidad publicada es crédito condonable.
 
 El piloto usa únicamente el nombre, la edición, las fechas, la entidad y el enlace institucional. La apertura se conserva con precisión de día y el cierre con hora exacta. El registro de prueba se mantiene en una base aislada y la incorporación pública de contenido sigue sujeta a las [políticas de Sapiencia](https://sapiencia.gov.co/politicas-institucionales-y-de-mipg/).
+
+### Fondos Sapiencia Pregrados 2026-1
+
+El [anuncio oficial de Sapiencia del 27 de octubre de 2025](https://sapiencia.gov.co/alcaldia-de-medellin-359-cupos-creditos-condonables-educacion-superior/) ubica la convocatoria en el primer semestre de 2026, con apertura el 27 de octubre de 2025 y cierre el 20 de noviembre de 2025 al mediodía, hora de Medellín. Se conserva la apertura con precisión de día en el esquema actual. La modalidad documentada es crédito condonable. Se registran hechos y enlace, con una fuente distinta a la edición 2027-1.
