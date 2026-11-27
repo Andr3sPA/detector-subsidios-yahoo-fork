@@ -98,3 +98,10 @@
 - La migración 0003 admite cierres de fecha sin hora y mantiene los instantes exactos de Sapiencia. El cargador reutiliza una escritura parametrizada. La prueba aislada verificó ambas precisiones y el reintento sin duplicados.
 - No se necesitaron variables adicionales. La revisión de variables de Vercel continúa pendiente. El siguiente bloque del directorio es incorporar filtros de búsqueda y estado.
 - Validación: 19 pruebas unitarias, ESLint, tipos y build correctos. El directorio local respondió HTTP 200 y mostró Fondo Emprender 309 con financiación, fecha de cierre y fuente.
+
+## Directorio · Búsqueda y estado
+
+- La página de Beneficios admite búsqueda por programa, entidad o edición y filtros por estado. La consulta aplica los filtros en PostgreSQL antes del límite de 25 ediciones. Los caracteres de comodín se buscan como texto literal.
+- La validación contra Neon confirmó una coincidencia para Fondo Emprender cerrado y dos para Sapiencia. Un filtro sin coincidencias tiene su propio mensaje.
+- El bloque reutiliza DATABASE_URL y no requiere migraciones. Quedan pendientes paginación y filtros de tipo o territorio. El usuario hará el despliegue de Vercel después de recibir la confirmación del conjunto definitivo de variables.
+- Validación: 21 pruebas unitarias, ESLint, tipos, build y 8 pruebas de navegador. Playwright se ejecutó desde la copia temporal fuera de OneDrive. Tras ajustar el localizador y la espera de navegación, la suite pasó con un trabajador.

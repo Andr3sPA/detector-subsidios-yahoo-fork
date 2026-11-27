@@ -1,5 +1,6 @@
-import { desc, eq, lte, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, lte, or, sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
+import type { DirectoryFilters, DirectoryStatus } from "../services/directory-filters";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
 
 const bogotaDate = new Intl.DateTimeFormat("sv-SE", {
@@ -9,7 +10,7 @@ const bogotaDate = new Intl.DateTimeFormat("sv-SE", {
 export function getRoundStatus(
   round: { opensOn: string; closesAt: Date | null; closesOn?: string | null },
   asOf: Date,
-): "scheduled" | "opening_day" | "open" | "closing_day" | "closed" {
+): DirectoryStatus {
   const today = bogotaDate.format(asOf);
   if (round.closesAt && asOf >= round.closesAt) return "closed";
   if (round.closesOn && today > round.closesOn) return "closed";
@@ -22,7 +23,17 @@ export function getRoundStatus(
 export async function listProgramRounds(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   asOf: Date,
+  filters?: DirectoryFilters,
 ) {
+  const today = bogotaDate.format(asOf);
+  const pattern = filters?.query ? `%${filters.query.replace(/[\\%_]/g, (character) => "\\" + character)}%` : undefined;
+  const status = sql`case
+    when ${programRounds.closesAt} <= ${asOf.toISOString()}::timestamptz or ${programRounds.closesOn} < ${today}::date then 'closed'
+    when ${programRounds.closesOn} = ${today}::date then 'closing_day'
+    when ${programRounds.opensOn} > ${today}::date then 'scheduled'
+    when ${programRounds.opensOn} = ${today}::date then 'opening_day'
+    else 'open'
+  end`;
   const rounds = await db.select({
     programSlug: programs.slug,
     programName: programs.name,
@@ -39,7 +50,11 @@ export async function listProgramRounds(
     .innerJoin(programs, eq(programs.id, programRounds.programId))
     .innerJoin(governmentEntities, eq(governmentEntities.id, programs.entityId))
     .innerJoin(dataSources, eq(dataSources.id, programRounds.sourceId))
-    .where(lte(programRounds.publishedOn, bogotaDate.format(asOf)))
+    .where(and(
+      lte(programRounds.publishedOn, today),
+      pattern ? or(ilike(programs.name, pattern), ilike(governmentEntities.name, pattern), ilike(programRounds.edition, pattern)) : undefined,
+      filters?.status ? eq(status, filters.status) : undefined,
+    ))
     .orderBy(desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`), programs.slug, programRounds.edition)
     .limit(25);
 

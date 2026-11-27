@@ -4,6 +4,7 @@ test("el directorio indica que aún no hay programas verificados", async ({ page
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-CO");
   await page.getByRole("link", { name: "Ver directorio" }).click();
+  await expect(page).toHaveURL(/\/beneficios$/, { timeout: 15000 });
   await expect(page.getByRole("heading", { name: "Directorio de beneficios" })).toBeVisible();
   await expect(page.getByText("Aún no hay programas verificados")).toBeVisible();
 });
@@ -26,4 +27,15 @@ test("la sección de fuentes dirige a las entidades responsables", async ({ page
   await expect(page.getByRole("link", { name: "Fondo Emprender" })).toHaveAttribute(
     "href", "https://www.sena.edu.co/empleabilidad/fondo-emprender",
   );
+});
+
+test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }) => {
+  await page.goto("/beneficios");
+  await page.getByLabel("Programa, entidad o edición").fill("SENA");
+  await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("closed");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page).toHaveURL(/\/beneficios\?q=SENA&estado=closed$/);
+  await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
+  await page.getByRole("link", { name: "Limpiar filtros" }).click();
+  await expect(page.getByLabel("Programa, entidad o edición")).toHaveValue("");
 });

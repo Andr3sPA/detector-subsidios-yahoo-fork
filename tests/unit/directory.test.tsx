@@ -53,3 +53,21 @@ it("distingue una falla de lectura y omite detalles internos", async () => {
   expect(html).toContain("El directorio no está disponible");
   expect(html).not.toContain("detalle-privado-de-prueba");
 });
+
+it("envía búsqueda y estado al repositorio y distingue una búsqueda sin coincidencias", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([]);
+  const html = renderToStaticMarkup(await Page({
+    searchParams: Promise.resolve({ q: "  SENA  ", estado: "closed" }),
+  }));
+  expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), { query: "SENA", status: "closed" });
+  expect(html).toContain("No hay resultados para estos filtros.");
+  expect(html).toContain("Limpiar filtros");
+});
+
+it("omite parámetros repetidos y estados desconocidos", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([]);
+  await Page({ searchParams: Promise.resolve({ q: ["SENA", "Sapiencia"], estado: "otro" }) });
+  expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), { query: "" });
+});
