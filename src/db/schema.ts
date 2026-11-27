@@ -1,4 +1,5 @@
-import { pgTable, integer, text, timestamp, primaryKey, index, date, pgEnum } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, pgTable, integer, text, timestamp, primaryKey, index, date, pgEnum } from "drizzle-orm/pg-core";
 
 export const governmentEntities = pgTable("government_entities", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -34,17 +35,19 @@ export const programSources = pgTable("program_sources", {
   index("program_sources_program_idx").on(table.programId),
 ]);
 
-export const programBenefitType = pgEnum("program_benefit_type", ["forgivable_credit"]);
+export const programBenefitType = pgEnum("program_benefit_type", ["forgivable_credit", "financing"]);
 
 export const programRounds = pgTable("program_rounds", {
   programId: integer("program_id").notNull().references(() => programs.id),
   edition: text("edition").notNull(),
   sourceId: integer("source_id").notNull().references(() => dataSources.id),
   opensOn: date("opens_on").notNull(),
-  closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+  closesAt: timestamp("closes_at", { withTimezone: true }),
+  closesOn: date("closes_on"),
   publishedOn: date("published_on").notNull(),
   benefitType: programBenefitType("benefit_type"),
 }, (table) => [
   primaryKey({ name: "program_rounds_pk", columns: [table.programId, table.edition] }),
   index("program_rounds_source_idx").on(table.sourceId),
+  check("program_rounds_close_precision", sql`(${table.closesAt} is null) <> (${table.closesOn} is null)`),
 ]);

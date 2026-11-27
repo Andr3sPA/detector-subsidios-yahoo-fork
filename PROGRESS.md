@@ -91,3 +91,10 @@
 - Postgres aislado comprobó la coexistencia de ambas ediciones y el reintento sin duplicados. Neon devolvió dos ediciones cerradas y el directorio local respondió HTTP 200 con ambos enlaces.
 - El esquema y las variables existentes bastaron. Continúa pendiente añadir convocatorias de otra entidad y revisar las variables definitivas antes de Vercel.
 - Validación: 18 pruebas unitarias, ESLint, tipos y build correctos, además de la lectura real de ambas ediciones.
+
+## Fase 2 · Primera convocatoria del SENA
+
+- Se incorporó Fondo Emprender 309, El Peñol (Antioquia), con fechas y modalidad respaldadas por los términos oficiales. Neon devuelve tres ediciones, incluida la nueva como financiación cerrada el 11 de junio de 2026.
+- La migración 0003 admite cierres de fecha sin hora y mantiene los instantes exactos de Sapiencia. El cargador reutiliza una escritura parametrizada. La prueba aislada verificó ambas precisiones y el reintento sin duplicados.
+- No se necesitaron variables adicionales. La revisión de variables de Vercel continúa pendiente. El siguiente bloque del directorio es incorporar filtros de búsqueda y estado.
+- Validación: 19 pruebas unitarias, ESLint, tipos y build correctos. El directorio local respondió HTTP 200 y mostró Fondo Emprender 309 con financiación, fecha de cierre y fuente.

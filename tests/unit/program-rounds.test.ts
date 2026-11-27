@@ -13,3 +13,10 @@ it("marca la convocatoria como cerrada desde el instante oficial de cierre", () 
   expect(getRoundStatus(round, new Date("2026-11-19T16:59:59Z"))).toBe("open");
   expect(getRoundStatus(round, new Date("2026-11-19T17:00:00Z"))).toBe("closed");
 });
+
+it("no inventa una hora para cierres publicados solo con fecha", () => {
+  const daily = { opensOn: "2026-05-14", closesOn: "2026-06-11", closesAt: null };
+  expect(getRoundStatus(daily, new Date("2026-06-11T04:59:59Z"))).toBe("open");
+  expect(getRoundStatus(daily, new Date("2026-06-11T05:00:00Z"))).toBe("closing_day");
+  expect(getRoundStatus(daily, new Date("2026-06-12T05:00:00Z"))).toBe("closed");
+});

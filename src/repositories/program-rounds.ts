@@ -1,4 +1,4 @@
-import { desc, eq, lte } from "drizzle-orm";
+import { desc, eq, lte, sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
 
@@ -7,11 +7,13 @@ const bogotaDate = new Intl.DateTimeFormat("sv-SE", {
 });
 
 export function getRoundStatus(
-  round: { opensOn: string; closesAt: Date },
+  round: { opensOn: string; closesAt: Date | null; closesOn?: string | null },
   asOf: Date,
-): "scheduled" | "opening_day" | "open" | "closed" {
-  if (asOf >= round.closesAt) return "closed";
+): "scheduled" | "opening_day" | "open" | "closing_day" | "closed" {
   const today = bogotaDate.format(asOf);
+  if (round.closesAt && asOf >= round.closesAt) return "closed";
+  if (round.closesOn && today > round.closesOn) return "closed";
+  if (round.closesOn === today) return "closing_day";
   if (today < round.opensOn) return "scheduled";
   if (today === round.opensOn) return "opening_day";
   return "open";
@@ -28,6 +30,7 @@ export async function listProgramRounds(
     edition: programRounds.edition,
     opensOn: programRounds.opensOn,
     closesAt: programRounds.closesAt,
+    closesOn: programRounds.closesOn,
     publishedOn: programRounds.publishedOn,
     benefitType: programRounds.benefitType,
     sourceUrl: dataSources.canonicalUrl,
@@ -37,7 +40,7 @@ export async function listProgramRounds(
     .innerJoin(governmentEntities, eq(governmentEntities.id, programs.entityId))
     .innerJoin(dataSources, eq(dataSources.id, programRounds.sourceId))
     .where(lte(programRounds.publishedOn, bogotaDate.format(asOf)))
-    .orderBy(desc(programRounds.closesAt), programs.slug, programRounds.edition)
+    .orderBy(desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`), programs.slug, programRounds.edition)
     .limit(25);
 
   return rounds.map((round) => ({ ...round, status: getRoundStatus(round, asOf) }));

@@ -34,6 +34,7 @@ it("muestra una edición cerrada y el enlace a su evidencia", async () => {
     publishedOn: "2026-10-29",
     benefitType: "forgivable_credit",
     closesAt: new Date("2026-11-19T17:00:00Z"),
+    closesOn: null,
     sourceUrl: "https://example.org/convocatoria",
     status: "closed",
     lastVerifiedAt: null,

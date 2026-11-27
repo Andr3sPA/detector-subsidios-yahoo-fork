@@ -57,3 +57,7 @@ El piloto usa únicamente el nombre, la edición, las fechas, la entidad y el en
 ### Fondos Sapiencia Pregrados 2026-1
 
 El [anuncio oficial de Sapiencia del 27 de octubre de 2025](https://sapiencia.gov.co/alcaldia-de-medellin-359-cupos-creditos-condonables-educacion-superior/) ubica la convocatoria en el primer semestre de 2026, con apertura el 27 de octubre de 2025 y cierre el 20 de noviembre de 2025 al mediodía, hora de Medellín. Se conserva la apertura con precisión de día en el esquema actual. La modalidad documentada es crédito condonable. Se registran hechos y enlace, con una fuente distinta a la edición 2027-1.
+
+## SENA · Fondo Emprender 309
+
+Los [términos oficiales para El Peñol, Antioquia](https://historico.sena.edu.co/es-co/trabajo/FONDOEMPRENDER1/2026/MAYO/Convocatoria%20No%20309_EL%20PE%C3%91OL%20%20%2813-05-2026%29%20%282%29.pdf) indican apertura el 14 de mayo de 2026 y cierre el 11 de junio de 2026 en el cronograma de la sección 2.6. El expediente institucional lista el documento el 14 de mayo. El piloto conserva únicamente los hechos del cronograma y la URL original. Registra la modalidad como financiación y el cierre con precisión de día.

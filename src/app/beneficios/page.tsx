@@ -8,6 +8,7 @@ const statusLabel = {
   scheduled: "Próxima apertura",
   opening_day: "Apertura hoy · horario por confirmar",
   open: "Inscripciones abiertas",
+  closing_day: "Cierre hoy · horario por confirmar",
   closed: "Cerrada",
 };
 
@@ -47,10 +48,11 @@ export default async function Page() {
                 <h2 className="font-semibold text-[var(--green)]">{round.programName} · {round.edition}</h2>
                 <p>{round.entityName}</p>
                 {round.benefitType === "forgivable_credit" && <p>Crédito condonable</p>}
+                {round.benefitType === "financing" && <p>Financiación</p>}
                 <p className="mt-2 font-medium">{statusLabel[round.status]}</p>
                 <dl className="my-2 text-base">
                   <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{dateFormatter.format(new Date(round.opensOn))}</dd></div>
-                  <div><dt className="inline font-medium">Cierre </dt><dd className="inline">{dateTimeFormatter.format(round.closesAt)} (hora de Colombia)</dd></div>
+                  <div><dt className="inline font-medium">Cierre </dt><dd className="inline">{round.closesAt ? dateTimeFormatter.format(round.closesAt) + " (hora de Colombia)" : round.closesOn && dateFormatter.format(new Date(round.closesOn))}</dd></div>
                   {round.lastVerifiedAt && (
                     <div><dt className="inline font-medium">Última verificación </dt><dd className="inline">{dateTimeFormatter.format(round.lastVerifiedAt)}</dd></div>
                   )}
