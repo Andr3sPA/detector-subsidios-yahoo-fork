@@ -1,7 +1,7 @@
 import { SectionPage } from "../../components/section-page";
 import Link from "next/link";
 import { loadDirectory } from "../../services/directory";
-import { directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
+import { benefitTypeLabels, directoryHref, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 
 export const metadata = { title: "Directorio de beneficios" };
 export const dynamic = "force-dynamic";
@@ -27,7 +27,8 @@ export default async function Page({ searchParams }: {
 } = {}) {
   const filters = readDirectoryFilters(await searchParams ?? {});
   const directory = await loadDirectory(filters);
-  const isFiltered = Boolean(filters.query || filters.status);
+  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType);
+  const page = filters.page ?? 1;
 
   return (
     <SectionPage title={metadata.title}>
@@ -45,6 +46,15 @@ export default async function Page({ searchParams }: {
             ))}
           </select>
         </label>
+        <label className="flex min-w-0 max-w-full flex-col gap-1 font-medium">
+          Tipo de beneficio
+          <select name="tipo" defaultValue={filters.benefitType ?? ""} className="max-w-full rounded-lg border border-[var(--line)] px-3 py-2">
+            <option value="">Todos</option>
+            {Object.entries(benefitTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </label>
         <button className="rounded-lg bg-[var(--green)] px-4 py-2 font-semibold text-white">Buscar</button>
         {isFiltered && <Link href="/beneficios" className="px-2 py-2 underline">Limpiar filtros</Link>}
       </form>
@@ -52,7 +62,7 @@ export default async function Page({ searchParams }: {
         <p>El directorio no está disponible en este momento. Intenta de nuevo más tarde.</p>
       )}
       {directory.kind === "empty" && (
-        <p>{isFiltered ? "No hay resultados para estos filtros." : "Aún no hay programas verificados. El directorio mostrará oportunidades cuando termine la primera importación de fuentes oficiales."}</p>
+        <p>{page > 1 ? "No hay resultados en esta página." : isFiltered ? "No hay resultados para estos filtros." : "Aún no hay programas verificados. El directorio mostrará oportunidades cuando termine la primera importación de fuentes oficiales."}</p>
       )}
       {directory.kind === "ready" && (
         <ul className="divide-y divide-[var(--line)]">
@@ -62,8 +72,7 @@ export default async function Page({ searchParams }: {
               <li key={`${round.programSlug}:${round.edition}`} className="py-5 first:pt-0 last:pb-0">
                 <h2 className="font-semibold text-[var(--green)]">{round.programName} · {round.edition}</h2>
                 <p>{round.entityName}</p>
-                {round.benefitType === "forgivable_credit" && <p>Crédito condonable</p>}
-                {round.benefitType === "financing" && <p>Financiación</p>}
+                {round.benefitType && <p>{benefitTypeLabels[round.benefitType]}</p>}
                 <p className="mt-2 font-medium">{directoryStatusLabels[round.status]}</p>
                 <dl className="my-2 text-base">
                   <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{dateFormatter.format(new Date(round.opensOn))}</dd></div>
@@ -77,6 +86,14 @@ export default async function Page({ searchParams }: {
             );
           })}
         </ul>
+      )}
+      {directory.kind !== "unavailable" && (page > 1 || (directory.kind === "ready" && directory.hasNext)) && (
+        <nav aria-label="Páginas del directorio" className="mt-6 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-4 text-base">
+          {page > 1 && <Link href={directoryHref(filters, page - 1)} className="underline">Anterior</Link>}
+          <span>Página {page}</span>
+          {page > 2 && directory.kind === "empty" && <Link href={directoryHref(filters, 1)} className="underline">Primera página</Link>}
+          {directory.kind === "ready" && directory.hasNext && <Link href={directoryHref(filters, page + 1)} className="underline">Siguiente</Link>}
+        </nav>
       )}
     </SectionPage>
   );

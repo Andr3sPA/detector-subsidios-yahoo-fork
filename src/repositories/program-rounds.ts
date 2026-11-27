@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, lte, or, sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
-import type { DirectoryFilters, DirectoryStatus } from "../services/directory-filters";
+import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
 
 const bogotaDate = new Intl.DateTimeFormat("sv-SE", {
@@ -54,9 +54,11 @@ export async function listProgramRounds(
       lte(programRounds.publishedOn, today),
       pattern ? or(ilike(programs.name, pattern), ilike(governmentEntities.name, pattern), ilike(programRounds.edition, pattern)) : undefined,
       filters?.status ? eq(status, filters.status) : undefined,
+      filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
     ))
     .orderBy(desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`), programs.slug, programRounds.edition)
-    .limit(25);
+    .limit(directoryPageSize + (filters ? 1 : 0))
+    .offset(((filters?.page ?? 1) - 1) * directoryPageSize);
 
   return rounds.map((round) => ({ ...round, status: getRoundStatus(round, asOf) }));
 }

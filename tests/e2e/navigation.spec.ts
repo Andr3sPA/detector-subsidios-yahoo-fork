@@ -33,8 +33,9 @@ test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }
   await page.goto("/beneficios");
   await page.getByLabel("Programa, entidad o edición").fill("SENA");
   await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("closed");
+  await page.getByRole("combobox", { name: "Tipo de beneficio" }).selectOption("financing");
   await page.getByRole("button", { name: "Buscar" }).click();
-  await expect(page).toHaveURL(/\/beneficios\?q=SENA&estado=closed$/);
+  await expect(page).toHaveURL(/\/beneficios\?q=SENA&estado=closed&tipo=financing$/);
   await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
   await page.getByRole("link", { name: "Limpiar filtros" }).click();
   await expect(page.getByLabel("Programa, entidad o edición")).toHaveValue("");

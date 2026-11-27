@@ -105,3 +105,10 @@
 - La validación contra Neon confirmó una coincidencia para Fondo Emprender cerrado y dos para Sapiencia. Un filtro sin coincidencias tiene su propio mensaje.
 - El bloque reutiliza DATABASE_URL y no requiere migraciones. Quedan pendientes paginación y filtros de tipo o territorio. El usuario hará el despliegue de Vercel después de recibir la confirmación del conjunto definitivo de variables.
 - Validación: 21 pruebas unitarias, ESLint, tipos, build y 8 pruebas de navegador. Playwright se ejecutó desde la copia temporal fuera de OneDrive. Tras ajustar el localizador y la espera de navegación, la suite pasó con un trabajador.
+
+## Directorio · Tipo de beneficio y paginación
+
+- Las ediciones se filtran por tipo de beneficio junto con la búsqueda y el estado. PostgreSQL filtra antes de paginar. El listado muestra hasta 25 ediciones y consulta una fila adicional para decidir si hay página siguiente.
+- El directorio conserva los filtros al navegar entre páginas y vuelve a la primera página al aplicar una nueva búsqueda. Las páginas sin coincidencias ofrecen una ruta de regreso.
+- Este bloque reutiliza DATABASE_URL y el esquema existente. Quedan por avanzar detalle de convocatoria y filtros territoriales. La confirmación definitiva del entorno antecede al despliegue que realizará el usuario.
+- Validación: 22 pruebas unitarias, ESLint, tipos y build correctos. Playwright pasó sus 8 pruebas en copia temporal con un trabajador, tras ampliar la espera del servidor que agotó el plazo en el primer intento.
