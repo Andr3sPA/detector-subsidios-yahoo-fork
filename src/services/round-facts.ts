@@ -4,6 +4,7 @@ export const territoryLabels = { medellin: "Medellín, Antioquia", "el-penol": "
 type RoundFacts = {
   programSlug: string;
   edition: string;
+  routeKey?: string;
   topic: keyof typeof topicLabels;
   territory: keyof typeof territoryLabels;
   summary: string;
@@ -28,6 +29,7 @@ export const roundFacts: readonly RoundFacts[] = [
   },
   {
     programSlug: "fondo-emprender-sena", edition: "309 · El Peñol, Antioquia",
+    routeKey: "309-el-penol-antioquia",
     topic: "emprendimiento", territory: "el-penol",
     summary: "Financiación para crear o fortalecer iniciativas de la economía campesina y popular en El Peñol.",
     audience: "Iniciativas productivas de El Peñol, con postulaciones individuales o asociativas según los términos.",

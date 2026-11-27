@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
 import { findProgramRound } from "../../../../repositories/program-rounds";
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
-import { findRoundFacts, territoryLabels, topicLabels } from "../../../../services/round-facts";
+import { findRoundFacts, roundFacts, territoryLabels, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 
 export const metadata = { title: "Ficha de convocatoria" };
@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export default async function RoundPage({ params }: { params: Promise<{ programa: string; edicion: string }> }) {
   const { programa, edicion } = await params;
-  const round = await Promise.resolve().then(() => findProgramRound(connectDatabase(), programa, edicion, new Date())).catch(() => undefined);
+  const edition = roundFacts.find((item) => item.programSlug === programa && item.routeKey === edicion)?.edition ?? edicion;
+  const round = await Promise.resolve().then(() => findProgramRound(connectDatabase(), programa, edition, new Date())).catch(() => undefined);
   if (round === null) notFound();
   if (!round) {
     return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;

@@ -74,7 +74,7 @@ export default async function Page({ searchParams }: {
           {directory.rounds.map((round) => {
             const url = officialLink(round.sourceUrl);
             const facts = findRoundFacts(round.programSlug, round.edition);
-            const detail = `/beneficios/${encodeURIComponent(round.programSlug)}/${encodeURIComponent(round.edition)}`;
+            const detail = `/beneficios/${encodeURIComponent(round.programSlug)}/${encodeURIComponent(facts?.routeKey ?? round.edition)}`;
             return (
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
                 <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
