@@ -49,3 +49,4 @@
 - Se verificaron apertura, cierre y edición de Fondos Sapiencia Pregrados 2027-1 en el anuncio institucional. La convocatoria está cerrada según la fuente.
 - Piloto acotado de F2.2. Se generó la migración de program_rounds y se aplicó junto con la anterior en Postgres aislado. Dos escrituras conservaron un registro por entidad, programa, fuente y edición, el cierre al mediodía en Bogotá y la verificación más reciente.
 - El piloto no se ejecutó en Neon ni alimenta el directorio. El siguiente bloque es definir la lectura pública de ediciones con fuente y estado verificables.
+- Validación: 13 pruebas unitarias con un trabajador tras un timeout de inicio del pool, ESLint, tipos y build correctos. El push sigue pendiente de autenticación de GitHub.
