@@ -36,3 +36,4 @@
 - Se agregó el adaptador del INDER de Medellín y se compartió el transporte Socrata con SUIT. La prueba en vivo devolvió cuatro ofertas válidas y una posición para continuar. Los campos conservan fechas de actividad, no fechas de inscripción.
 - F2.1 permanece en progreso. El piloto territorial aporta una fuente con licencia explícita mientras se buscan fuentes nacionales con datos de inscripción y términos verificables.
 - GitHub ya está configurado como origin. El intento de push y la lectura directa del remoto requirieron autenticación. Pendiente iniciar sesión con Git Credential Manager y comparar el SHA remoto con HEAD.
+- Validación del piloto: 10 pruebas unitarias, ESLint, tipos y build pasaron. Una prueba E2E de escritorio agotó el tiempo de espera inicialmente. Al repetir la suite completa pasaron las 6 pruebas sin cambios.
