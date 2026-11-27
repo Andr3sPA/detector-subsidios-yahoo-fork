@@ -50,3 +50,11 @@
 - Piloto acotado de F2.2. Se generó la migración de program_rounds y se aplicó junto con la anterior en Postgres aislado. Dos escrituras conservaron un registro por entidad, programa, fuente y edición, el cierre al mediodía en Bogotá y la verificación más reciente.
 - El piloto no se ejecutó en Neon ni alimenta el directorio. El siguiente bloque es definir la lectura pública de ediciones con fuente y estado verificables.
 - Validación: 13 pruebas unitarias con un trabajador tras un timeout de inicio del pool, ESLint, tipos y build correctos. El push sigue pendiente de autenticación de GitHub.
+
+## 27 de noviembre de 2026 · Lectura de ediciones
+
+- Se agregó la consulta del directorio para recuperar hasta 25 ediciones publicadas con su programa, entidad, fuente y última verificación. El estado se calcula con el día en Bogotá y el instante de cierre. Si solo hay fecha de apertura, el primer día indica que el horario está por confirmar.
+- Postgres aislado devolvió una edición de Sapiencia 2027-1, cerrada y con enlace oficial. La consulta anterior a la publicación devolvió cero filas.
+- Siguiente paso: conectar esta lectura a la interfaz del directorio y probar estados vacíos y de error antes de usar la base remota.
+- Este bloque no requirió variables nuevas. La revisión final de variables de producción sigue siendo un requisito previo al despliegue en Vercel.
+- Validación: 15 pruebas unitarias, ESLint, tipos y build pasaron.
