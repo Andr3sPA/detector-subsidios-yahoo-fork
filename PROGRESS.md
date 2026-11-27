@@ -124,3 +124,9 @@
 
 - El bloque reutiliza el esquema de Neon y DATABASE_URL. La revisión definitiva de variables de producción sigue pendiente antes de que el usuario despliegue en Vercel.
 - Validación: 22 pruebas unitarias, ESLint, tipos y build. Las 8 pruebas de Playwright pasaron en copia temporal. El recorrido adicional contra Neon pasó en escritorio y móvil después de corregir la URL de la ficha del SENA. Se inspeccionaron capturas de portada y del directorio a 390 px.
+
+## Explorador territorial
+
+- Territorios enlaza a los departamentos con cobertura comprobada y luego a los municipios. Antioquia muestra Medellín y El Peñol con sus temas y enlaces al directorio filtrado.
+- El catálogo territorial, las etiquetas de los filtros y las fichas comparten la misma configuración. No se agregaron migraciones ni variables de entorno.
+- Validación: 22 pruebas unitarias, ESLint, tipos, build y 10 pruebas de navegador en la copia temporal. Siguiente bloque: conectar el calendario a las fechas verificadas.

@@ -1,5 +1,16 @@
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento" };
-export const territoryLabels = { medellin: "Medellín, Antioquia", "el-penol": "El Peñol, Antioquia" };
+export const departments = { antioquia: "Antioquia" } as const;
+
+export const territorialCoverage = {
+  medellin: { name: "Medellín", department: "antioquia" },
+  "el-penol": { name: "El Peñol", department: "antioquia" },
+} as const;
+
+export type Territory = keyof typeof territorialCoverage;
+
+export const territoryLabels = Object.fromEntries(
+  Object.entries(territorialCoverage).map(([slug, item]) => [slug, item.name + ", " + departments[item.department]]),
+) as Record<Territory, string>;
 
 type RoundFacts = {
   programSlug: string;

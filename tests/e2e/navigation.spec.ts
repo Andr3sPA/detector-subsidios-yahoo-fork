@@ -42,3 +42,13 @@ test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }
   await page.getByRole("link", { name: "Limpiar filtros" }).click();
   await expect(page.getByLabel("Programa, entidad o edición")).toHaveValue("");
 });
+
+test("el explorador abre el directorio filtrado por municipio", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Territorios", exact: true }).click();
+  await page.getByRole("link", { name: "Ver municipios de Antioquia" }).click();
+  await expect(page.getByRole("heading", { name: "Municipios de Antioquia" })).toBeVisible();
+  await page.getByRole("link", { name: "Ver convocatorias de El Peñol" }).click();
+  await expect(page).toHaveURL(/\/beneficios\?territorio=el-penol$/);
+  await expect(page.getByRole("combobox", { name: "Municipio" })).toHaveValue("el-penol");
+});
