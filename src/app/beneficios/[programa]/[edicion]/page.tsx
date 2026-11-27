@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connectDatabase } from "../../../../db";
+import { findProgramRound } from "../../../../repositories/program-rounds";
+import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
+import { findRoundFacts, territoryLabels, topicLabels } from "../../../../services/round-facts";
+import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
+
+export const metadata = { title: "Ficha de convocatoria" };
+export const dynamic = "force-dynamic";
+
+export default async function RoundPage({ params }: { params: Promise<{ programa: string; edicion: string }> }) {
+  const { programa, edicion } = await params;
+  const round = await Promise.resolve().then(() => findProgramRound(connectDatabase(), programa, edicion, new Date())).catch(() => undefined);
+  if (round === null) notFound();
+  if (!round) {
+    return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;
+  }
+  const facts = findRoundFacts(round.programSlug, round.edition);
+  const url = officialLink(round.sourceUrl);
+
+  return (
+    <article className="mx-auto max-w-4xl">
+      <Link href="/beneficios" className="text-sm font-semibold text-[var(--green)] underline underline-offset-4">Volver al directorio</Link>
+      <header className="directory-heading mt-6">
+        <p className="eyebrow">{round.entityName}</p>
+        <h1 className="display-title">{round.programName}</h1>
+        <p>Edición {round.edition}</p>
+        {facts && <p>{facts.summary}</p>}
+      </header>
+      <div className="directory-grid">
+        <aside className="directory-filters" aria-label="Datos de la convocatoria">
+          <span className="state-label w-fit" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
+          <dl className="grid gap-3">
+            {round.benefitType && <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{benefitTypeLabels[round.benefitType]}</dd></div>}
+            {facts && <div><dt className="font-semibold">Cobertura</dt><dd>{territoryLabels[facts.territory]}</dd></div>}
+            <div><dt className="font-semibold">Apertura</dt><dd>{calendarDate(round.opensOn)}</dd></div>
+            <div><dt className="font-semibold">Cierre</dt><dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd></div>
+            <div><dt className="font-semibold">Publicación oficial</dt><dd>{calendarDate(round.publishedOn)}</dd></div>
+            {round.lastVerifiedAt && <div><dt className="font-semibold">Última verificación</dt><dd>{localDateTime(round.lastVerifiedAt)}</dd></div>}
+          </dl>
+        </aside>
+        <div className="directory-notice grid gap-5">
+          {facts && <p className="eyebrow">{topicLabels[facts.topic]}</p>}
+          {facts?.audience && <section><h2 className="font-bold">A quién se dirige</h2><p>{facts.audience}</p></section>}
+          {facts?.financing && <section><h2 className="font-bold">Cupos o recursos anunciados</h2><p>{facts.financing}</p></section>}
+          {facts?.steps && <section><h2 className="font-bold">Proceso publicado</h2><ol className="ml-5 mt-2 list-decimal space-y-1">{facts.steps.map(step => <li key={step}>{step}</li>)}</ol></section>}
+          {url && <section><h2 className="font-bold">Consulta los requisitos completos</h2><p className="my-2">La entidad responsable publica las condiciones y los documentos de esta edición.</p><a href={url} className="font-semibold text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a></section>}
+        </div>
+      </div>
+    </article>
+  );
+}

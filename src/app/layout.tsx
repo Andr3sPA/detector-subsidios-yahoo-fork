@@ -21,10 +21,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#contenido" className="sr-only z-10 rounded bg-white px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2">
           Saltar al contenido
         </a>
-        <header className="border-b border-[var(--line)] bg-white">
+        <header className="site-header">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
-            <Link href="/" className="font-bold tracking-tight text-[var(--green)]">Detector de Subsidios</Link>
-            <nav aria-label="Navegación principal" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/" className="site-brand"><span className="brand-mark" aria-hidden="true" />Detector de Subsidios</Link>
+            <nav aria-label="Navegación principal" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
               {navigation.map(([href, label]) => <Link key={href} href={href} className="hover:underline">{label}</Link>)}
             </nav>
           </div>

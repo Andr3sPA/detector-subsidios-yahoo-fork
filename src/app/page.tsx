@@ -1,26 +1,41 @@
+import Image from "next/image";
 import Link from "next/link";
 
-const sections = [
-  { href: "/categorias", label: "Categorías", body: "Consulta los temas del directorio." },
-  { href: "/calendario", label: "Calendario", body: "Revisa el espacio para aperturas y fechas límite." },
-  { href: "/departamentos", label: "Explorador territorial", body: "Consulta la cobertura por departamento y municipio." },
+const topics = [
+  { href: "/beneficios?tema=educacion", title: "Educación", text: "Cupos y financiación para estudiar.", className: "topic-education" },
+  { href: "/beneficios?tema=emprendimiento", title: "Emprendimiento", text: "Convocatorias para crear o fortalecer un negocio.", className: "topic-business" },
+  { href: "/fuentes", title: "Fuentes oficiales", text: "Consulta directamente a las entidades.", className: "topic-sources" },
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="rounded-3xl bg-[#133f36] px-6 py-12 text-white sm:px-12 sm:py-18">
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Beneficios públicos en Colombia</h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#dbf2e8]">El directorio está en preparación. Las oportunidades se publicarán junto con sus fuentes oficiales y requisitos verificables.</p>
-        <Link href="/beneficios" className="mt-7 inline-flex rounded-xl bg-[#daf0e5] px-5 py-3 font-semibold text-[#133f36]">Ver directorio</Link>
+      <section className="home-hero">
+        <div className="hero-copy">
+          <p className="eyebrow">Beneficios públicos en Colombia</p>
+          <h1>Encuentra apoyo para lo que sigue.</h1>
+          <p>Explora subsidios, créditos condonables y convocatorias, con fechas y enlaces de las entidades responsables.</p>
+          <form method="get" action="/beneficios" className="hero-search">
+            <label htmlFor="buscar-inicio" className="sr-only">Buscar beneficios</label>
+            <input id="buscar-inicio" name="q" placeholder="Ej. Sapiencia o Fondo Emprender" maxLength={100} />
+            <button type="submit">Buscar</button>
+          </form>
+          <Link href="/beneficios" className="hero-directory">Ver directorio</Link>
+        </div>
+        <div className="hero-image">
+          <Image src="/images/laderas-de-medellin.webp" alt="Paisaje urbano ilustrativo inspirado en las laderas de Medellín" fill priority sizes="(max-width: 760px) 100vw, 48vw" />
+          <span>Medellín, Antioquia · Imagen ilustrativa</span>
+        </div>
       </section>
-      <section aria-label="Formas de explorar" className="mt-8 grid gap-4 md:grid-cols-3">
-        {sections.map(({ href, label, body }) => (
-          <Link key={href} href={href} className="rounded-2xl border border-[var(--line)] bg-white p-6 hover:border-[var(--green)]">
-            <h2 className="text-xl font-semibold text-[var(--green)]">{label}</h2>
-            <p className="mt-2 text-[var(--muted)]">{body}</p>
-          </Link>
-        ))}
+      <section className="home-topics" aria-labelledby="explorar">
+        <h2 id="explorar" className="display-title">¿Qué estás buscando?</h2>
+        <div className="topic-grid">
+          {topics.map((topic) => (
+            <Link href={topic.href} key={topic.title} className={`topic-card ${topic.className}`}>
+              <h3>{topic.title}</h3><p>{topic.text}</p>
+            </Link>
+          ))}
+        </div>
       </section>
     </>
   );

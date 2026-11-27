@@ -112,3 +112,14 @@
 - El directorio conserva los filtros al navegar entre páginas y vuelve a la primera página al aplicar una nueva búsqueda. Las páginas sin coincidencias ofrecen una ruta de regreso.
 - Este bloque reutiliza DATABASE_URL y el esquema existente. Quedan por avanzar detalle de convocatoria y filtros territoriales. La confirmación definitiva del entorno antecede al despliegue que realizará el usuario.
 - Validación: 22 pruebas unitarias, ESLint, tipos y build correctos. Playwright pasó sus 8 pruebas en copia temporal con un trabajador, tras ampliar la espera del servidor que agotó el plazo en el primer intento.
+
+## Diseño del inicio, filtros y fichas
+
+- La portada presenta un buscador directo y enlaces temáticos. El directorio añade filtros de tema y municipio para las ediciones con cobertura verificada.
+- Las fichas consultan Neon por programa y edición y muestran entidad, modalidad, estado, cronograma y fuente. Los hechos suplementarios verificados se conservan en src/services/round-facts.ts. La cobertura actual es Medellín y El Peñol, Antioquia.
+- La portada usa public/images/laderas-de-medellin.webp, generada con la herramienta integrada de ImageGen y optimizada para web. El sitio la identifica como ilustrativa.
+- Prompt de la portada:
+
+  > Natural editorial documentary-style photograph for the right half of a Colombian public benefits directory homepage. Wide landscape composition of a hillside Medellín neighborhood in the Aburrá Valley, Colombia: irregular red brick homes and muted painted facades climbing a lush green slope, layered Andean mountains, a single small Metrocable cabin high in the composition, warm early morning sunlight, cloudy sky, authentic and grounded daily-life atmosphere. Shot from a neighborhood overlook, 35 mm travel editorial, tactile film-like texture and natural colors, green and terracotta. Keep the hillside centered for responsive crops. Landscape 3:2. No text, no logos, no watermarks, no people close up.
+
+- El bloque reutiliza el esquema de Neon y DATABASE_URL. La revisión definitiva de variables de producción sigue pendiente antes de que el usuario despliegue en Vercel.

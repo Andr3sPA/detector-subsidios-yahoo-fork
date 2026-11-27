@@ -1,0 +1,45 @@
+export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento" };
+export const territoryLabels = { medellin: "Medellín, Antioquia", "el-penol": "El Peñol, Antioquia" };
+
+type RoundFacts = {
+  programSlug: string;
+  edition: string;
+  topic: keyof typeof topicLabels;
+  territory: keyof typeof territoryLabels;
+  summary: string;
+  audience?: string;
+  financing?: string;
+  steps?: readonly string[];
+};
+
+export const roundFacts: readonly RoundFacts[] = [
+  {
+    programSlug: "fondos-sapiencia-pregrados", edition: "2027-1",
+    topic: "educacion", territory: "medellin",
+    summary: "Créditos condonables para iniciar o continuar estudios de pregrado.",
+    audience: "Personas nacidas en Medellín o con residencia continua en la ciudad durante los tres años anteriores.",
+    financing: "El anuncio informó 832 cupos, con 136 financiados con recursos ordinarios y 696 por Presupuesto Participativo.",
+  },
+  {
+    programSlug: "fondos-sapiencia-pregrados", edition: "2026-1",
+    topic: "educacion", territory: "medellin",
+    summary: "Créditos condonables para acceder y permanecer en la educación superior desde el primer semestre de 2026.",
+    financing: "Sapiencia anunció 359 cupos para esta edición.",
+  },
+  {
+    programSlug: "fondo-emprender-sena", edition: "309 · El Peñol, Antioquia",
+    topic: "emprendimiento", territory: "el-penol",
+    summary: "Financiación para crear o fortalecer iniciativas de la economía campesina y popular en El Peñol.",
+    audience: "Iniciativas productivas de El Peñol, con postulaciones individuales o asociativas según los términos.",
+    financing: "Las bases indican un presupuesto total de $711.750.000 COP para la convocatoria.",
+    steps: [
+      "Registrar la iniciativa en la Ruta Emprendedora de Fondo Emprender.",
+      "Completar la orientación y estructurar el proyecto con el acompañamiento señalado por el SENA.",
+      "Consultar en las bases oficiales las condiciones de acreditación y postulación de la modalidad correspondiente.",
+    ],
+  },
+];
+
+export function findRoundFacts(programSlug: string, edition: string) {
+  return roundFacts.find((round) => round.programSlug === programSlug && round.edition === edition);
+}

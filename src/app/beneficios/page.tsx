@@ -1,38 +1,30 @@
-import { SectionPage } from "../../components/section-page";
 import Link from "next/link";
+import { findRoundFacts, territoryLabels, topicLabels } from "../../services/round-facts";
+import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
 import { benefitTypeLabels, directoryHref, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 
 export const metadata = { title: "Directorio de beneficios" };
 export const dynamic = "force-dynamic";
 
-const dateFormatter = new Intl.DateTimeFormat("es-CO", {
-  timeZone: "UTC", dateStyle: "long",
-});
-const dateTimeFormatter = new Intl.DateTimeFormat("es-CO", {
-  timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short",
-});
-
-function officialLink(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 export default async function Page({ searchParams }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 } = {}) {
   const filters = readDirectoryFilters(await searchParams ?? {});
   const directory = await loadDirectory(filters);
-  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType);
+  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.topic || filters.territory);
   const page = filters.page ?? 1;
 
   return (
-    <SectionPage title={metadata.title}>
-      <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="mb-6 flex flex-wrap items-end gap-3 text-base">
+    <>
+      <header className="directory-heading">
+        <p className="eyebrow">Convocatorias y programas en Colombia</p>
+        <h1 className="display-title">{metadata.title}</h1>
+        <p>Busca por tema, municipio o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
+      </header>
+      <div className="directory-grid">
+      <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="directory-filters" aria-label="Filtros del directorio">
+        <h2>Filtra tu búsqueda</h2>
         <label className="flex min-w-48 flex-1 flex-col gap-1 font-medium">
           Programa, entidad o edición
           <input name="q" defaultValue={filters.query} maxLength={100} className="rounded-lg border border-[var(--line)] px-3 py-2" />
@@ -55,32 +47,49 @@ export default async function Page({ searchParams }: {
             ))}
           </select>
         </label>
-        <button className="rounded-lg bg-[var(--green)] px-4 py-2 font-semibold text-white">Buscar</button>
+        <label>Tema
+          <select name="tema" defaultValue={filters.topic ?? ""}>
+            <option value="">Todos</option>
+            {Object.entries(topicLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Municipio
+          <select name="territorio" defaultValue={filters.territory ?? ""}>
+            <option value="">Todos</option>
+            {Object.entries(territoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <button className="filter-submit">Buscar</button>
         {isFiltered && <Link href="/beneficios" className="px-2 py-2 underline">Limpiar filtros</Link>}
       </form>
+      <div className="directory-results">
       {directory.kind === "unavailable" && (
-        <p>El directorio no está disponible en este momento. Intenta de nuevo más tarde.</p>
+        <p className="directory-notice">El directorio no está disponible en este momento. Intenta de nuevo más tarde.</p>
       )}
       {directory.kind === "empty" && (
-        <p>{page > 1 ? "No hay resultados en esta página." : isFiltered ? "No hay resultados para estos filtros." : "Aún no hay programas verificados. El directorio mostrará oportunidades cuando termine la primera importación de fuentes oficiales."}</p>
+        <p className="directory-notice">{page > 1 ? "No hay resultados en esta página." : isFiltered ? "No hay resultados para estos filtros." : "Aún no hay programas verificados. El directorio mostrará oportunidades cuando termine la primera importación de fuentes oficiales."}</p>
       )}
       {directory.kind === "ready" && (
-        <ul className="divide-y divide-[var(--line)]">
+        <ul className="round-list">
           {directory.rounds.map((round) => {
             const url = officialLink(round.sourceUrl);
+            const facts = findRoundFacts(round.programSlug, round.edition);
+            const detail = `/beneficios/${encodeURIComponent(round.programSlug)}/${encodeURIComponent(round.edition)}`;
             return (
-              <li key={`${round.programSlug}:${round.edition}`} className="py-5 first:pt-0 last:pb-0">
-                <h2 className="font-semibold text-[var(--green)]">{round.programName} · {round.edition}</h2>
-                <p>{round.entityName}</p>
+              <li key={`${round.programSlug}:${round.edition}`} className="round-card">
+                <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
+                <h2><Link href={detail}>{round.programName} · {round.edition}</Link></h2>
+                <p className="round-meta">{round.entityName}{facts && ` · ${territoryLabels[facts.territory]}`}</p>
+                {facts && <p className="mt-2">{facts.summary}</p>}
                 {round.benefitType && <p>{benefitTypeLabels[round.benefitType]}</p>}
-                <p className="mt-2 font-medium">{directoryStatusLabels[round.status]}</p>
                 <dl className="my-2 text-base">
-                  <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{dateFormatter.format(new Date(round.opensOn))}</dd></div>
-                  <div><dt className="inline font-medium">Cierre </dt><dd className="inline">{round.closesAt ? dateTimeFormatter.format(round.closesAt) + " (hora de Colombia)" : round.closesOn && dateFormatter.format(new Date(round.closesOn))}</dd></div>
+                  <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{calendarDate(round.opensOn)}</dd></div>
+                  <div><dt className="inline font-medium">Cierre </dt><dd className="inline">{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd></div>
                   {round.lastVerifiedAt && (
-                    <div><dt className="inline font-medium">Última verificación </dt><dd className="inline">{dateTimeFormatter.format(round.lastVerifiedAt)}</dd></div>
+                    <div><dt className="inline font-medium">Última verificación </dt><dd className="inline">{localDateTime(round.lastVerifiedAt)}</dd></div>
                   )}
                 </dl>
+                <Link href={detail} className="mr-4 font-semibold text-[var(--green)] underline underline-offset-4">Ver ficha</Link>
                 {url && <a href={url} className="font-medium text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a>}
               </li>
             );
@@ -95,6 +104,8 @@ export default async function Page({ searchParams }: {
           {directory.kind === "ready" && directory.hasNext && <Link href={directoryHref(filters, page + 1)} className="underline">Siguiente</Link>}
         </nav>
       )}
-    </SectionPage>
+      </div>
+      </div>
+    </>
   );
 }

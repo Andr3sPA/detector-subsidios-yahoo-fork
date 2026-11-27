@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { territoryLabels, topicLabels } from "./round-facts";
 
 export const directoryPageSize = 25;
 
@@ -21,13 +22,26 @@ export const benefitTypeLabels: Record<BenefitType, string> = {
   financing: "Financiación",
 };
 
-export type DirectoryFilters = { query: string; status?: DirectoryStatus; benefitType?: BenefitType; page?: number };
+export type DirectoryFilters = {
+  query: string;
+  status?: DirectoryStatus;
+  benefitType?: BenefitType;
+  topic?: keyof typeof topicLabels;
+  territory?: keyof typeof territoryLabels;
+  page?: number;
+};
+
+function knownKey<T extends string>(value: unknown, labels: Record<T, string>): T | undefined {
+  return typeof value === "string" && Object.hasOwn(labels, value) ? value as T : undefined;
+}
 
 export function directoryHref(filters: DirectoryFilters, page: number) {
   const query = new URLSearchParams();
   if (filters.query) query.set("q", filters.query);
   if (filters.status) query.set("estado", filters.status);
   if (filters.benefitType) query.set("tipo", filters.benefitType);
+  if (filters.topic) query.set("tema", filters.topic);
+  if (filters.territory) query.set("territorio", filters.territory);
   if (page > 1) query.set("pagina", String(page));
   const search = query.toString();
   return search ? `/beneficios?${search}` : "/beneficios";
@@ -37,12 +51,16 @@ export function readDirectoryFilters(params: Record<string, string | string[] | 
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const status = directoryStatus.safeParse(params.estado);
   const type = benefitType.safeParse(params.tipo);
+  const topic = knownKey(params.tema, topicLabels);
+  const territory = knownKey(params.territorio, territoryLabels);
   const page = typeof params.pagina === "string" && /^[1-9]\d*$/.test(params.pagina)
     ? Number(params.pagina) : 1;
   return {
     query,
     ...(status.success ? { status: status.data } : {}),
     ...(type.success ? { benefitType: type.data } : {}),
+    ...(topic ? { topic } : {}),
+    ...(territory ? { territory } : {}),
     ...(page > 1 && Number.isSafeInteger(page * directoryPageSize) ? { page } : {}),
   };
 }
