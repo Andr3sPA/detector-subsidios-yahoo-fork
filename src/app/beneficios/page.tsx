@@ -46,6 +46,7 @@ export default async function Page() {
               <li key={`${round.programSlug}:${round.edition}`} className="py-5 first:pt-0 last:pb-0">
                 <h2 className="font-semibold text-[var(--green)]">{round.programName} · {round.edition}</h2>
                 <p>{round.entityName}</p>
+                {round.benefitType === "forgivable_credit" && <p>Crédito condonable</p>}
                 <p className="mt-2 font-medium">{statusLabel[round.status]}</p>
                 <dl className="my-2 text-base">
                   <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{dateFormatter.format(new Date(round.opensOn))}</dd></div>

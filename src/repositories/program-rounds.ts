@@ -29,6 +29,7 @@ export async function listProgramRounds(
     opensOn: programRounds.opensOn,
     closesAt: programRounds.closesAt,
     publishedOn: programRounds.publishedOn,
+    benefitType: programRounds.benefitType,
     sourceUrl: dataSources.canonicalUrl,
     lastVerifiedAt: dataSources.lastVerifiedAt,
   }).from(programRounds)

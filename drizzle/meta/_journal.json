@@ -15,6 +15,13 @@
       "when": 1795745578609,
       "tag": "0001_sapiencia_pilot",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795781662963,
+      "tag": "0002_benefit_type",
+      "breakpoints": true
     }
   ]
 }

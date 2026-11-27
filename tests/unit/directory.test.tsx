@@ -32,6 +32,7 @@ it("muestra una edición cerrada y el enlace a su evidencia", async () => {
     edition: "2027-1",
     opensOn: "2026-10-29",
     publishedOn: "2026-10-29",
+    benefitType: "forgivable_credit",
     closesAt: new Date("2026-11-19T17:00:00Z"),
     sourceUrl: "https://example.org/convocatoria",
     status: "closed",
@@ -39,6 +40,7 @@ it("muestra una edición cerrada y el enlace a su evidencia", async () => {
   }]);
   const html = renderToStaticMarkup(await Page());
   expect(html).toContain("Cerrada");
+  expect(html).toContain("Crédito condonable");
   expect(html).toContain("https://example.org/convocatoria");
   expect(html).toContain("2027-1");
 });

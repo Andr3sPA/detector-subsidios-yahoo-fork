@@ -21,3 +21,5 @@ La migración inicial de Drizzle crea el núcleo de catálogo con entidades, fue
 ## Ediciones de convocatorias
 
 La tabla program_rounds identifica cada edición por programa y nombre de edición. Enlaza su fuente, conserva la fecha de publicación y registra la apertura como fecha y el cierre con zona horaria. El piloto inserta entidad, fuente, programa y edición en una sola sentencia parametrizada. Repetir la carga aplica las mismas claves y conserva la fecha de verificación más reciente.
+
+Cada edición puede guardar el tipo de beneficio en program_rounds.benefit_type. La primera clasificación admitida es forgivable_credit. Las ediciones sin tipo verificado pueden conservar el campo vacío.

@@ -34,14 +34,15 @@ export async function saveSapienciaPilot(
       on conflict (slug) do update set name = excluded.name
       returning id
     )
-    insert into program_rounds (program_id, edition, source_id, opens_on, closes_at, published_on)
+    insert into program_rounds (program_id, edition, source_id, opens_on, closes_at, published_on, benefit_type)
     select program.id, '2027-1', source.id, ${evidence.startsOn}::date,
-      ${closingTime}::timestamptz, ${evidence.publishedOn}::date
+      ${closingTime}::timestamptz, ${evidence.publishedOn}::date, 'forgivable_credit'::program_benefit_type
     from program cross join source
     on conflict (program_id, edition) do update set
       source_id = excluded.source_id,
       opens_on = excluded.opens_on,
       closes_at = excluded.closes_at,
-      published_on = excluded.published_on
+      published_on = excluded.published_on,
+      benefit_type = excluded.benefit_type
   `);
 }

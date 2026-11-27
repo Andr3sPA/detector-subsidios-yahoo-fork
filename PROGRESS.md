@@ -77,3 +77,10 @@
 - El esquema público estaba vacío de tablas del catálogo. Se aplicaron las dos migraciones aditivas mediante `npm run db:migrate` con la `DATABASE_URL` existente y se cargaron los datos factuales de Fondos Sapiencia Pregrados 2027-1.
 - La lectura por Neon HTTP devolvió una sola edición cerrada, con cierre al mediodía en Colombia y su anuncio oficial. El servidor local de Next respondió HTTP 200 para `/beneficios` y mostró el registro con su fuente.
 - Próximo bloque: guardar y mostrar el tipo de beneficio. Sapiencia describe esta edición como crédito condonable. Continúa pendiente ampliar la cobertura con fuentes admitidas y verificar las variables definitivas antes de desplegar en Vercel.
+
+## Fase 2 · Clasificación del primer beneficio
+
+- La migración 0002 agregó el tipo de beneficio como dato opcional de cada edición. Se aplicó en Neon después de validar el esquema y la carga en Postgres aislado.
+- La edición 2027-1 de Fondos Sapiencia Pregrados conserva el estado cerrada y la clasificación crédito condonable respaldada por [Sapiencia](https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/).
+- No se agregaron variables. El próximo bloque es ampliar la cobertura con una segunda convocatoria verificable. La revisión final de variables para Vercel sigue pendiente.
+- Validación: 18 pruebas unitarias, ESLint, tipos, build y 6 pruebas de navegador desde la copia temporal. `/beneficios` respondió HTTP 200 con el estado y tipo leídos de Neon.
