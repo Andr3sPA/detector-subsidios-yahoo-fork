@@ -183,3 +183,8 @@
 - La portada enlaza al filtro de inscripciones abiertas. El directorio prioriza el cierre más cercano, permite combinar el filtro con búsqueda, tema, cobertura y modalidad, y conserva los criterios al paginar.
 - El filtro incluye los cierres del día cuando la entidad publicó solo la fecha y conserva el aviso de hora por confirmar. Las convocatorias pendientes de apertura o con plazo vencido quedan fuera. En Neon se comprobaron el orden, los filtros combinados y los cambios al segundo oficial.
 - La portada sigue siendo estática, sin precargar la consulta del directorio. El filtro se ejecuta en la consulta existente y no requiere migraciones ni variables nuevas.
+
+## Asistente · Primera versión de compatibilidad
+
+- El asistente revisa tres requisitos básicos por edición para Talento Capital Formación 10.1 y Fondo Emprender 168. Permite omitir preguntas, explica cada respuesta y enlaza a la ficha con los plazos y las fuentes oficiales. La entidad decide la elegibilidad.
+- La evaluación ocurre en el navegador sobre una página estática. Las respuestas viven en memoria y se descartan al cambiar de convocatoria o salir. La revisión no consume consultas a Neon y no requiere migraciones ni variables nuevas.

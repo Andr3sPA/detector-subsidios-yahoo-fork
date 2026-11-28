@@ -17,6 +17,37 @@ test("la navegación pública abre el asistente y el calendario", async ({ page 
   await expect(page.getByRole("heading", { name: "Calendario de oportunidades" })).toBeVisible();
 });
 
+test("el asistente revisa respuestas opcionales en la página y las borra al cambiar de convocatoria", async ({ page }) => {
+  await page.goto("/asistente");
+  const submissions: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/asistente") submissions.push(request.url());
+  });
+  const review = page.getByRole("button", { name: "Revisar respuestas" });
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Te quedan requisitos por verificar" })).toBeVisible();
+
+  const residency = page.getByRole("combobox", { name: /Resides en Bogotá/ });
+  await residency.selectOption("no");
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Hay requisitos que no cumples" })).toBeVisible();
+
+  await residency.selectOption("yes");
+  await page.getByRole("combobox", { name: /título de bachiller/ }).selectOption("yes");
+  await page.getByRole("combobox", { name: /18 años cumplidos/ }).selectOption("yes");
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Cumples los requisitos consultados" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver ficha y requisitos oficiales" })).toHaveAttribute("href", "/beneficios/talento-capital-formacion/10.1");
+
+  const program = page.getByRole("combobox", { name: "Convocatoria", exact: true });
+  await program.selectOption({ label: "Fondo Emprender 168 · Volver a Crecer" });
+  await expect(page.getByRole("link", { name: "Ver ficha y requisitos oficiales" })).toHaveAttribute("href", "/beneficios/fondo-emprender-sena/168-volver-a-crecer");
+  await program.selectOption({ label: "Talento Capital Formación 10.1" });
+  await expect(residency).toHaveValue("");
+  await expect(page).toHaveURL(/\/asistente$/);
+  expect(submissions).toEqual([]);
+});
+
 test("la sección de fuentes dirige a las entidades responsables", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Fuentes", exact: true }).click();
