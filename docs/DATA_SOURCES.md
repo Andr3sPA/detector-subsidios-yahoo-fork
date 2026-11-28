@@ -69,3 +69,7 @@ La [ficha oficial](https://www.fondoemprender.com/SitePages/FondoEmprenderConv32
 ## SENA · Fondo Emprender 162 · Indígenas
 
 La [ficha de Fondo Emprender](https://www.fondoemprender.com/SitePages/FondoEmprenderConv1622026.aspx) y los [términos del SENA](https://www.sena.edu.co/es-co/trabajo/FONDOEMPRENDER1/2026/MARZO/Convocatoria%20No%20162_Ind%C3%ADgenas%20.pdf) indican cobertura nacional, apertura el 2 de marzo y cierre el 30 de abril de 2026. Se conserva la fecha de cierre sin asignar una hora. El presupuesto total publicado es $8.000 millones COP. Como fecha de publicación verificada se usa el [comunicado institucional del 9 de marzo](https://historico.sena.edu.co/es-co/Noticias/Paginas/noticia.aspx?IdNoticia=9082), que identifica expresamente la edición.
+
+## SENA · Fondo Emprender 168, Volver a Crecer
+
+La [ficha del Fondo Emprender](https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx) y los [términos de referencia](https://www.fondoemprender.com/DocsConvocatoriasNacionales/2026/Octubre/CONVOCATORIA%20No.%20168%20VOLVER%20A%20CRECER_M.pdf) coinciden en la apertura del 27 de octubre y el cierre del 30 de diciembre de 2026 a las 6:00 p. m., hora de Colombia. Se usa la apertura como fecha operativa de publicación. La edición única abarca seis departamentos y exige acreditar afectación y formalización. La ficha oficial enlaza las bases y el acceso a la plataforma.

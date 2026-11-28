@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { findRoundFacts, roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
+import { coverageLabel, findRoundFacts, roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
 import { benefitTypeLabels, directoryHref, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
@@ -79,7 +79,7 @@ export default async function Page({ searchParams }: {
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
                 <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
                 <h2><Link href={detail}>{round.programName} · {round.edition}</Link></h2>
-                <p className="round-meta">{round.entityName}{facts && ` · ${territoryLabels[facts.territory]}`}</p>
+                <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
                 {round.benefitType && <p>{benefitTypeLabels[round.benefitType]}</p>}
                 <dl className="my-2 text-base">

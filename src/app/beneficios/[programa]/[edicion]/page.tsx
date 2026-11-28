@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
 import { findProgramRound } from "../../../../repositories/program-rounds";
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
-import { findRoundFacts, roundFacts, territoryLabels, topicLabels } from "../../../../services/round-facts";
+import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 
 export const metadata = { title: "Ficha de convocatoria" };
@@ -34,7 +34,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           <span className="state-label w-fit" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
           <dl className="grid gap-3">
             {round.benefitType && <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{benefitTypeLabels[round.benefitType]}</dd></div>}
-            {facts && <div><dt className="font-semibold">Cobertura</dt><dd>{territoryLabels[facts.territory]}</dd></div>}
+            {facts && <div><dt className="font-semibold">Cobertura</dt><dd>{coverageLabel(facts.territories)}</dd></div>}
             <div><dt className="font-semibold">Apertura</dt><dd>{calendarDate(round.opensOn)}</dd></div>
             <div><dt className="font-semibold">Cierre</dt><dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd></div>
             <div><dt className="font-semibold">Publicación oficial</dt><dd>{calendarDate(round.publishedOn)}</dd></div>

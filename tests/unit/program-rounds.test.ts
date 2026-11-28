@@ -1,7 +1,25 @@
 import { expect, it } from "vitest";
 import { getRoundStatus } from "../../src/repositories/program-rounds";
+import { readDirectoryFilters } from "../../src/services/directory-filters";
+import { findRoundFacts, matchesCoverage } from "../../src/services/round-facts";
 
 const round = { opensOn: "2026-10-29", closesAt: new Date("2026-11-19T17:00:00Z") };
+
+it("encuentra una edición en cada departamento cubierto y conserva la cobertura municipal y nacional", () => {
+  const regional = findRoundFacts("fondo-emprender-sena", "168 · Volver a Crecer");
+  if (!regional) throw new Error("Falta la ficha de Volver a Crecer");
+  for (const slug of ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"]) {
+    const filter = readDirectoryFilters({ territorio: slug }).territory;
+    expect(filter).toBe(slug);
+    if (!filter) throw new Error(`Falta el filtro ${slug}`);
+    expect(matchesCoverage(regional.territories, filter)).toBe(true);
+  }
+  expect(matchesCoverage(regional.territories, "nacional")).toBe(false);
+  expect(matchesCoverage(regional.territories, "huila")).toBe(false);
+  expect(matchesCoverage(["san-agustin"], "huila")).toBe(true);
+  expect(matchesCoverage(["san-agustin"], "san-agustin")).toBe(true);
+  expect(matchesCoverage(["nacional"], "huila")).toBe(false);
+});
 
 it("respeta el cambio de día en Bogotá y mantiene la hora de apertura sin confirmar", () => {
   expect(getRoundStatus(round, new Date("2026-10-29T04:59:59Z"))).toBe("scheduled");

@@ -2,7 +2,7 @@ import { and, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
-import { roundFacts } from "../services/round-facts";
+import { matchesCoverage, roundFacts } from "../services/round-facts";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
 
 export function getRoundStatus(
@@ -65,9 +65,10 @@ export async function listProgramRounds(
     when ${programRounds.opensOn} = ${today}::date then 'opening_day'
     else 'open'
   end`;
-  const matches = filters?.topic || filters?.territory ? roundFacts.filter((round) =>
-    (!filters.topic || filters.topic === round.topic) &&
-    (!filters.territory || filters.territory === round.territory),
+  const territory = filters?.territory;
+  const matches = filters?.topic || territory ? roundFacts.filter((round) =>
+    (!filters?.topic || filters.topic === round.topic) &&
+    (!territory || matchesCoverage(round.territories, territory)),
   ) : undefined;
   if (matches?.length === 0) return [];
   const rounds = await selectRounds(db)

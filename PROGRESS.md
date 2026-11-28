@@ -150,3 +150,10 @@
 - Fondo Emprender 329 amplía el explorador a Huila y añade San Agustín al filtro de cobertura. Su ficha explica el capital semilla, la acreditación de domicilio, la Ruta Emprendedora y la fecha prevista del informe final.
 - La convocatoria abrió el 13 y cerró el 20 de noviembre de 2026. Se comprobó en Neon que repetir la carga conserva una sola edición y que el filtro, la ficha y la consulta de noviembre la recuperan.
 - Este bloque reutiliza el esquema y las variables existentes. El siguiente bloque puede incorporar Volver a Crecer con cobertura en varios departamentos y verificar que cada territorio encuentre la misma ficha.
+
+## Catálogo · Volver a Crecer
+
+- El explorador y el directorio permiten buscar por departamento. Cada filtro departamental recupera sus ediciones departamentales y municipales. Las convocatorias nacionales tienen un filtro propio.
+- Fondo Emprender 168 usa una ficha para Caldas, Chocó, Quindío, Risaralda, Tolima y Valle del Cauca. Se registró su cierre del 30 de diciembre de 2026 a las 6:00 p. m., hora de Colombia.
+- En Neon se verificaron los seis filtros, el cierre a la hora exacta, el evento único del calendario y la carga sin duplicados. Se reutilizaron el esquema y las variables existentes.
+- Siguiente bloque: incorporar una convocatoria vigente de otra categoría para ampliar la variedad del directorio.

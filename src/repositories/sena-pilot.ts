@@ -65,3 +65,24 @@ export async function saveSenaSanAgustinRound(
     closesAt: null, closesOn: sanAgustin.endsOn,
   });
 }
+
+export async function saveSenaVolverACrecerRound(
+  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  verifiedAt: Date,
+) {
+  const evidence = programEvidenceSchema.parse({
+    kind: "registration",
+    programId: "fondo-emprender-sena",
+    sourceUrl: "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx",
+    publishedOn: "2026-10-27",
+    startsOn: "2026-10-27",
+    endsOn: "2026-12-30",
+  });
+  await saveOfficialRound(db, verifiedAt, {
+    ...evidence, edition: "168 · Volver a Crecer",
+    entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
+    entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
+    format: "html", benefitType: "financing",
+    closesAt: `${evidence.endsOn}T18:00:00-05:00`, closesOn: null,
+  });
+}

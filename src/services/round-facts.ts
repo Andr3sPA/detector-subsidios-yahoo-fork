@@ -1,5 +1,8 @@
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento" };
-export const departments = { antioquia: "Antioquia", huila: "Huila" } as const;
+export const departments = {
+  antioquia: "Antioquia", caldas: "Caldas", choco: "Chocó", huila: "Huila",
+  quindio: "Quindío", risaralda: "Risaralda", tolima: "Tolima", "valle-del-cauca": "Valle del Cauca",
+} as const;
 
 export const territorialCoverage = {
   medellin: { name: "Medellín", department: "antioquia" },
@@ -8,19 +11,19 @@ export const territorialCoverage = {
 } as const;
 
 export type Territory = keyof typeof territorialCoverage;
-export type Coverage = Territory | "nacional";
+export type Coverage = Territory | keyof typeof departments | "nacional";
 
 const municipalLabels = Object.fromEntries(
   Object.entries(territorialCoverage).map(([slug, item]) => [slug, item.name + ", " + departments[item.department]]),
 ) as Record<Territory, string>;
-export const territoryLabels: Record<Coverage, string> = { nacional: "Cobertura nacional", ...municipalLabels };
+export const territoryLabels: Record<Coverage, string> = { nacional: "Cobertura nacional", ...departments, ...municipalLabels };
 
 type RoundFacts = {
   programSlug: string;
   edition: string;
   routeKey?: string;
   topic: keyof typeof topicLabels;
-  territory: Coverage;
+  territories: readonly Coverage[];
   summary: string;
   audience?: string;
   financing?: string;
@@ -29,8 +32,21 @@ type RoundFacts = {
 
 export const roundFacts: readonly RoundFacts[] = [
   {
+    programSlug: "fondo-emprender-sena", edition: "168 · Volver a Crecer",
+    routeKey: "168-volver-a-crecer", topic: "emprendimiento",
+    territories: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
+    summary: "Capital semilla para fortalecer negocios afectados por el terremoto del 10 de agosto de 2026 o por incendios forestales.",
+    audience: "Negocios formalmente constituidos en los departamentos indicados, con afectación acreditada según las bases. Admite postulaciones individuales y asociativas.",
+    financing: "Presupuesto total de $34.140.799.482 COP. Los montos por proyecto y las condiciones de condonación se detallan en los términos oficiales.",
+    steps: [
+      "Revisar la documentación exigida para acreditar la afectación y la formalización del negocio.",
+      "Registrarse y completar la Ruta Emprendedora gratuita del SENA con el plan de inversión.",
+      "Presentar el plan en la plataforma oficial antes del cierre.",
+    ],
+  },
+  {
     programSlug: "fondo-emprender-sena", edition: "329 · San Agustín, Huila",
-    routeKey: "329-san-agustin-huila", topic: "emprendimiento", territory: "san-agustin",
+    routeKey: "329-san-agustin-huila", topic: "emprendimiento", territories: ["san-agustin"],
     summary: "Capital semilla condonable para crear o fortalecer iniciativas de la economía campesina y popular en San Agustín.",
     audience: "Personas domiciliadas en San Agustín, con iniciativas individuales o asociativas. Las bases exigen un certificado de domicilio expedido como máximo 30 días antes de postularse.",
     financing: "Presupuesto total de $711.750.000 COP. Las bases asignan al menos el 70 % a iniciativas asociativas.",
@@ -42,28 +58,28 @@ export const roundFacts: readonly RoundFacts[] = [
   },
   {
     programSlug: "fondo-emprender-sena", edition: "162 · Indígenas",
-    routeKey: "162-indigenas", topic: "emprendimiento", territory: "nacional",
+    routeKey: "162-indigenas", topic: "emprendimiento", territories: ["nacional"],
     summary: "Financiación para crear o fortalecer iniciativas productivas de población indígena en Colombia.",
     audience: "Población indígena en todo el país, con postulaciones individuales o asociativas sujetas a las bases.",
     financing: "Fondo Emprender publicó un presupuesto total de $8.000.000.000 COP para la convocatoria.",
   },
   {
     programSlug: "fondos-sapiencia-pregrados", edition: "2027-1",
-    topic: "educacion", territory: "medellin",
+    topic: "educacion", territories: ["medellin"],
     summary: "Créditos condonables para iniciar o continuar estudios de pregrado.",
     audience: "Personas nacidas en Medellín o con residencia continua en la ciudad durante los tres años anteriores.",
     financing: "El anuncio informó 832 cupos, con 136 financiados con recursos ordinarios y 696 por Presupuesto Participativo.",
   },
   {
     programSlug: "fondos-sapiencia-pregrados", edition: "2026-1",
-    topic: "educacion", territory: "medellin",
+    topic: "educacion", territories: ["medellin"],
     summary: "Créditos condonables para acceder y permanecer en la educación superior desde el primer semestre de 2026.",
     financing: "Sapiencia anunció 359 cupos para esta edición.",
   },
   {
     programSlug: "fondo-emprender-sena", edition: "309 · El Peñol, Antioquia",
     routeKey: "309-el-penol-antioquia",
-    topic: "emprendimiento", territory: "el-penol",
+    topic: "emprendimiento", territories: ["el-penol"],
     summary: "Financiación para crear o fortalecer iniciativas de la economía campesina y popular en El Peñol.",
     audience: "Iniciativas productivas de El Peñol, con postulaciones individuales o asociativas según los términos.",
     financing: "Las bases indican un presupuesto total de $711.750.000 COP para la convocatoria.",
@@ -74,6 +90,15 @@ export const roundFacts: readonly RoundFacts[] = [
     ],
   },
 ];
+
+export function matchesCoverage(territories: readonly Coverage[], filter: Coverage) {
+  return territories.some((slug) => slug === filter
+    || (Object.hasOwn(territorialCoverage, slug) && territorialCoverage[slug as Territory].department === filter));
+}
+
+export function coverageLabel(territories: readonly Coverage[]) {
+  return territories.map((slug) => territoryLabels[slug]).join(", ");
+}
 
 export function findRoundFacts(programSlug: string, edition: string) {
   return roundFacts.find((round) => round.programSlug === programSlug && round.edition === edition);

@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: {
       <ul className="divide-y divide-[var(--line)]">
         {coverage.map((slug) => {
           const item = territorialCoverage[slug];
-          const topics = new Set(roundFacts.filter((round) => round.territory === slug).map((round) => topicLabels[round.topic]));
+          const topics = new Set(roundFacts.filter((round) => round.territories.includes(slug)).map((round) => topicLabels[round.topic]));
           return (
             <li key={slug} className="py-3">
               <Link href={directoryHref({ query: "", territory: slug }, 1)} className="font-semibold text-[var(--green)] underline underline-offset-4">
