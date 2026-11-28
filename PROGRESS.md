@@ -216,3 +216,8 @@
 
 - El buscador exige que aparezcan todos los términos, en cualquier orden, en el nombre del programa, la entidad o la edición. Por ejemplo, `Meta Segura` encuentra Mi Casa Segura de la Gobernación del Meta.
 - Los términos se comparan sin distinguir tildes ni mayúsculas y los comodines se tratan como caracteres literales. La búsqueda conserva los filtros y se ejecuta en una sola consulta, sin cambios de esquema o entorno.
+
+## Calendario · Filtros de tema y cobertura
+
+- El calendario acepta los mismos temas y coberturas que el directorio. Puedes combinar ambos filtros y conservarlos al avanzar, retroceder o volver al mes actual. Limpiar los filtros mantiene el mes visible.
+- El filtro usa la consulta existente del mes. Si la combinación no coincide con ninguna edición del catálogo, se muestra una lista vacía sin consultar Neon. No hay migraciones ni variables nuevas.

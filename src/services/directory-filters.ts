@@ -39,8 +39,16 @@ export type DirectoryFilters = {
   page?: number;
 };
 
+export type RoundScope = Pick<DirectoryFilters, "topic" | "territory">;
+
 function knownKey<T extends string>(value: unknown, labels: Record<T, string>): T | undefined {
   return typeof value === "string" && Object.hasOwn(labels, value) ? value as T : undefined;
+}
+
+export function readRoundScope(params: Record<string, string | string[] | undefined>): RoundScope {
+  const topic = knownKey(params.tema, topicLabels);
+  const territory = knownKey(params.territorio, territoryLabels);
+  return { ...(topic ? { topic } : {}), ...(territory ? { territory } : {}) };
 }
 
 export function directoryHref(filters: DirectoryFilters, page: number) {
@@ -59,16 +67,13 @@ export function readDirectoryFilters(params: Record<string, string | string[] | 
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const status = directoryStatusFilter.safeParse(params.estado);
   const type = benefitType.safeParse(params.tipo);
-  const topic = knownKey(params.tema, topicLabels);
-  const territory = knownKey(params.territorio, territoryLabels);
   const page = typeof params.pagina === "string" && /^[1-9]\d*$/.test(params.pagina)
     ? Number(params.pagina) : 1;
   return {
     query,
     ...(status.success ? { status: status.data } : {}),
     ...(type.success ? { benefitType: type.data } : {}),
-    ...(topic ? { topic } : {}),
-    ...(territory ? { territory } : {}),
+    ...readRoundScope(params),
     ...(page > 1 && Number.isSafeInteger(page * directoryPageSize) ? { page } : {}),
   };
 }

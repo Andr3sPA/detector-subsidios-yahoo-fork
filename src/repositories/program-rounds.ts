@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, lt, lte, or, sql, type SQLWrapper } from "drizzle-orm";
 import type { connectDatabase } from "../db";
-import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
+import { directoryPageSize, type DirectoryFilters, type DirectoryStatus, type RoundScope } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
 import { matchesCoverage, roundFacts } from "../services/round-facts";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
@@ -58,6 +58,15 @@ function spanishSearchKey(value: SQLWrapper | string) {
   return sql`translate(normalize(${value}), 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunAEIOUUN')`;
 }
 
+function roundScope({ topic, territory }: RoundScope = {}) {
+  if (!topic && !territory) return undefined;
+  const matches = roundFacts.filter((round) =>
+    (!topic || topic === round.topic) && (!territory || matchesCoverage(round.territories, territory)),
+  );
+  if (matches.length === 0) return null;
+  return or(...matches.map((round) => and(eq(programs.slug, round.programSlug), eq(programRounds.edition, round.edition))));
+}
+
 export async function listProgramRounds(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   asOf: Date,
@@ -76,23 +85,19 @@ export async function listProgramRounds(
     when ${programRounds.opensOn} = ${today}::date then 'opening_day'
     else 'open'
   end`;
-  const territory = filters?.territory;
+  const scope = roundScope(filters);
+  if (scope === null) return [];
   const accepting = filters?.status === "accepting";
   const deadline = accepting
     ? asc(sql`coalesce(${programRounds.closesAt}, ((${programRounds.closesOn} + 1)::timestamp at time zone 'America/Bogota') - interval '1 microsecond')`)
     : desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`);
-  const matches = filters?.topic || territory ? roundFacts.filter((round) =>
-    (!filters?.topic || filters.topic === round.topic) &&
-    (!territory || matchesCoverage(round.territories, territory)),
-  ) : undefined;
-  if (matches?.length === 0) return [];
   const rounds = await selectRounds(db)
     .where(and(
       lte(programRounds.publishedOn, today),
       patterns.length ? sql`${searchText} ilike all (array[${sql.join(patterns, sql`, `)}])` : undefined,
       accepting ? inArray(status, ["open", "closing_day"]) : filters?.status ? eq(status, filters.status) : undefined,
       filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
-      matches ? or(...matches.map((round) => and(eq(programs.slug, round.programSlug), eq(programRounds.edition, round.edition)))) : undefined,
+      scope,
     ))
     .orderBy(deadline, programs.slug, programRounds.edition)
     .limit(directoryPageSize + (filters ? 1 : 0))
@@ -101,15 +106,19 @@ export async function listProgramRounds(
   return rounds.map((round) => ({ ...round, status: getRoundStatus(round, asOf) }));
 }
 
-export function listCalendarRounds(
+export async function listCalendarRounds(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   asOf: Date,
   start: string,
   end: string,
+  filters?: RoundScope,
 ) {
+  const scope = roundScope(filters);
+  if (scope === null) return [];
   const exactCloseDay = sql`(${programRounds.closesAt} at time zone 'America/Bogota')::date`;
   return selectRounds(db).where(and(
     lte(programRounds.publishedOn, colombianDay(asOf)),
+    scope,
     or(
       and(gte(programRounds.opensOn, start), lt(programRounds.opensOn, end)),
       and(gte(programRounds.closesOn, start), lt(programRounds.closesOn, end)),

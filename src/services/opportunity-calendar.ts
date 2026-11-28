@@ -1,5 +1,6 @@
 import { connectDatabase } from "../db";
 import { listCalendarRounds } from "../repositories/program-rounds";
+import type { RoundScope } from "./directory-filters";
 import { colombianDay } from "./round-display";
 
 const monthName = new Intl.DateTimeFormat("es-CO", {
@@ -22,6 +23,15 @@ export function calendarMonthLabel(month: string) {
   return monthName.format(new Date(`${month}-01T00:00:00Z`));
 }
 
+export function calendarHref(month?: string, filters: RoundScope = {}) {
+  const query = new URLSearchParams();
+  if (month) query.set("mes", month);
+  if (filters.topic) query.set("tema", filters.topic);
+  if (filters.territory) query.set("territorio", filters.territory);
+  const search = query.toString();
+  return search ? `/calendario?${search}` : "/calendario";
+}
+
 type Round = Awaited<ReturnType<typeof listCalendarRounds>>[number];
 
 export function calendarEvents(rounds: readonly Round[], month: string) {
@@ -33,11 +43,11 @@ export function calendarEvents(rounds: readonly Round[], month: string) {
       a.round.programName.localeCompare(b.round.programName, "es-CO"));
 }
 
-export async function loadCalendar(month: string, now: Date) {
+export async function loadCalendar(month: string, now: Date, filters?: RoundScope) {
   if (!process.env.DATABASE_URL?.trim()) return { kind: "ready", events: [] } as const;
   try {
     const rounds = await listCalendarRounds(
-      connectDatabase(), now, `${month}-01`, `${shiftCalendarMonth(month, 1)}-01`,
+      connectDatabase(), now, `${month}-01`, `${shiftCalendarMonth(month, 1)}-01`, filters,
     );
     return { kind: "ready", events: calendarEvents(rounds, month) } as const;
   } catch {

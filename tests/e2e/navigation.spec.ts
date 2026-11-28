@@ -103,8 +103,17 @@ test("el explorador abre el directorio filtrado por municipio", async ({ page })
 test("el calendario permite cambiar de mes", async ({ page }) => {
   await page.goto("/calendario?mes=2026-11");
   await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
+  const filters = page.getByRole("form", { name: "Filtros del calendario" });
+  await filters.getByRole("combobox", { name: "Tema" }).selectOption("educacion");
+  await filters.getByRole("combobox", { name: "Cobertura" }).selectOption("bogota");
+  await filters.getByRole("button", { name: "Filtrar fechas" }).click();
+  await expect(page).toHaveURL(/mes=2026-11&tema=educacion&territorio=bogota$/);
   await page.getByRole("link", { name: "Mes anterior" }).click();
   await expect(page.getByRole("heading", { name: "octubre de 2026" })).toBeVisible();
+  await expect(filters.getByRole("combobox", { name: "Tema" })).toHaveValue("educacion");
+  await expect(filters.getByRole("combobox", { name: "Cobertura" })).toHaveValue("bogota");
+  await filters.getByRole("link", { name: "Limpiar filtros" }).click();
+  await expect(page).toHaveURL(/\/calendario\?mes=2026-10$/);
 });
 
 test("el explorador ofrece el filtro de cobertura nacional", async ({ page }) => {

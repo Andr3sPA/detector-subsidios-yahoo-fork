@@ -1,18 +1,22 @@
 import Link from "next/link";
-import { roundHref } from "../../services/round-facts";
+import { roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
+import { readRoundScope } from "../../services/directory-filters";
 import { calendarDate, localDateTime } from "../../services/round-display";
-import { calendarMonthLabel, loadCalendar, readCalendarMonth, shiftCalendarMonth } from "../../services/opportunity-calendar";
+import { calendarHref, calendarMonthLabel, loadCalendar, readCalendarMonth, shiftCalendarMonth } from "../../services/opportunity-calendar";
 
 export const metadata = { title: "Calendario de oportunidades" };
 export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: {
-  searchParams?: Promise<{ mes?: string | string[] }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 } = {}) {
   const now = new Date();
-  const month = readCalendarMonth((await searchParams)?.mes, now);
+  const params = await searchParams ?? {};
+  const month = readCalendarMonth(params.mes, now);
+  const filters = readRoundScope(params);
+  const filtered = Boolean(filters.topic || filters.territory);
   const currentMonth = readCalendarMonth(undefined, now);
-  const calendar = await loadCalendar(month, now);
+  const calendar = await loadCalendar(month, now, filters);
 
   return (
     <>
@@ -22,14 +26,33 @@ export default async function Page({ searchParams }: {
         <p>Consulta las aperturas y cierres publicados por las entidades responsables.</p>
       </header>
       <nav aria-label="Mes del calendario" className="directory-notice mb-5 flex flex-wrap items-center gap-5">
-        {month !== "1000-01" && <Link href={`/calendario?mes=${shiftCalendarMonth(month, -1)}`} className="underline">Mes anterior</Link>}
+        {month !== "1000-01" && <Link href={calendarHref(shiftCalendarMonth(month, -1), filters)} prefetch={false} className="underline">Mes anterior</Link>}
         <h2 className="font-bold capitalize">{calendarMonthLabel(month)}</h2>
-        {month !== "9999-12" && <Link href={`/calendario?mes=${shiftCalendarMonth(month, 1)}`} className="underline">Mes siguiente</Link>}
-        {month !== currentMonth && <Link href="/calendario" className="underline">Mes actual</Link>}
+        {month !== "9999-12" && <Link href={calendarHref(shiftCalendarMonth(month, 1), filters)} prefetch={false} className="underline">Mes siguiente</Link>}
+        {month !== currentMonth && <Link href={calendarHref(undefined, filters)} prefetch={false} className="underline">Mes actual</Link>}
       </nav>
+      <form key={calendarHref(month, filters)} action="/calendario" method="get" aria-label="Filtros del calendario" className="directory-filters mb-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <input type="hidden" name="mes" value={month} />
+        <label>Tema
+          <select name="tema" defaultValue={filters.topic ?? ""}>
+            <option value="">Todos</option>
+            {Object.entries(topicLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Cobertura
+          <select name="territorio" defaultValue={filters.territory ?? ""}>
+            <option value="">Todas</option>
+            {Object.entries(territoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="filter-submit" type="submit">Filtrar fechas</button>
+          {filtered && <Link href={calendarHref(month)} prefetch={false} className="underline">Limpiar filtros</Link>}
+        </div>
+      </form>
       {calendar.kind === "unavailable" && <p className="directory-notice">El calendario no está disponible en este momento.</p>}
       {calendar.kind === "ready" && (calendar.events.length === 0 ? (
-        <p className="directory-notice">Aún no hay fechas verificadas para este mes.</p>
+        <p className="directory-notice">{filtered ? "No hay fechas para estos filtros en este mes." : "Aún no hay fechas verificadas para este mes."}</p>
       ) : (
         <ul className="round-list">
           {calendar.events.map(({ round, kind, day, time }) => (
