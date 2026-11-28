@@ -157,3 +157,11 @@
 - Fondo Emprender 168 usa una ficha para Caldas, Chocó, Quindío, Risaralda, Tolima y Valle del Cauca. Se registró su cierre del 30 de diciembre de 2026 a las 6:00 p. m., hora de Colombia.
 - En Neon se verificaron los seis filtros, el cierre a la hora exacta, el evento único del calendario y la carga sin duplicados. Se reutilizaron el esquema y las variables existentes.
 - Siguiente bloque: incorporar una convocatoria vigente de otra categoría para ampliar la variedad del directorio.
+
+## Rendimiento · Vercel Hobby
+
+- La portada sirve variantes WebP versionadas desde los archivos estáticos de Next.js. `srcSet` selecciona el ancho según el espacio de la imagen y la densidad de píxeles. Los enlaces principales a consultas dinámicas y los enlaces de resultados a fichas se cargan al navegar.
+- La primera página del directorio sin filtros guarda el resultado de la consulta a Neon con revalidación de 120 segundos y una entrada por día de Colombia. Se recalcula el estado de cada edición con la hora de la petición. Las búsquedas, los filtros y la paginación restante mantienen sus consultas específicas.
+- Las optimizaciones reutilizan la configuración existente. Para evaluar el consumo al desplegar, revisar transferencia, optimización de imágenes y uso de funciones en Vercel, junto con la actividad de cómputo en Neon.
+- Medición local del build de producción en Chromium, de bytes de imagen antes a después. A 390 px, 48.417 → 31.296 en DPR 1 y 76.248 → 71.298 en DPR 2. A 1440 px, 64.347 → 42.530 en DPR 1 y 206.602 → 120.638 en DPR 2. Cada visita descargó una sola variante, con cabecera `immutable` y sin llamar a `/_next/image`.
+- En una prueba local con Neon, cinco visitas seguidas a `/beneficios` hicieron una consulta. Dos búsquedas filtradas hicieron una consulta cada una.

@@ -1,5 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
+import hero480 from "../assets/laderas-de-medellin-480.webp";
+import hero560 from "../assets/laderas-de-medellin-560.webp";
+import hero768 from "../assets/laderas-de-medellin-768.webp";
+import hero1080 from "../assets/laderas-de-medellin-1080.webp";
 
 const topics = [
   { href: "/beneficios?tema=educacion", title: "Educación", text: "Cupos y financiación para estudiar.", className: "topic-education" },
@@ -20,10 +23,19 @@ export default function Home() {
             <input id="buscar-inicio" name="q" placeholder="Ej. Sapiencia o Fondo Emprender" maxLength={100} />
             <button type="submit">Buscar</button>
           </form>
-          <Link href="/beneficios" className="hero-directory">Ver directorio</Link>
+          <Link href="/beneficios" prefetch={false} className="hero-directory">Ver directorio</Link>
         </div>
         <div className="hero-image">
-          <Image src="/images/laderas-de-medellin.webp" alt="Paisaje urbano ilustrativo inspirado en las laderas de Medellín" fill priority sizes="(max-width: 760px) 100vw, 48vw" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Las variantes WebP se generan antes del despliegue. */}
+          <img
+            src={hero768.src}
+            srcSet={`${hero480.src} 480w, ${hero560.src} 560w, ${hero768.src} 768w, ${hero1080.src} 1080w`}
+            sizes="(max-width: 639px) calc(100vw - 2.5rem), (max-width: 760px) calc(100vw - 4rem), min(calc((100vw - 4rem) / 2.06), 33rem)"
+            width={hero768.width}
+            height={hero768.height}
+            fetchPriority="high"
+            alt="Paisaje urbano ilustrativo inspirado en las laderas de Medellín"
+          />
           <span>Medellín, Antioquia · Imagen ilustrativa</span>
         </div>
       </section>
@@ -31,7 +43,7 @@ export default function Home() {
         <h2 id="explorar" className="display-title">¿Qué estás buscando?</h2>
         <div className="topic-grid">
           {topics.map((topic) => (
-            <Link href={topic.href} key={topic.title} className={`topic-card ${topic.className}`}>
+            <Link href={topic.href} prefetch={topic.href.startsWith("/beneficios") ? false : undefined} key={topic.title} className={`topic-card ${topic.className}`}>
               <h3>{topic.title}</h3><p>{topic.text}</p>
             </Link>
           ))}

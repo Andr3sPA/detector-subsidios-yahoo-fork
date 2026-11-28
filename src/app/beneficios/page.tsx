@@ -5,7 +5,6 @@ import { loadDirectory } from "../../services/directory";
 import { benefitTypeLabels, directoryHref, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 
 export const metadata = { title: "Directorio de beneficios" };
-export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -78,7 +77,7 @@ export default async function Page({ searchParams }: {
             return (
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
                 <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
-                <h2><Link href={detail}>{round.programName} · {round.edition}</Link></h2>
+                <h2><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h2>
                 <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
                 {round.benefitType && <p>{benefitTypeLabels[round.benefitType]}</p>}
@@ -89,7 +88,7 @@ export default async function Page({ searchParams }: {
                     <div><dt className="inline font-medium">Última verificación </dt><dd className="inline">{localDateTime(round.lastVerifiedAt)}</dd></div>
                   )}
                 </dl>
-                <Link href={detail} className="mr-4 font-semibold text-[var(--green)] underline underline-offset-4">Ver ficha</Link>
+                <Link href={detail} prefetch={false} className="mr-4 font-semibold text-[var(--green)] underline underline-offset-4">Ver ficha</Link>
                 {url && <a href={url} className="font-medium text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a>}
               </li>
             );

@@ -5,10 +5,15 @@ import { connectDatabase } from "../../src/db";
 import { listProgramRounds } from "../../src/repositories/program-rounds";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
-vi.mock("../../src/repositories/program-rounds", () => ({ listProgramRounds: vi.fn() }));
+vi.mock("next/cache", () => ({ unstable_cache: (query: unknown) => query }));
+vi.mock("../../src/repositories/program-rounds", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../src/repositories/program-rounds")>(),
+  listProgramRounds: vi.fn(),
+}));
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.useRealTimers();
   vi.resetAllMocks();
 });
 
@@ -23,7 +28,7 @@ it("muestra el estado vacío con la base sin configurar o sin ediciones", async 
   expect(connectDatabase).toHaveBeenCalledOnce();
 });
 
-it("muestra una edición cerrada y el enlace a su evidencia", async () => {
+it("calcula el cierre a la hora oficial sobre la primera página y muestra la evidencia", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue([{
     programSlug: "programa-de-prueba",
@@ -36,11 +41,15 @@ it("muestra una edición cerrada y el enlace a su evidencia", async () => {
     closesAt: new Date("2026-11-19T17:00:00Z"),
     closesOn: null,
     sourceUrl: "https://example.org/convocatoria",
-    status: "closed",
-    lastVerifiedAt: null,
+    status: "open",
+    lastVerifiedAt: new Date("2026-11-18T17:00:00Z"),
   }]);
+  vi.setSystemTime(new Date("2026-11-19T16:59:59Z"));
+  expect(renderToStaticMarkup(await Page())).toContain("Inscripciones abiertas");
+  vi.setSystemTime(new Date("2026-11-19T17:00:00Z"));
   const html = renderToStaticMarkup(await Page());
   expect(html).toContain("Cerrada");
+  expect(html).toContain("Última verificación");
   expect(html).toContain("Crédito condonable");
   expect(html).toContain("https://example.org/convocatoria");
   expect(html).toContain("2027-1");

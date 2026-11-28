@@ -29,7 +29,7 @@ body { background: var(--canvas); color: var(--ink); font-family: system-ui, san
 .hero-search button, .filter-submit { border-radius: .4rem; padding: .65rem 1rem; background: var(--gold); color: #2c2d1c; font-weight: 750; cursor: pointer; }
 .hero-directory { display: inline-block; margin-top: 1rem; color: #fff8dd; text-underline-offset: .25rem; text-decoration: underline; }
 .hero-image { position: relative; min-height: 20rem; background: #59745c; }
-.hero-image img { object-fit: cover; object-position: 50% 55%; }
+.hero-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
 .hero-image span { position: absolute; right: .8rem; bottom: .8rem; background: #102c22; color: #fff; padding: .35rem .65rem; border-radius: .25rem; font-size: .78rem; }
 .home-topics { margin-top: clamp(2.25rem, 5vw, 4.5rem); }
 .home-topics .display-title { font-size: clamp(2rem, 3.5vw, 3rem); }
