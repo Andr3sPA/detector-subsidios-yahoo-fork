@@ -52,3 +52,10 @@ test("el explorador abre el directorio filtrado por municipio", async ({ page })
   await expect(page).toHaveURL(/\/beneficios\?territorio=el-penol$/);
   await expect(page.getByRole("combobox", { name: "Municipio" })).toHaveValue("el-penol");
 });
+
+test("el calendario permite cambiar de mes", async ({ page }) => {
+  await page.goto("/calendario?mes=2026-11");
+  await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
+  await page.getByRole("link", { name: "Mes anterior" }).click();
+  await expect(page.getByRole("heading", { name: "octubre de 2026" })).toBeVisible();
+});

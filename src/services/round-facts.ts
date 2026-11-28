@@ -56,3 +56,8 @@ export const roundFacts: readonly RoundFacts[] = [
 export function findRoundFacts(programSlug: string, edition: string) {
   return roundFacts.find((round) => round.programSlug === programSlug && round.edition === edition);
 }
+
+export function roundHref(programSlug: string, edition: string) {
+  const routeKey = findRoundFacts(programSlug, edition)?.routeKey ?? edition;
+  return `/beneficios/${encodeURIComponent(programSlug)}/${encodeURIComponent(routeKey)}`;
+}

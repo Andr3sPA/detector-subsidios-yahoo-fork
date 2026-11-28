@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { findRoundFacts, territoryLabels, topicLabels } from "../../services/round-facts";
+import { findRoundFacts, roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
 import { benefitTypeLabels, directoryHref, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
@@ -74,7 +74,7 @@ export default async function Page({ searchParams }: {
           {directory.rounds.map((round) => {
             const url = officialLink(round.sourceUrl);
             const facts = findRoundFacts(round.programSlug, round.edition);
-            const detail = `/beneficios/${encodeURIComponent(round.programSlug)}/${encodeURIComponent(facts?.routeKey ?? round.edition)}`;
+            const detail = roundHref(round.programSlug, round.edition);
             return (
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
                 <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>

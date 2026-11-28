@@ -130,3 +130,10 @@
 - Territorios enlaza a los departamentos con cobertura comprobada y luego a los municipios. Antioquia muestra Medellín y El Peñol con sus temas y enlaces al directorio filtrado.
 - El catálogo territorial, las etiquetas de los filtros y las fichas comparten la misma configuración. No se agregaron migraciones ni variables de entorno.
 - Validación: 22 pruebas unitarias, ESLint, tipos, build y 10 pruebas de navegador en la copia temporal. Siguiente bloque: conectar el calendario a las fechas verificadas.
+
+## Calendario de oportunidades
+
+- El calendario consulta aperturas y cierres del mes en Neon, ordena por fecha local de Bogotá y enlaza cada evento a la ficha oficial del catálogo. Permite navegar a meses anteriores, siguientes y volver al mes actual.
+- Los cierres con hora registrada muestran el instante en Colombia. Los eventos con fecha sola señalan que la hora está sin confirmar. La comprobación en Neon cubrió mayo, junio y noviembre de 2026.
+- No hubo migraciones ni variables nuevas. Siguiente bloque: incorporar más fuentes y ediciones con evidencia verificable para ampliar la cobertura del directorio y el calendario.
+- Validación: 24 pruebas unitarias, ESLint, tipos, build y 12 pruebas de navegador desde la copia temporal fuera de OneDrive.

@@ -19,3 +19,11 @@ export function officialLink(value: string) {
     return null;
   }
 }
+
+const colombianDayFormatter = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+export function colombianDay(value: Date) {
+  return colombianDayFormatter.format(value);
+}

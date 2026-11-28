@@ -1,18 +1,15 @@
-import { and, desc, eq, ilike, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
+import { colombianDay } from "../services/round-display";
 import { roundFacts } from "../services/round-facts";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
-
-const bogotaDate = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit",
-});
 
 export function getRoundStatus(
   round: { opensOn: string; closesAt: Date | null; closesOn?: string | null },
   asOf: Date,
 ): DirectoryStatus {
-  const today = bogotaDate.format(asOf);
+  const today = colombianDay(asOf);
   if (round.closesAt && asOf >= round.closesAt) return "closed";
   if (round.closesOn && today > round.closesOn) return "closed";
   if (round.closesOn === today) return "closing_day";
@@ -49,7 +46,7 @@ export async function findProgramRound(
   const [round] = await selectRounds(db).where(and(
     eq(programs.slug, programSlug),
     eq(programRounds.edition, edition),
-    lte(programRounds.publishedOn, bogotaDate.format(asOf)),
+    lte(programRounds.publishedOn, colombianDay(asOf)),
   )).limit(1);
   return round ? { ...round, status: getRoundStatus(round, asOf) } : null;
 }
@@ -59,7 +56,7 @@ export async function listProgramRounds(
   asOf: Date,
   filters?: DirectoryFilters,
 ) {
-  const today = bogotaDate.format(asOf);
+  const today = colombianDay(asOf);
   const pattern = filters?.query ? `%${filters.query.replace(/[\\%_]/g, (character) => "\\" + character)}%` : undefined;
   const status = sql`case
     when ${programRounds.closesAt} <= ${asOf.toISOString()}::timestamptz or ${programRounds.closesOn} < ${today}::date then 'closed'
@@ -86,4 +83,21 @@ export async function listProgramRounds(
     .offset(((filters?.page ?? 1) - 1) * directoryPageSize);
 
   return rounds.map((round) => ({ ...round, status: getRoundStatus(round, asOf) }));
+}
+
+export function listCalendarRounds(
+  db: Pick<ReturnType<typeof connectDatabase>, "select">,
+  asOf: Date,
+  start: string,
+  end: string,
+) {
+  const exactCloseDay = sql`(${programRounds.closesAt} at time zone 'America/Bogota')::date`;
+  return selectRounds(db).where(and(
+    lte(programRounds.publishedOn, colombianDay(asOf)),
+    or(
+      and(gte(programRounds.opensOn, start), lt(programRounds.opensOn, end)),
+      and(gte(programRounds.closesOn, start), lt(programRounds.closesOn, end)),
+      and(gte(exactCloseDay, start), lt(exactCloseDay, end)),
+    ),
+  ));
 }
