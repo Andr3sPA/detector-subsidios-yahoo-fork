@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, or, sql, type SQLWrapper } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, lte, or, sql, type SQLWrapper } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
@@ -64,9 +64,9 @@ export async function listProgramRounds(
   filters?: DirectoryFilters,
 ) {
   const today = colombianDay(asOf);
-  const pattern = filters?.query
-    ? spanishSearchKey(`%${filters.query.replace(/[\\%_]/g, (character) => "\\" + character)}%`)
-    : undefined;
+  const terms = new Set(filters?.query.match(/\S+/g));
+  const patterns = Array.from(terms, (term) => spanishSearchKey(`%${term.replace(/[\\%_]/g, (character) => "\\" + character)}%`));
+  const searchText = spanishSearchKey(sql`concat_ws(' ', ${programs.name}, ${governmentEntities.name}, ${programRounds.edition})`);
   const status = sql`case
     when ${programRounds.closesAt} <= ${asOf.toISOString()}::timestamptz or ${programRounds.closesOn} < ${today}::date then 'closed'
     when ${programRounds.opensAt} > ${asOf.toISOString()}::timestamptz then 'scheduled'
@@ -89,11 +89,7 @@ export async function listProgramRounds(
   const rounds = await selectRounds(db)
     .where(and(
       lte(programRounds.publishedOn, today),
-      pattern ? or(
-        ilike(spanishSearchKey(programs.name), pattern),
-        ilike(spanishSearchKey(governmentEntities.name), pattern),
-        ilike(spanishSearchKey(programRounds.edition), pattern),
-      ) : undefined,
+      patterns.length ? sql`${searchText} ilike all (array[${sql.join(patterns, sql`, `)}])` : undefined,
       accepting ? inArray(status, ["open", "closing_day"]) : filters?.status ? eq(status, filters.status) : undefined,
       filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
       matches ? or(...matches.map((round) => and(eq(programs.slug, round.programSlug), eq(programRounds.edition, round.edition)))) : undefined,

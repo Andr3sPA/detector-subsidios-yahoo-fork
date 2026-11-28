@@ -211,3 +211,8 @@
 
 - El buscador equipara las variantes con y sin tilde de nombres, entidades y ediciones, incluidas `ñ` y `ü`. Mantiene el texto original en pantalla y trata `%`, `_` y la barra invertida como caracteres literales.
 - La normalización se aplica dentro de la consulta de búsqueda. Se mantiene la combinación de filtros, la paginación y el caché de la primera página sin filtros. El cambio no agrega dependencias, migraciones ni variables.
+
+## Directorio · Búsqueda por palabras
+
+- El buscador exige que aparezcan todos los términos, en cualquier orden, en el nombre del programa, la entidad o la edición. Por ejemplo, `Meta Segura` encuentra Mi Casa Segura de la Gobernación del Meta.
+- Los términos se comparan sin distinguir tildes ni mayúsculas y los comodines se tratan como caracteres literales. La búsqueda conserva los filtros y se ejecuta en una sola consulta, sin cambios de esquema o entorno.
