@@ -7,6 +7,7 @@ import hero1080 from "../assets/laderas-de-medellin-1080.webp";
 const topics = [
   { href: "/beneficios?tema=educacion", title: "Educación", text: "Cupos y financiación para estudiar.", className: "topic-education" },
   { href: "/beneficios?tema=emprendimiento", title: "Emprendimiento", text: "Convocatorias para crear o fortalecer un negocio.", className: "topic-business" },
+  { href: "/beneficios?tema=vivienda", title: "Vivienda", text: "Subsidios para acceder a vivienda.", className: "topic-housing" },
   { href: "/fuentes", title: "Fuentes oficiales", text: "Consulta directamente a las entidades.", className: "topic-sources" },
 ];
 

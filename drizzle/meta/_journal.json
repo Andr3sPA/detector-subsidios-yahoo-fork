@@ -43,6 +43,13 @@
       "when": 1795843776194,
       "tag": "0005_opening_time",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795874548596,
+      "tag": "0006_subsidy_type",
+      "breakpoints": true
     }
   ]
 }

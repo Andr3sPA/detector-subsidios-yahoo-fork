@@ -1,13 +1,14 @@
-export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento" };
+export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento", vivienda: "Vivienda" };
 export const departments = {
   antioquia: "Antioquia", bogota: "Bogotá D. C.", caldas: "Caldas", choco: "Chocó", huila: "Huila",
-  quindio: "Quindío", risaralda: "Risaralda", tolima: "Tolima", "valle-del-cauca": "Valle del Cauca",
+  meta: "Meta", quindio: "Quindío", risaralda: "Risaralda", tolima: "Tolima", "valle-del-cauca": "Valle del Cauca",
 } as const;
 
 export const territorialCoverage = {
   medellin: { name: "Medellín", department: "antioquia" },
   "el-penol": { name: "El Peñol", department: "antioquia" },
   "san-agustin": { name: "San Agustín", department: "huila" },
+  villavicencio: { name: "Villavicencio", department: "meta" },
 } as const;
 
 export type Territory = keyof typeof territorialCoverage;
@@ -27,10 +28,22 @@ type RoundFacts = {
   summary: string;
   audience?: string;
   financing?: string;
+  applicationUrl?: string;
   steps?: readonly string[];
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  {
+    programSlug: "mi-casa-segura-meta", edition: "2026-2", topic: "vivienda", territories: ["villavicencio"],
+    summary: "Subsidio complementario para comprar vivienda nueva de interés social en proyectos seleccionados en Villavicencio.",
+    audience: "Hogares que cumplan las condiciones del subsidio familiar de vivienda del Meta y se postulen a un proyecto habilitado en Villavicencio.",
+    applicationUrl: "https://vivienda.meta.gov.co/",
+    steps: [
+      "Consulta los requisitos, documentos y proyectos habilitados en vivienda.meta.gov.co.",
+      "Realiza la caracterización y postulación en el portal oficial de vivienda de la Gobernación del Meta.",
+      "Para el corte final, el cronograma prevé preselección el 24 de diciembre de 2026 y selección el 18 de enero de 2027.",
+    ],
+  },
   {
     programSlug: "talento-capital-formacion", edition: "10.1",
     topic: "educacion", territories: ["bogota"],

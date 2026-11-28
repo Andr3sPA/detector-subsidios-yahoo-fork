@@ -21,6 +21,8 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const facts = findRoundFacts(round.programSlug, round.edition);
   const url = officialLink(round.sourceUrl);
   const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
+  const application = (round.status === "open" || round.status === "closing_day") && facts?.applicationUrl
+    ? officialLink(facts.applicationUrl) : null;
 
   return (
     <article className="mx-auto max-w-4xl">
@@ -49,6 +51,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           {assistant && <Link href={assistant} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Revisar requisitos en el asistente</Link>}
           {facts?.financing && <section><h2 className="font-bold">Cupos o recursos anunciados</h2><p>{facts.financing}</p></section>}
           {facts?.steps && <section><h2 className="font-bold">Proceso publicado</h2><ol className="ml-5 mt-2 list-decimal space-y-1">{facts.steps.map(step => <li key={step}>{step}</li>)}</ol></section>}
+          {application && <a href={application} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Ir al portal oficial de postulación</a>}
           {url && <section><h2 className="font-bold">Consulta los requisitos completos</h2><p className="my-2">La entidad responsable publica las condiciones y los documentos de esta edición.</p><a href={url} className="font-semibold text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a></section>}
         </div>
       </div>

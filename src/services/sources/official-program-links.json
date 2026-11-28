@@ -18,5 +18,10 @@
     "name": "Talento Capital Formación 10.1",
     "entity": "Agencia Atenea",
     "url": "https://www.agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101"
+  },
+  {
+    "name": "Portal de subsidios de vivienda del Meta",
+    "entity": "Gobernación del Meta",
+    "url": "https://vivienda.meta.gov.co/"
   }
 ]

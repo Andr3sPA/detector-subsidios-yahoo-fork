@@ -33,13 +33,14 @@ body { background: var(--canvas); color: var(--ink); font-family: system-ui, san
 .hero-image span { position: absolute; right: .8rem; bottom: .8rem; background: #102c22; color: #fff; padding: .35rem .65rem; border-radius: .25rem; font-size: .78rem; }
 .home-topics { margin-top: clamp(2.25rem, 5vw, 4.5rem); }
 .home-topics .display-title { font-size: clamp(2rem, 3.5vw, 3rem); }
-.topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.15rem; }
+.topic-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.15rem; }
 .topic-card { padding: 1.35rem 1.2rem; border-top: 3px solid var(--green); min-height: 8.25rem; }
 .topic-card h3 { font-size: 1.7rem; }
 .topic-card p { margin-top: .4rem; color: var(--muted); line-height: 1.45; }
 .topic-card:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 .topic-education { background: #e9efe1; }
 .topic-business { background: #f5ead6; border-color: #926430; }
+.topic-housing { background: #f4e6de; border-color: #8b4f3e; }
 .topic-sources { background: #e7edf0; border-color: #37617a; }
 .directory-heading { margin-bottom: 1.5rem; }
 .directory-heading .eyebrow { margin-bottom: .55rem; }

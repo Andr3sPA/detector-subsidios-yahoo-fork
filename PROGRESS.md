@@ -200,3 +200,9 @@
 - La prueba en tablas temporales de Neon cargó siete filas en un catálogo vacío, repitió la carga sin duplicados y conservó un cambio de prueba en un registro existente. La transacción de prueba se revirtió. En la base habitual, el comando reconoció las siete ediciones existentes.
 - El procedimiento para preparar Neon y configurar el piloto público en Vercel está en `docs/DEPLOYMENT.md`.
 - El build de producción local sirvió la portada, el directorio, una ficha, el asistente y el calendario con `DATABASE_URL` como única variable del proyecto. Esto confirma la configuración del piloto público actual para el despliegue que realizará el usuario.
+
+## Catálogo · Subsidios de vivienda en Villavicencio
+
+- La portada y la página de categorías enlazan al tema Vivienda. El directorio incorpora la modalidad Subsidio y permite buscar por Meta o Villavicencio.
+- Mi Casa Segura 2026-2 registra el 15 de diciembre de 2026 como cierre general, con precisión de día según la Resolución 014. La ficha enlaza por separado la resolución y el portal oficial de postulación.
+- La migración `0006_subsidy_type` agrega la modalidad al esquema. La carga inicial incluye ocho ediciones y reutiliza `DATABASE_URL`. La portada y la página de categorías siguen siendo estáticas.

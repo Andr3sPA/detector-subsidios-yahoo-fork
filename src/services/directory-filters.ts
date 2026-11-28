@@ -20,13 +20,14 @@ export const directoryStatusFilterLabels = {
   ...directoryStatusLabels,
 };
 
-const benefitType = z.enum(["forgivable_credit", "financing", "free_training"]);
+const benefitType = z.enum(["forgivable_credit", "financing", "free_training", "subsidy"]);
 type BenefitType = z.infer<typeof benefitType>;
 
 export const benefitTypeLabels: Record<BenefitType, string> = {
   forgivable_credit: "Crédito condonable",
   financing: "Financiación",
   free_training: "Formación gratuita",
+  subsidy: "Subsidio",
 };
 
 export type DirectoryFilters = {
