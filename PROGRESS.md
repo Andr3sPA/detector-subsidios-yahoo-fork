@@ -144,3 +144,9 @@
 - El filtro Cobertura y el explorador ofrecen una opción nacional separada de Medellín y El Peñol. El catálogo y el calendario reutilizan las consultas existentes.
 - Este bloque no requirió migraciones ni variables nuevas. La revisión de producción se hará antes de que el usuario despliegue en Vercel.
 - En Neon se verificaron la carga repetida sin duplicados, los tres filtros de cobertura y la aparición del cierre nacional en abril. Siguiente bloque sugerido, ampliar el catálogo con una convocatoria vigente y su cronograma oficial.
+
+## Catálogo · San Agustín, Huila
+
+- Fondo Emprender 329 amplía el explorador a Huila y añade San Agustín al filtro de cobertura. Su ficha explica el capital semilla, la acreditación de domicilio, la Ruta Emprendedora y la fecha prevista del informe final.
+- La convocatoria abrió el 13 y cerró el 20 de noviembre de 2026. Se comprobó en Neon que repetir la carga conserva una sola edición y que el filtro, la ficha y la consulta de noviembre la recuperan.
+- Este bloque reutiliza el esquema y las variables existentes. El siguiente bloque puede incorporar Volver a Crecer con cobertura en varios departamentos y verificar que cada territorio encuentre la misma ficha.

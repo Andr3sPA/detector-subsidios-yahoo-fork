@@ -1,9 +1,10 @@
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento" };
-export const departments = { antioquia: "Antioquia" } as const;
+export const departments = { antioquia: "Antioquia", huila: "Huila" } as const;
 
 export const territorialCoverage = {
   medellin: { name: "Medellín", department: "antioquia" },
   "el-penol": { name: "El Peñol", department: "antioquia" },
+  "san-agustin": { name: "San Agustín", department: "huila" },
 } as const;
 
 export type Territory = keyof typeof territorialCoverage;
@@ -27,6 +28,18 @@ type RoundFacts = {
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  {
+    programSlug: "fondo-emprender-sena", edition: "329 · San Agustín, Huila",
+    routeKey: "329-san-agustin-huila", topic: "emprendimiento", territory: "san-agustin",
+    summary: "Capital semilla condonable para crear o fortalecer iniciativas de la economía campesina y popular en San Agustín.",
+    audience: "Personas domiciliadas en San Agustín, con iniciativas individuales o asociativas. Las bases exigen un certificado de domicilio expedido como máximo 30 días antes de postularse.",
+    financing: "Presupuesto total de $711.750.000 COP. Las bases asignan al menos el 70 % a iniciativas asociativas.",
+    steps: [
+      "Completar la Ruta Emprendedora del SENA antes de postularse.",
+      "Presentar el plan por la plataforma de Fondo Emprender durante el periodo de inscripción.",
+      "Consultar en la página oficial los informes de evaluación. El cronograma prevé el informe final para el 2 de diciembre de 2026.",
+    ],
+  },
   {
     programSlug: "fondo-emprender-sena", edition: "162 · Indígenas",
     routeKey: "162-indigenas", topic: "emprendimiento", territory: "nacional",

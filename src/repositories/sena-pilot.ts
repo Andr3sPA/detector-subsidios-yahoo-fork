@@ -44,3 +44,24 @@ export async function saveSenaNationalPilot(
     closesAt: null, closesOn: national.endsOn,
   });
 }
+
+export async function saveSenaSanAgustinRound(
+  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  verifiedAt: Date,
+) {
+  const sanAgustin = programEvidenceSchema.parse({
+    kind: "registration",
+    programId: "fondo-emprender-sena",
+    sourceUrl: "https://www.fondoemprender.com/SitePages/FondoEmprenderConv3292026.aspx",
+    publishedOn: "2026-11-13",
+    startsOn: "2026-11-13",
+    endsOn: "2026-11-20",
+  });
+  await saveOfficialRound(db, verifiedAt, {
+    ...sanAgustin, edition: "329 · San Agustín, Huila",
+    entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
+    entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
+    format: "html", benefitType: "financing",
+    closesAt: null, closesOn: sanAgustin.endsOn,
+  });
+}
