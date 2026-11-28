@@ -206,3 +206,8 @@
 - La portada y la página de categorías enlazan al tema Vivienda. El directorio incorpora la modalidad Subsidio y permite buscar por Meta o Villavicencio.
 - Mi Casa Segura 2026-2 registra el 15 de diciembre de 2026 como cierre general, con precisión de día según la Resolución 014. La ficha enlaza por separado la resolución y el portal oficial de postulación.
 - La migración `0006_subsidy_type` agrega la modalidad al esquema. La carga inicial incluye ocho ediciones y reutiliza `DATABASE_URL`. La portada y la página de categorías siguen siendo estáticas.
+
+## Directorio · Búsqueda sin tildes
+
+- El buscador equipara las variantes con y sin tilde de nombres, entidades y ediciones, incluidas `ñ` y `ü`. Mantiene el texto original en pantalla y trata `%`, `_` y la barra invertida como caracteres literales.
+- La normalización se aplica dentro de la consulta de búsqueda. Se mantiene la combinación de filtros, la paginación y el caché de la primera página sin filtros. El cambio no agrega dependencias, migraciones ni variables.

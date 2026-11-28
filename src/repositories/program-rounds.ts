@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, or, sql, type SQLWrapper } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
@@ -54,13 +54,19 @@ export async function findProgramRound(
   return round ? { ...round, status: getRoundStatus(round, asOf) } : null;
 }
 
+function spanishSearchKey(value: SQLWrapper | string) {
+  return sql`translate(normalize(${value}), 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunAEIOUUN')`;
+}
+
 export async function listProgramRounds(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   asOf: Date,
   filters?: DirectoryFilters,
 ) {
   const today = colombianDay(asOf);
-  const pattern = filters?.query ? `%${filters.query.replace(/[\\%_]/g, (character) => "\\" + character)}%` : undefined;
+  const pattern = filters?.query
+    ? spanishSearchKey(`%${filters.query.replace(/[\\%_]/g, (character) => "\\" + character)}%`)
+    : undefined;
   const status = sql`case
     when ${programRounds.closesAt} <= ${asOf.toISOString()}::timestamptz or ${programRounds.closesOn} < ${today}::date then 'closed'
     when ${programRounds.opensAt} > ${asOf.toISOString()}::timestamptz then 'scheduled'
@@ -83,7 +89,11 @@ export async function listProgramRounds(
   const rounds = await selectRounds(db)
     .where(and(
       lte(programRounds.publishedOn, today),
-      pattern ? or(ilike(programs.name, pattern), ilike(governmentEntities.name, pattern), ilike(programRounds.edition, pattern)) : undefined,
+      pattern ? or(
+        ilike(spanishSearchKey(programs.name), pattern),
+        ilike(spanishSearchKey(governmentEntities.name), pattern),
+        ilike(spanishSearchKey(programRounds.edition), pattern),
+      ) : undefined,
       accepting ? inArray(status, ["open", "closing_day"]) : filters?.status ? eq(status, filters.status) : undefined,
       filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
       matches ? or(...matches.map((round) => and(eq(programs.slug, round.programSlug), eq(programRounds.edition, round.edition)))) : undefined,
