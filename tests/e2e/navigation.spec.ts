@@ -21,7 +21,11 @@ test("el asistente revisa respuestas opcionales en la página y las borra al cam
   await page.goto("/asistente");
   const submissions: string[] = [];
   page.on("request", (request) => {
-    if (new URL(request.url()).pathname === "/asistente") submissions.push(request.url());
+    const url = new URL(request.url());
+    if (url.pathname !== "/asistente") return;
+    const frameworkPrefetch = request.method() === "GET" && request.postData() === null
+      && url.searchParams.size === 1 && url.searchParams.has("_rsc");
+    if (!frameworkPrefetch) submissions.push(request.url());
   });
   const review = page.getByRole("button", { name: "Revisar respuestas" });
   await review.click();
