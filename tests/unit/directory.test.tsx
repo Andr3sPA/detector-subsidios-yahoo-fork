@@ -36,6 +36,7 @@ it("calcula el cierre a la hora oficial sobre la primera página y muestra la ev
     entityName: "Entidad de prueba",
     edition: "2027-1",
     opensOn: "2026-10-29",
+    opensAt: new Date("2026-10-29T20:00:00Z"),
     publishedOn: "2026-10-29",
     benefitType: "forgivable_credit",
     closesAt: new Date("2026-11-19T17:00:00Z"),
@@ -50,6 +51,7 @@ it("calcula el cierre a la hora oficial sobre la primera página y muestra la ev
   const html = renderToStaticMarkup(await Page());
   expect(html).toContain("Cerrada");
   expect(html).toContain("Última verificación");
+  expect(html).toMatch(/29 de octubre de 2026, (?:15|3):00/);
   expect(html).toContain("Crédito condonable");
   expect(html).toContain("https://example.org/convocatoria");
   expect(html).toContain("2027-1");
@@ -89,6 +91,7 @@ it("conserva el tipo y la búsqueda en los enlaces de página", async () => {
     entityName: "Entidad de prueba",
     edition: String(index + 1),
     opensOn: "2026-10-29",
+    opensAt: null,
     publishedOn: "2026-10-29",
     closesAt: new Date("2026-11-19T17:00:00Z"),
     closesOn: null,

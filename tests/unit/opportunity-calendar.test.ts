@@ -3,9 +3,15 @@ import { calendarEvents, readCalendarMonth, shiftCalendarMonth } from "../../src
 
 const base = {
   programSlug: "prueba", programName: "Prueba", edition: "1", entityName: "Entidad",
-  publishedOn: "2026-05-01", opensOn: "2026-05-31", sourceUrl: "https://example.org/",
+  publishedOn: "2026-05-01", opensOn: "2026-05-31", opensAt: null, sourceUrl: "https://example.org/",
   closesOn: null, lastVerifiedAt: null, benefitType: null,
 };
+
+it("incluye la hora de apertura confirmada en el mes local", () => {
+  const opensAt = new Date("2026-06-01T01:00:00Z");
+  expect(calendarEvents([{ ...base, opensAt, closesAt: new Date("2026-06-11T23:00:00Z") }], "2026-05")[0])
+    .toMatchObject({ kind: "opening", day: "2026-05-31", time: opensAt });
+});
 
 it("elige el mes actual en Bogotá y valida meses", () => {
   const now = new Date("2026-12-01T04:30:00Z");

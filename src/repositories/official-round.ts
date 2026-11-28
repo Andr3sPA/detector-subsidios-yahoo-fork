@@ -6,7 +6,7 @@ type Round = {
   entitySlug: string; entityName: string; entityUrl: string;
   programId: string; programName: string; edition: string;
   sourceUrl: string; format: "html" | "pdf";
-  startsOn: string; publishedOn: string;
+  startsOn: string; opensAt?: string; publishedOn: string;
   benefitType: (typeof programBenefitType.enumValues)[number];
 } & ({ closesAt: string; closesOn: null } | { closesAt: null; closesOn: string });
 
@@ -33,13 +33,14 @@ export async function saveOfficialRound(
       on conflict (slug) do update set name = excluded.name
       returning id
     )
-    insert into program_rounds (program_id, edition, source_id, opens_on, closes_at, closes_on, published_on, benefit_type)
+    insert into program_rounds (program_id, edition, source_id, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type)
     select program.id, ${round.edition}, source.id, ${round.startsOn}::date,
-      ${round.closesAt}::timestamptz, ${round.closesOn}::date, ${round.publishedOn}::date, ${round.benefitType}::program_benefit_type
+      ${round.opensAt ?? null}::timestamptz, ${round.closesAt}::timestamptz, ${round.closesOn}::date, ${round.publishedOn}::date, ${round.benefitType}::program_benefit_type
     from program cross join source
     on conflict (program_id, edition) do update set
       source_id = excluded.source_id,
       opens_on = excluded.opens_on,
+      opens_at = excluded.opens_at,
       closes_at = excluded.closes_at,
       closes_on = excluded.closes_on,
       published_on = excluded.published_on,

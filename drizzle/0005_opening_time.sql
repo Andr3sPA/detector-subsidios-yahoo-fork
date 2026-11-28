@@ -1,0 +1,2 @@
+ALTER TABLE "program_rounds" ADD COLUMN "opens_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "program_rounds" ADD CONSTRAINT "program_rounds_open_day" CHECK ("program_rounds"."opens_at" is null or ("program_rounds"."opens_at" at time zone 'America/Bogota')::date = "program_rounds"."opens_on");

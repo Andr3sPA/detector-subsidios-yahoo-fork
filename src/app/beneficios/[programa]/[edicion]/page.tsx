@@ -35,7 +35,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           <dl className="grid gap-3">
             {round.benefitType && <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{benefitTypeLabels[round.benefitType]}</dd></div>}
             {facts && <div><dt className="font-semibold">Cobertura</dt><dd>{coverageLabel(facts.territories)}</dd></div>}
-            <div><dt className="font-semibold">Apertura</dt><dd>{calendarDate(round.opensOn)}</dd></div>
+            <div><dt className="font-semibold">Apertura</dt><dd>{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : calendarDate(round.opensOn)}</dd></div>
             <div><dt className="font-semibold">Cierre</dt><dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd></div>
             <div><dt className="font-semibold">Publicación oficial</dt><dd>{calendarDate(round.publishedOn)}</dd></div>
             {round.lastVerifiedAt && <div><dt className="font-semibold">Última verificación</dt><dd>{localDateTime(round.lastVerifiedAt)}</dd></div>}

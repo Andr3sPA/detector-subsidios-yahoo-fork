@@ -24,6 +24,7 @@ export async function saveAteneaTrainingRound(
     programName: "Talento Capital Formación",
     format: "html",
     benefitType: "free_training",
+    opensAt: `${evidence.startsOn}T15:00:00-05:00`,
     closesAt: `${evidence.endsOn}T23:59:00-05:00`,
     closesOn: null,
   });

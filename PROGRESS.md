@@ -171,3 +171,9 @@
 - Talento Capital Formación 10.1 incorpora a la Agencia Atenea, el filtro territorial de Bogotá D. C. y la modalidad Formación gratuita. La ficha resume cupos, duración, requisitos y pasos de inscripción.
 - Se aplicó en Neon la migración aditiva `0004_free_training` y se cargó la edición mediante `saveAteneaTrainingRound`. Una segunda carga conservó una sola edición. Se verificaron el filtro combinado, las fechas, la fuente y el cierre de diciembre en el calendario.
 - Se usa la conexión existente. Esta edición reutiliza el directorio, su caché y el calendario, sin sumar consultas por visita ni modificar las variables de entorno.
+
+## Catálogo · Horas oficiales de apertura
+
+- La migración aditiva `0005_opening_time` ya se aplicó en Neon. La fecha local sigue disponible para el calendario y la hora exacta se conserva cuando la entidad la publica. El estado se calcula en cada visita, incluso al reutilizar la primera página del directorio desde caché.
+- Se volvió a cargar Atenea 10.1 con apertura el 23 de noviembre de 2026 a las 3:00 p. m. En Neon se comprobó el cambio de estado al segundo oficial en la ficha y los filtros. Las ediciones con fecha sola conservan su precisión original.
+- El cambio reutiliza la consulta de cada página y las variables de entorno existentes.

@@ -6,13 +6,15 @@ import { matchesCoverage, roundFacts } from "../services/round-facts";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
 
 export function getRoundStatus(
-  round: { opensOn: string; closesAt: Date | null; closesOn?: string | null },
+  round: { opensOn: string; opensAt?: Date | null; closesAt: Date | null; closesOn?: string | null },
   asOf: Date,
 ): DirectoryStatus {
   const today = colombianDay(asOf);
   if (round.closesAt && asOf >= round.closesAt) return "closed";
   if (round.closesOn && today > round.closesOn) return "closed";
+  if (round.opensAt && asOf < round.opensAt) return "scheduled";
   if (round.closesOn === today) return "closing_day";
+  if (round.opensAt) return "open";
   if (today < round.opensOn) return "scheduled";
   if (today === round.opensOn) return "opening_day";
   return "open";
@@ -25,6 +27,7 @@ function selectRounds(db: Pick<ReturnType<typeof connectDatabase>, "select">) {
     entityName: governmentEntities.name,
     edition: programRounds.edition,
     opensOn: programRounds.opensOn,
+    opensAt: programRounds.opensAt,
     closesAt: programRounds.closesAt,
     closesOn: programRounds.closesOn,
     publishedOn: programRounds.publishedOn,
@@ -60,7 +63,9 @@ export async function listProgramRounds(
   const pattern = filters?.query ? `%${filters.query.replace(/[\\%_]/g, (character) => "\\" + character)}%` : undefined;
   const status = sql`case
     when ${programRounds.closesAt} <= ${asOf.toISOString()}::timestamptz or ${programRounds.closesOn} < ${today}::date then 'closed'
+    when ${programRounds.opensAt} > ${asOf.toISOString()}::timestamptz then 'scheduled'
     when ${programRounds.closesOn} = ${today}::date then 'closing_day'
+    when ${programRounds.opensAt} is not null then 'open'
     when ${programRounds.opensOn} > ${today}::date then 'scheduled'
     when ${programRounds.opensOn} = ${today}::date then 'opening_day'
     else 'open'

@@ -8,6 +8,7 @@ const loadFirstDirectoryPage = unstable_cache(async (day: string) => {
   const rounds = await listProgramRounds(connectDatabase(), new Date(`${day}T00:00:00-05:00`), { query: "" });
   return rounds.map((round) => ({
     ...round,
+    opensAt: round.opensAt?.toISOString() ?? null,
     closesAt: round.closesAt?.toISOString() ?? null,
     lastVerifiedAt: round.lastVerifiedAt?.toISOString() ?? null,
   }));
@@ -23,6 +24,7 @@ export async function loadDirectory(filters?: DirectoryFilters, asOf = new Date(
       : (await loadFirstDirectoryPage(colombianDay(asOf))).map((round) => {
         const hydrated = {
           ...round,
+          opensAt: round.opensAt ? new Date(round.opensAt) : null,
           closesAt: round.closesAt ? new Date(round.closesAt) : null,
           lastVerifiedAt: round.lastVerifiedAt ? new Date(round.lastVerifiedAt) : null,
         };

@@ -42,6 +42,7 @@ export const programRounds = pgTable("program_rounds", {
   edition: text("edition").notNull(),
   sourceId: integer("source_id").notNull().references(() => dataSources.id),
   opensOn: date("opens_on").notNull(),
+  opensAt: timestamp("opens_at", { withTimezone: true }),
   closesAt: timestamp("closes_at", { withTimezone: true }),
   closesOn: date("closes_on"),
   publishedOn: date("published_on").notNull(),
@@ -49,5 +50,6 @@ export const programRounds = pgTable("program_rounds", {
 }, (table) => [
   primaryKey({ name: "program_rounds_pk", columns: [table.programId, table.edition] }),
   index("program_rounds_source_idx").on(table.sourceId),
+  check("program_rounds_open_day", sql`${table.opensAt} is null or (${table.opensAt} at time zone 'America/Bogota')::date = ${table.opensOn}`),
   check("program_rounds_close_precision", sql`(${table.closesAt} is null) <> (${table.closesOn} is null)`),
 ]);

@@ -5,6 +5,15 @@ import { findRoundFacts, matchesCoverage } from "../../src/services/round-facts"
 
 const round = { opensOn: "2026-10-29", closesAt: new Date("2026-11-19T17:00:00Z") };
 
+it("abre en el instante publicado cuando la entidad confirma la hora", () => {
+  const exact = { ...round, opensAt: new Date("2026-10-29T20:00:00Z") };
+  expect(getRoundStatus(exact, new Date("2026-10-29T19:59:59Z"))).toBe("scheduled");
+  expect(getRoundStatus(exact, new Date("2026-10-29T20:00:00Z"))).toBe("open");
+  const sameDay = { ...exact, closesAt: null, closesOn: exact.opensOn };
+  expect(getRoundStatus(sameDay, new Date("2026-10-29T19:59:59Z"))).toBe("scheduled");
+  expect(getRoundStatus(sameDay, new Date("2026-10-29T20:00:00Z"))).toBe("closing_day");
+});
+
 it("encuentra una edición en cada departamento cubierto y conserva la cobertura municipal y nacional", () => {
   const regional = findRoundFacts("fondo-emprender-sena", "168 · Volver a Crecer");
   if (!regional) throw new Error("Falta la ficha de Volver a Crecer");
