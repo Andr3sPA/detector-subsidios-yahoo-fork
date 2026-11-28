@@ -5,6 +5,7 @@ import { findProgramRound } from "../../../../repositories/program-rounds";
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
+import { compatibilityHref } from "../../../../services/compatibility";
 
 export const metadata = { title: "Ficha de convocatoria" };
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   }
   const facts = findRoundFacts(round.programSlug, round.edition);
   const url = officialLink(round.sourceUrl);
+  const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
 
   return (
     <article className="mx-auto max-w-4xl">
@@ -44,6 +46,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
         <div className="directory-notice grid gap-5">
           {facts && <p className="eyebrow">{topicLabels[facts.topic]}</p>}
           {facts?.audience && <section><h2 className="font-bold">A quién se dirige</h2><p>{facts.audience}</p></section>}
+          {assistant && <Link href={assistant} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Revisar requisitos en el asistente</Link>}
           {facts?.financing && <section><h2 className="font-bold">Cupos o recursos anunciados</h2><p>{facts.financing}</p></section>}
           {facts?.steps && <section><h2 className="font-bold">Proceso publicado</h2><ol className="ml-5 mt-2 list-decimal space-y-1">{facts.steps.map(step => <li key={step}>{step}</li>)}</ol></section>}
           {url && <section><h2 className="font-bold">Consulta los requisitos completos</h2><p className="my-2">La entidad responsable publica las condiciones y los documentos de esta edición.</p><a href={url} className="font-semibold text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a></section>}

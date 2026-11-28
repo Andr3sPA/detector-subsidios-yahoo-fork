@@ -188,3 +188,8 @@
 
 - El asistente revisa tres requisitos básicos por edición para Talento Capital Formación 10.1 y Fondo Emprender 168. Permite omitir preguntas, explica cada respuesta y enlaza a la ficha con los plazos y las fuentes oficiales. La entidad decide la elegibilidad.
 - La evaluación ocurre en el navegador sobre una página estática. Las respuestas viven en memoria y se descartan al cambiar de convocatoria o salir. La revisión no consume consultas a Neon y no requiere migraciones ni variables nuevas.
+
+## Asistente · Acceso desde la ficha
+
+- Las fichas con cuestionario disponible enlazan directamente a su convocatoria en el asistente mientras el plazo esté vigente o la apertura esté prevista. El asistente abre con la convocatoria seleccionada y permite volver a la ficha.
+- Los enlaces se generan durante la compilación y el formulario sigue ejecutándose en el navegador. La selección directa no añade lecturas a Neon ni requiere cambios de entorno.

@@ -52,6 +52,18 @@ test("el asistente revisa respuestas opcionales en la página y las borra al cam
   expect(submissions).toEqual([]);
 });
 
+test("los enlaces directos del asistente abren la convocatoria correspondiente", async ({ page }) => {
+  await page.goto("/asistente/volver-a-crecer-168");
+  const program = page.getByRole("combobox", { name: "Convocatoria", exact: true });
+  await expect(program.locator("option:checked")).toHaveText("Fondo Emprender 168 · Volver a Crecer");
+  await expect(page.getByRole("combobox", { name: /formalmente constituido/ })).toBeVisible();
+
+  await page.goto("/asistente/talento-capital-10-1");
+  await expect(program.locator("option:checked")).toHaveText("Talento Capital Formación 10.1");
+  await expect(page.getByRole("combobox", { name: /Resides en Bogotá/ })).toHaveValue("");
+  expect((await page.request.get("/asistente/convocatoria-desconocida")).status()).toBe(404);
+});
+
 test("la sección de fuentes dirige a las entidades responsables", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Fuentes", exact: true }).click();

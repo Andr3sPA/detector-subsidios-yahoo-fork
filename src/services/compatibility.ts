@@ -1,5 +1,6 @@
 export const compatibilityPrograms = [
   {
+    id: "talento-capital-10-1",
     title: "Talento Capital Formación 10.1",
     programSlug: "talento-capital-formacion",
     edition: "10.1",
@@ -10,6 +11,7 @@ export const compatibilityPrograms = [
     ],
   },
   {
+    id: "volver-a-crecer-168",
     title: "Fondo Emprender 168 · Volver a Crecer",
     programSlug: "fondo-emprender-sena",
     edition: "168 · Volver a Crecer",
@@ -20,6 +22,11 @@ export const compatibilityPrograms = [
     ],
   },
 ] as const;
+
+export function compatibilityHref(programSlug: string, edition: string) {
+  const program = compatibilityPrograms.find((item) => item.programSlug === programSlug && item.edition === edition);
+  return program ? `/asistente/${program.id}` : null;
+}
 
 export type CompatibilityAnswer = "yes" | "no" | "";
 

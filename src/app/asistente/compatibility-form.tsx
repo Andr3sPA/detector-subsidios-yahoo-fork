@@ -55,8 +55,8 @@ function Questionnaire({ program }: { program: Program }) {
   );
 }
 
-export function CompatibilityForm({ programs }: { programs: readonly Program[] }) {
-  const [selected, setSelected] = useState(0);
+export function CompatibilityForm({ programs, initialSelection }: { programs: readonly Program[]; initialSelection: number }) {
+  const [selected, setSelected] = useState(initialSelection);
 
   return (
     <>
