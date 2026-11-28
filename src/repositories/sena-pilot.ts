@@ -1,6 +1,6 @@
 import type { connectDatabase } from "../db";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
-import { saveOfficialRound } from "./official-round";
+import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 
 const evidence = programEvidenceSchema.parse({
   kind: "registration",
@@ -14,6 +14,7 @@ const evidence = programEvidenceSchema.parse({
 export async function saveSenaPilot(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
+  mode: RoundWriteMode = "upsert",
 ) {
   await saveOfficialRound(db, verifiedAt, {
     ...evidence, edition: "309 · El Peñol, Antioquia",
@@ -21,12 +22,13 @@ export async function saveSenaPilot(
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "pdf", benefitType: "financing",
     closesAt: null, closesOn: evidence.endsOn,
-  });
+  }, mode);
 }
 
 export async function saveSenaNationalPilot(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
+  mode: RoundWriteMode = "upsert",
 ) {
   const national = programEvidenceSchema.parse({
     kind: "registration",
@@ -42,12 +44,13 @@ export async function saveSenaNationalPilot(
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
     closesAt: null, closesOn: national.endsOn,
-  });
+  }, mode);
 }
 
 export async function saveSenaSanAgustinRound(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
+  mode: RoundWriteMode = "upsert",
 ) {
   const sanAgustin = programEvidenceSchema.parse({
     kind: "registration",
@@ -63,12 +66,13 @@ export async function saveSenaSanAgustinRound(
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
     closesAt: null, closesOn: sanAgustin.endsOn,
-  });
+  }, mode);
 }
 
 export async function saveSenaVolverACrecerRound(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
+  mode: RoundWriteMode = "upsert",
 ) {
   const evidence = programEvidenceSchema.parse({
     kind: "registration",
@@ -84,5 +88,5 @@ export async function saveSenaVolverACrecerRound(
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
     closesAt: `${evidence.endsOn}T18:00:00-05:00`, closesOn: null,
-  });
+  }, mode);
 }

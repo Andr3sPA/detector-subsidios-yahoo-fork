@@ -20,4 +20,7 @@ La fase 0 no requiere crear cuentas. En F1.2, el servicio previsto es [Neon](htt
 - Datos.gov.co usa Socrata. El histórico SUIT devolvió HTTP 200 y un registro sin token. `SOCRATA_APP_TOKEN` está vacía y es opcional para arrancar.
 - `CRON_SECRET` está vacía. Solo se pedirá si se habilita un endpoint de sincronización.
 - Las variables de Google OAuth y la lista de administradores están vacías. El MVP público arranca sin inicio de sesión. La autenticación del panel se decidirá cuando se implemente administración.
-- Antes de desplegar, confirmar cuáles variables requiere la aplicación en ese entorno y avisar al usuario si hace falta agregar alguna.
+
+## Piloto público validado el 28 de noviembre de 2026
+
+El build de producción local sirvió portada, directorio, ficha, calendario y asistente con `DATABASE_URL` como única variable del proyecto. En Vercel, configura esa variable con la conexión Neon de la base migrada y con datos. Las demás variables del ejemplo quedan para integraciones opcionales. Esta comprobación se realizó localmente con Neon y el despliegue en Vercel queda a cargo del usuario.

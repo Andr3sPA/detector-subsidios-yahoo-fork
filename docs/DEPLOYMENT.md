@@ -1,5 +1,15 @@
 # Despliegue y cuotas
 
+## Piloto público en Vercel
+
+La versión pública actual usa `DATABASE_URL` como única variable de aplicación obligatoria para mostrar las convocatorias. Configúrala en el entorno de Vercel que vayas a probar. La portada y el asistente se generan durante la compilación. El directorio, las fichas y el calendario consultan Neon durante la navegación.
+
+Para preparar una base Neon nueva, configura `DATABASE_URL` localmente, ejecuta `npm run db:migrate` y luego `npm run db:seed`. Si usas la base que ya contiene el catálogo, verifica primero su estado. La carga inicial agrega las ediciones faltantes y deja las existentes como están. Las fechas de verificación corresponden a la revisión registrada de cada fuente.
+
+Para una prueba pública, revisa que la portada, el filtro de inscripciones abiertas, una ficha, el calendario y el asistente carguen correctamente. Usa los paneles de consumo de Vercel y Neon para evaluar la prueba.
+
+## Cuotas y operación prevista
+
 Valores consultados el 25 de noviembre de 2026. Reconfirmar en la cuenta antes de activar sincronización y despliegue.
 
 | Servicio | Cuotas y condiciones relevantes | Uso propuesto |

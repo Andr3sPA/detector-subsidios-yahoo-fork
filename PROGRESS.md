@@ -193,3 +193,10 @@
 
 - Las fichas con cuestionario disponible enlazan directamente a su convocatoria en el asistente mientras el plazo esté vigente o la apertura esté prevista. El asistente abre con la convocatoria seleccionada y permite volver a la ficha.
 - Los enlaces se generan durante la compilación y el formulario sigue ejecutándose en el navegador. La selección directa no añade lecturas a Neon ni requiere cambios de entorno.
+
+## Carga inicial del catálogo y preparación del piloto
+
+- `npm run db:seed` carga las siete ediciones verificadas después de aplicar las migraciones. Completa ediciones faltantes y conserva las existentes. Las fechas de verificación se toman del registro de cada revisión en el repositorio.
+- La prueba en tablas temporales de Neon cargó siete filas en un catálogo vacío, repitió la carga sin duplicados y conservó un cambio de prueba en un registro existente. La transacción de prueba se revirtió. En la base habitual, el comando reconoció las siete ediciones existentes.
+- El procedimiento para preparar Neon y configurar el piloto público en Vercel está en `docs/DEPLOYMENT.md`.
+- El build de producción local sirvió la portada, el directorio, una ficha, el asistente y el calendario con `DATABASE_URL` como única variable del proyecto. Esto confirma la configuración del piloto público actual para el despliegue que realizará el usuario.

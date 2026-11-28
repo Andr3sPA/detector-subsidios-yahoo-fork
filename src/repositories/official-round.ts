@@ -10,10 +10,13 @@ type Round = {
   benefitType: (typeof programBenefitType.enumValues)[number];
 } & ({ closesAt: string; closesOn: null } | { closesAt: null; closesOn: string });
 
+export type RoundWriteMode = "upsert" | "insert";
+
 export async function saveOfficialRound(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
   round: Round,
+  mode: RoundWriteMode = "upsert",
 ) {
   await db.execute(sql`
     with entity as (
@@ -45,5 +48,6 @@ export async function saveOfficialRound(
       closes_on = excluded.closes_on,
       published_on = excluded.published_on,
       benefit_type = excluded.benefit_type
+    where ${mode === "upsert"}
   `);
 }

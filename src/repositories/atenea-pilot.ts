@@ -1,6 +1,6 @@
 import type { connectDatabase } from "../db";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
-import { saveOfficialRound } from "./official-round";
+import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 
 const evidence = programEvidenceSchema.parse({
   kind: "registration",
@@ -14,6 +14,7 @@ const evidence = programEvidenceSchema.parse({
 export async function saveAteneaTrainingRound(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
+  mode: RoundWriteMode = "upsert",
 ) {
   await saveOfficialRound(db, verifiedAt, {
     ...evidence,
@@ -27,5 +28,5 @@ export async function saveAteneaTrainingRound(
     opensAt: `${evidence.startsOn}T15:00:00-05:00`,
     closesAt: `${evidence.endsOn}T23:59:00-05:00`,
     closesOn: null,
-  });
+  }, mode);
 }

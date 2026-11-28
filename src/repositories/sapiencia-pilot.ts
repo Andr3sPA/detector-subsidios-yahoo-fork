@@ -1,4 +1,4 @@
-import { saveOfficialRound } from "./official-round";
+import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 import type { connectDatabase } from "../db";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 
@@ -25,6 +25,7 @@ export async function saveSapienciaPilot(
   db: Pick<ReturnType<typeof connectDatabase>, "execute">,
   verifiedAt: Date,
   edition: keyof typeof editions = "2027-1",
+  mode: RoundWriteMode = "upsert",
 ) {
   const evidence = programEvidenceSchema.parse(editions[edition]);
   const closingTime = `${evidence.endsOn}T12:00:00-05:00`;
@@ -36,5 +37,5 @@ export async function saveSapienciaPilot(
     programName: "Fondos Sapiencia Pregrados",
     format: "html", benefitType: "forgivable_credit",
     closesAt: closingTime, closesOn: null,
-  });
+  }, mode);
 }
