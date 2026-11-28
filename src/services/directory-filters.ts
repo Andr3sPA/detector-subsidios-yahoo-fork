@@ -14,12 +14,13 @@ export const directoryStatusLabels: Record<DirectoryStatus, string> = {
   closed: "Cerrada",
 };
 
-const benefitType = z.enum(["forgivable_credit", "financing"]);
+const benefitType = z.enum(["forgivable_credit", "financing", "free_training"]);
 type BenefitType = z.infer<typeof benefitType>;
 
 export const benefitTypeLabels: Record<BenefitType, string> = {
   forgivable_credit: "Crédito condonable",
   financing: "Financiación",
+  free_training: "Formación gratuita",
 };
 
 export type DirectoryFilters = {

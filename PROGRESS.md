@@ -165,3 +165,9 @@
 - Las optimizaciones reutilizan la configuración existente. Para evaluar el consumo al desplegar, revisar transferencia, optimización de imágenes y uso de funciones en Vercel, junto con la actividad de cómputo en Neon.
 - Medición local del build de producción en Chromium, de bytes de imagen antes a después. A 390 px, 48.417 → 31.296 en DPR 1 y 76.248 → 71.298 en DPR 2. A 1440 px, 64.347 → 42.530 en DPR 1 y 206.602 → 120.638 en DPR 2. Cada visita descargó una sola variante, con cabecera `immutable` y sin llamar a `/_next/image`.
 - En una prueba local con Neon, cinco visitas seguidas a `/beneficios` hicieron una consulta. Dos búsquedas filtradas hicieron una consulta cada una.
+
+## Catálogo · Formación gratuita en Bogotá
+
+- Talento Capital Formación 10.1 incorpora a la Agencia Atenea, el filtro territorial de Bogotá D. C. y la modalidad Formación gratuita. La ficha resume cupos, duración, requisitos y pasos de inscripción.
+- Se aplicó en Neon la migración aditiva `0004_free_training` y se cargó la edición mediante `saveAteneaTrainingRound`. Una segunda carga conservó una sola edición. Se verificaron el filtro combinado, las fechas, la fuente y el cierre de diciembre en el calendario.
+- Se usa la conexión existente. Esta edición reutiliza el directorio, su caché y el calendario, sin sumar consultas por visita ni modificar las variables de entorno.

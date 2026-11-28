@@ -73,3 +73,7 @@ La [ficha de Fondo Emprender](https://www.fondoemprender.com/SitePages/FondoEmpr
 ## SENA · Fondo Emprender 168, Volver a Crecer
 
 La [ficha del Fondo Emprender](https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx) y los [términos de referencia](https://www.fondoemprender.com/DocsConvocatoriasNacionales/2026/Octubre/CONVOCATORIA%20No.%20168%20VOLVER%20A%20CRECER_M.pdf) coinciden en la apertura del 27 de octubre y el cierre del 30 de diciembre de 2026 a las 6:00 p. m., hora de Colombia. Se usa la apertura como fecha operativa de publicación. La edición única abarca seis departamentos y exige acreditar afectación y formalización. La ficha oficial enlaza las bases y el acceso a la plataforma.
+
+## Atenea · Talento Capital Formación 10.1
+
+La [ficha oficial](https://www.agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101), publicada el 19 de noviembre de 2026, indica apertura el 23 de noviembre a las 3:00 p. m. y cierre el 20 de diciembre a las 11:59 p. m., hora de Colombia. El registro conserva la apertura con precisión de día en el esquema actual y el cierre con hora exacta. El [lineamiento para aspirantes](https://agenciaatenea.gov.co/transparencia-acceso-informacion-publica/1-informacion-de-la-entidad/13-mapas-y-cartas-descriptivas-de-los-procesos-2023/l61ep-lineamiento-operativo-dirigido-aspirantes-convocatoria-101-talento-capital-formacion) precisa la edad mínima de 18 años cumplidos al cierre, el título de bachiller y la residencia en Bogotá. La fuente enlaza la inscripción en SICORE.

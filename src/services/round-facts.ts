@@ -1,6 +1,6 @@
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento" };
 export const departments = {
-  antioquia: "Antioquia", caldas: "Caldas", choco: "Chocó", huila: "Huila",
+  antioquia: "Antioquia", bogota: "Bogotá D. C.", caldas: "Caldas", choco: "Chocó", huila: "Huila",
   quindio: "Quindío", risaralda: "Risaralda", tolima: "Tolima", "valle-del-cauca": "Valle del Cauca",
 } as const;
 
@@ -31,6 +31,18 @@ type RoundFacts = {
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  {
+    programSlug: "talento-capital-formacion", edition: "10.1",
+    topic: "educacion", territories: ["bogota"],
+    summary: "Cursos virtuales de 90 horas sobre marketing digital y finanzas o atención al cliente, con énfasis en inteligencia artificial.",
+    audience: "Personas bachilleres que residan en Bogotá D. C. y tengan 18 años cumplidos al cierre. El lineamiento oficial detalla cómo acreditar la residencia y las restricciones relacionadas con ediciones anteriores.",
+    financing: "Atenea ofrece 500 cupos sin costo. La certificación de industria es gratuita para quienes cumplan al menos 63 de las 90 horas.",
+    steps: [
+      "Revisar el lineamiento para aspirantes en la página oficial de Atenea.",
+      "Ingresar a SICORE, completar la hoja de vida y elegir un solo curso en la edición 10.1.",
+      "Consultar en SICORE los resultados previstos para el 18 de enero de 2027.",
+    ],
+  },
   {
     programSlug: "fondo-emprender-sena", edition: "168 · Volver a Crecer",
     routeKey: "168-volver-a-crecer", topic: "emprendimiento",

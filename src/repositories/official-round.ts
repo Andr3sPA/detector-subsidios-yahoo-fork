@@ -1,12 +1,13 @@
 import { sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
+import type { programBenefitType } from "../db/schema";
 
 type Round = {
   entitySlug: string; entityName: string; entityUrl: string;
   programId: string; programName: string; edition: string;
   sourceUrl: string; format: "html" | "pdf";
   startsOn: string; publishedOn: string;
-  benefitType: "forgivable_credit" | "financing";
+  benefitType: (typeof programBenefitType.enumValues)[number];
 } & ({ closesAt: string; closesOn: null } | { closesAt: null; closesOn: string });
 
 export async function saveOfficialRound(

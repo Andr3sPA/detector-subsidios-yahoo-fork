@@ -1,0 +1,30 @@
+import type { connectDatabase } from "../db";
+import { programEvidenceSchema } from "../services/sources/program-evidence";
+import { saveOfficialRound } from "./official-round";
+
+const evidence = programEvidenceSchema.parse({
+  kind: "registration",
+  programId: "talento-capital-formacion",
+  sourceUrl: "https://www.agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101",
+  publishedOn: "2026-11-19",
+  startsOn: "2026-11-23",
+  endsOn: "2026-12-20",
+});
+
+export async function saveAteneaTrainingRound(
+  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  verifiedAt: Date,
+) {
+  await saveOfficialRound(db, verifiedAt, {
+    ...evidence,
+    edition: "10.1",
+    entitySlug: "atenea",
+    entityName: "Agencia Atenea",
+    entityUrl: "https://www.agenciaatenea.gov.co/",
+    programName: "Talento Capital Formación",
+    format: "html",
+    benefitType: "free_training",
+    closesAt: `${evidence.endsOn}T23:59:00-05:00`,
+    closesOn: null,
+  });
+}

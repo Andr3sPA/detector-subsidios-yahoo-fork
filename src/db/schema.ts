@@ -35,7 +35,7 @@ export const programSources = pgTable("program_sources", {
   index("program_sources_program_idx").on(table.programId),
 ]);
 
-export const programBenefitType = pgEnum("program_benefit_type", ["forgivable_credit", "financing"]);
+export const programBenefitType = pgEnum("program_benefit_type", ["forgivable_credit", "financing", "free_training"]);
 
 export const programRounds = pgTable("program_rounds", {
   programId: integer("program_id").notNull().references(() => programs.id),

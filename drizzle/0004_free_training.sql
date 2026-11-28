@@ -1,0 +1,1 @@
+ALTER TYPE "public"."program_benefit_type" ADD VALUE 'free_training';
