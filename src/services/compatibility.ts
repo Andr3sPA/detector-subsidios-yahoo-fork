@@ -27,5 +27,5 @@ export function reviewCompatibility(questions: readonly string[], answers: reado
   const requirements = questions.map((question, index) => ({ question, answer: answers[index] ?? "" }));
   const outcome = requirements.some(({ answer }) => answer === "no") ? "unmet"
     : requirements.some(({ answer }) => answer === "") ? "incomplete" : "matches";
-  return { outcome, requirements };
+  return { outcome, requirements } as const;
 }
