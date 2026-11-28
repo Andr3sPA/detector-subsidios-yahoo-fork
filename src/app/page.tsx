@@ -23,7 +23,10 @@ export default function Home() {
             <input id="buscar-inicio" name="q" placeholder="Ej. Sapiencia o Fondo Emprender" maxLength={100} />
             <button type="submit">Buscar</button>
           </form>
-          <Link href="/beneficios" prefetch={false} className="hero-directory">Ver directorio</Link>
+          <div className="flex flex-wrap gap-x-4">
+            <Link href="/beneficios" prefetch={false} className="hero-directory">Ver directorio</Link>
+            <Link href="/beneficios?estado=accepting" prefetch={false} className="hero-directory">Ver inscripciones abiertas</Link>
+          </div>
         </div>
         <div className="hero-image">
           {/* eslint-disable-next-line @next/next/no-img-element -- Las variantes WebP se generan antes del despliegue. */}

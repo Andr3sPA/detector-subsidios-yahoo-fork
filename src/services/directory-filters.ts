@@ -14,6 +14,12 @@ export const directoryStatusLabels: Record<DirectoryStatus, string> = {
   closed: "Cerrada",
 };
 
+const directoryStatusFilter = z.enum([...directoryStatus.options, "accepting"]);
+export const directoryStatusFilterLabels = {
+  accepting: "Abiertas · primero las que cierran antes",
+  ...directoryStatusLabels,
+};
+
 const benefitType = z.enum(["forgivable_credit", "financing", "free_training"]);
 type BenefitType = z.infer<typeof benefitType>;
 
@@ -25,7 +31,7 @@ export const benefitTypeLabels: Record<BenefitType, string> = {
 
 export type DirectoryFilters = {
   query: string;
-  status?: DirectoryStatus;
+  status?: z.infer<typeof directoryStatusFilter>;
   benefitType?: BenefitType;
   topic?: keyof typeof topicLabels;
   territory?: keyof typeof territoryLabels;
@@ -50,7 +56,7 @@ export function directoryHref(filters: DirectoryFilters, page: number) {
 
 export function readDirectoryFilters(params: Record<string, string | string[] | undefined>): DirectoryFilters {
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
-  const status = directoryStatus.safeParse(params.estado);
+  const status = directoryStatusFilter.safeParse(params.estado);
   const type = benefitType.safeParse(params.tipo);
   const topic = knownKey(params.tema, topicLabels);
   const territory = knownKey(params.territorio, territoryLabels);

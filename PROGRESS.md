@@ -177,3 +177,9 @@
 - La migración aditiva `0005_opening_time` ya se aplicó en Neon. La fecha local sigue disponible para el calendario y la hora exacta se conserva cuando la entidad la publica. El estado se calcula en cada visita, incluso al reutilizar la primera página del directorio desde caché.
 - Se volvió a cargar Atenea 10.1 con apertura el 23 de noviembre de 2026 a las 3:00 p. m. En Neon se comprobó el cambio de estado al segundo oficial en la ficha y los filtros. Las ediciones con fecha sola conservan su precisión original.
 - El cambio reutiliza la consulta de cada página y las variables de entorno existentes.
+
+## Directorio · Inscripciones abiertas por fecha de cierre
+
+- La portada enlaza al filtro de inscripciones abiertas. El directorio prioriza el cierre más cercano, permite combinar el filtro con búsqueda, tema, cobertura y modalidad, y conserva los criterios al paginar.
+- El filtro incluye los cierres del día cuando la entidad publicó solo la fecha y conserva el aviso de hora por confirmar. Las convocatorias pendientes de apertura o con plazo vencido quedan fuera. En Neon se comprobaron el orden, los filtros combinados y los cambios al segundo oficial.
+- La portada sigue siendo estática, sin precargar la consulta del directorio. El filtro se ejecuta en la consulta existente y no requiere migraciones ni variables nuevas.

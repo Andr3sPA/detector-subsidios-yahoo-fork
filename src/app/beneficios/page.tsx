@@ -2,7 +2,7 @@ import Link from "next/link";
 import { coverageLabel, findRoundFacts, roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
-import { benefitTypeLabels, directoryHref, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
+import { benefitTypeLabels, directoryHref, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 
 export const metadata = { title: "Directorio de beneficios" };
 
@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: {
           Estado
           <select name="estado" defaultValue={filters.status ?? ""} className="max-w-full rounded-lg border border-[var(--line)] px-3 py-2">
             <option value="">Todos</option>
-            {Object.entries(directoryStatusLabels).map(([value, label]) => (
+            {Object.entries(directoryStatusFilterLabels).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </select>

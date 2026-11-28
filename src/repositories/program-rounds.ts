@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ilike, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lt, lte, or, sql } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
@@ -71,6 +71,10 @@ export async function listProgramRounds(
     else 'open'
   end`;
   const territory = filters?.territory;
+  const accepting = filters?.status === "accepting";
+  const deadline = accepting
+    ? asc(sql`coalesce(${programRounds.closesAt}, ((${programRounds.closesOn} + 1)::timestamp at time zone 'America/Bogota') - interval '1 microsecond')`)
+    : desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`);
   const matches = filters?.topic || territory ? roundFacts.filter((round) =>
     (!filters?.topic || filters.topic === round.topic) &&
     (!territory || matchesCoverage(round.territories, territory)),
@@ -80,11 +84,11 @@ export async function listProgramRounds(
     .where(and(
       lte(programRounds.publishedOn, today),
       pattern ? or(ilike(programs.name, pattern), ilike(governmentEntities.name, pattern), ilike(programRounds.edition, pattern)) : undefined,
-      filters?.status ? eq(status, filters.status) : undefined,
+      accepting ? inArray(status, ["open", "closing_day"]) : filters?.status ? eq(status, filters.status) : undefined,
       filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
       matches ? or(...matches.map((round) => and(eq(programs.slug, round.programSlug), eq(programRounds.edition, round.edition)))) : undefined,
     ))
-    .orderBy(desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`), programs.slug, programRounds.edition)
+    .orderBy(deadline, programs.slug, programRounds.edition)
     .limit(directoryPageSize + (filters ? 1 : 0))
     .offset(((filters?.page ?? 1) - 1) * directoryPageSize);
 

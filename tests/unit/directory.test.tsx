@@ -83,7 +83,7 @@ it("omite parámetros repetidos y estados desconocidos", async () => {
   expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), { query: "" });
 });
 
-it("conserva el tipo y la búsqueda en los enlaces de página", async () => {
+it("conserva el tipo, la búsqueda y el filtro de inscripciones abiertas al paginar", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue(Array.from({ length: 26 }, (_, index) => ({
     programSlug: "programa-de-prueba",
@@ -96,17 +96,17 @@ it("conserva el tipo y la búsqueda en los enlaces de página", async () => {
     closesAt: new Date("2026-11-19T17:00:00Z"),
     closesOn: null,
     sourceUrl: "https://example.org/convocatoria",
-    status: "closed" as const,
+    status: "open" as const,
     benefitType: "financing" as const,
     lastVerifiedAt: null,
   })));
   const html = renderToStaticMarkup(await Page({
-    searchParams: Promise.resolve({ q: "SENA", estado: "closed", tipo: "financing", pagina: "2" }),
+    searchParams: Promise.resolve({ q: "SENA", estado: "accepting", tipo: "financing", pagina: "2" }),
   }));
   expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), {
-    query: "SENA", status: "closed", benefitType: "financing", page: 2,
+    query: "SENA", status: "accepting", benefitType: "financing", page: 2,
   });
-  expect(html).toContain("q=SENA&amp;estado=closed&amp;tipo=financing&amp;pagina=3");
+  expect(html).toContain("q=SENA&amp;estado=accepting&amp;tipo=financing&amp;pagina=3");
   expect(html).toContain(">Anterior<");
   expect(html.match(/<li /g)).toHaveLength(25);
 });
