@@ -137,3 +137,10 @@
 - Los cierres con hora registrada muestran el instante en Colombia. Los eventos con fecha sola señalan que la hora está sin confirmar. La comprobación en Neon cubrió mayo, junio y noviembre de 2026.
 - No hubo migraciones ni variables nuevas. Siguiente bloque: incorporar más fuentes y ediciones con evidencia verificable para ampliar la cobertura del directorio y el calendario.
 - Validación: 24 pruebas unitarias, ESLint, tipos, build y 12 pruebas de navegador desde la copia temporal fuera de OneDrive.
+
+## Catálogo · Primera edición con cobertura nacional
+
+- Fondo Emprender 162 se registra por separado de la edición de El Peñol. La ficha conserva fechas, población objetivo, presupuesto anunciado y enlace oficial.
+- El filtro Cobertura y el explorador ofrecen una opción nacional separada de Medellín y El Peñol. El catálogo y el calendario reutilizan las consultas existentes.
+- Este bloque no requirió migraciones ni variables nuevas. La revisión de producción se hará antes de que el usuario despliegue en Vercel.
+- En Neon se verificaron la carga repetida sin duplicados, los tres filtros de cobertura y la aparición del cierre nacional en abril. Siguiente bloque sugerido, ampliar el catálogo con una convocatoria vigente y su cronograma oficial.

@@ -23,3 +23,24 @@ export async function saveSenaPilot(
     closesAt: null, closesOn: evidence.endsOn,
   });
 }
+
+export async function saveSenaNationalPilot(
+  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  verifiedAt: Date,
+) {
+  const national = programEvidenceSchema.parse({
+    kind: "registration",
+    programId: "fondo-emprender-sena",
+    sourceUrl: "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1622026.aspx",
+    publishedOn: "2026-03-09",
+    startsOn: "2026-03-02",
+    endsOn: "2026-04-30",
+  });
+  await saveOfficialRound(db, verifiedAt, {
+    ...national, edition: "162 · Indígenas",
+    entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
+    entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
+    format: "html", benefitType: "financing",
+    closesAt: null, closesOn: national.endsOn,
+  });
+}

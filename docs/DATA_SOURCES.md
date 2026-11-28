@@ -61,3 +61,7 @@ El [anuncio oficial de Sapiencia del 27 de octubre de 2025](https://sapiencia.go
 ## SENA · Fondo Emprender 309
 
 Los [términos oficiales para El Peñol, Antioquia](https://historico.sena.edu.co/es-co/trabajo/FONDOEMPRENDER1/2026/MAYO/Convocatoria%20No%20309_EL%20PE%C3%91OL%20%20%2813-05-2026%29%20%282%29.pdf) indican apertura el 14 de mayo de 2026 y cierre el 11 de junio de 2026 en el cronograma de la sección 2.6. El expediente institucional lista el documento el 14 de mayo. El piloto conserva únicamente los hechos del cronograma y la URL original. Registra la modalidad como financiación y el cierre con precisión de día.
+
+## SENA · Fondo Emprender 162 · Indígenas
+
+La [ficha de Fondo Emprender](https://www.fondoemprender.com/SitePages/FondoEmprenderConv1622026.aspx) y los [términos del SENA](https://www.sena.edu.co/es-co/trabajo/FONDOEMPRENDER1/2026/MARZO/Convocatoria%20No%20162_Ind%C3%ADgenas%20.pdf) indican cobertura nacional, apertura el 2 de marzo y cierre el 30 de abril de 2026. Se conserva la fecha de cierre sin asignar una hora. El presupuesto total publicado es $8.000 millones COP. Como fecha de publicación verificada se usa el [comunicado institucional del 9 de marzo](https://historico.sena.edu.co/es-co/Noticias/Paginas/noticia.aspx?IdNoticia=9082), que identifica expresamente la edición.

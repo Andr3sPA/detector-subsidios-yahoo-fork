@@ -7,17 +7,19 @@ export const territorialCoverage = {
 } as const;
 
 export type Territory = keyof typeof territorialCoverage;
+export type Coverage = Territory | "nacional";
 
-export const territoryLabels = Object.fromEntries(
+const municipalLabels = Object.fromEntries(
   Object.entries(territorialCoverage).map(([slug, item]) => [slug, item.name + ", " + departments[item.department]]),
 ) as Record<Territory, string>;
+export const territoryLabels: Record<Coverage, string> = { nacional: "Cobertura nacional", ...municipalLabels };
 
 type RoundFacts = {
   programSlug: string;
   edition: string;
   routeKey?: string;
   topic: keyof typeof topicLabels;
-  territory: keyof typeof territoryLabels;
+  territory: Coverage;
   summary: string;
   audience?: string;
   financing?: string;
@@ -25,6 +27,13 @@ type RoundFacts = {
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  {
+    programSlug: "fondo-emprender-sena", edition: "162 · Indígenas",
+    routeKey: "162-indigenas", topic: "emprendimiento", territory: "nacional",
+    summary: "Financiación para crear o fortalecer iniciativas productivas de población indígena en Colombia.",
+    audience: "Población indígena en todo el país, con postulaciones individuales o asociativas sujetas a las bases.",
+    financing: "Fondo Emprender publicó un presupuesto total de $8.000.000.000 COP para la convocatoria.",
+  },
   {
     programSlug: "fondos-sapiencia-pregrados", edition: "2027-1",
     topic: "educacion", territory: "medellin",

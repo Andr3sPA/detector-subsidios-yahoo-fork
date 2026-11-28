@@ -35,7 +35,7 @@ test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }
   await page.getByRole("combobox", { name: "Estado", exact: true }).selectOption("closed");
   await page.getByRole("combobox", { name: "Tipo de beneficio" }).selectOption("financing");
   await page.getByRole("combobox", { name: "Tema", exact: true }).selectOption("emprendimiento");
-  await page.getByRole("combobox", { name: "Municipio", exact: true }).selectOption("el-penol");
+  await page.getByRole("combobox", { name: "Cobertura", exact: true }).selectOption("el-penol");
   await page.getByRole("button", { name: "Buscar" }).click();
   await expect(page).toHaveURL(/\/beneficios\?q=SENA&estado=closed&tipo=financing&tema=emprendimiento&territorio=el-penol$/);
   await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
@@ -50,7 +50,7 @@ test("el explorador abre el directorio filtrado por municipio", async ({ page })
   await expect(page.getByRole("heading", { name: "Municipios de Antioquia" })).toBeVisible();
   await page.getByRole("link", { name: "Ver convocatorias de El Peñol" }).click();
   await expect(page).toHaveURL(/\/beneficios\?territorio=el-penol$/);
-  await expect(page.getByRole("combobox", { name: "Municipio" })).toHaveValue("el-penol");
+  await expect(page.getByRole("combobox", { name: "Cobertura" })).toHaveValue("el-penol");
 });
 
 test("el calendario permite cambiar de mes", async ({ page }) => {
@@ -58,4 +58,11 @@ test("el calendario permite cambiar de mes", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
   await page.getByRole("link", { name: "Mes anterior" }).click();
   await expect(page.getByRole("heading", { name: "octubre de 2026" })).toBeVisible();
+});
+
+test("el explorador ofrece el filtro de cobertura nacional", async ({ page }) => {
+  await page.goto("/departamentos");
+  await page.getByRole("link", { name: "Ver convocatorias de cobertura nacional" }).click();
+  await expect(page).toHaveURL(/\/beneficios\?territorio=nacional$/);
+  await expect(page.getByRole("combobox", { name: "Cobertura" })).toHaveValue("nacional");
 });

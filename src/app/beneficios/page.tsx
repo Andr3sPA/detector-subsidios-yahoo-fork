@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: {
       <header className="directory-heading">
         <p className="eyebrow">Convocatorias y programas en Colombia</p>
         <h1 className="display-title">{metadata.title}</h1>
-        <p>Busca por tema, municipio o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
+        <p>Busca por tema, cobertura o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
       </header>
       <div className="directory-grid">
       <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="directory-filters" aria-label="Filtros del directorio">
@@ -53,7 +53,7 @@ export default async function Page({ searchParams }: {
             {Object.entries(topicLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label>Municipio
+        <label>Cobertura
           <select name="territorio" defaultValue={filters.territory ?? ""}>
             <option value="">Todos</option>
             {Object.entries(territoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
