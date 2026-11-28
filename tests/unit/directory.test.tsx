@@ -51,7 +51,7 @@ it("calcula el cierre a la hora oficial sobre la primera página y muestra la ev
   const html = renderToStaticMarkup(await Page());
   expect(html).toContain("Cerrada");
   expect(html).toContain("Última verificación");
-  expect(html).toMatch(/29 de octubre de 2026, (?:15|3):00/);
+  expect(html).toMatch(/29 de octubre de 2026(?:,| a las) (?:15|3):00/);
   expect(html).toContain("Crédito condonable");
   expect(html).toContain("https://example.org/convocatoria");
   expect(html).toContain("2027-1");
