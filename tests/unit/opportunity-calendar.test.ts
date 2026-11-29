@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { calendarEvents, calendarHref, readCalendarMonth, shiftCalendarMonth } from "../../src/services/opportunity-calendar";
+import { calendarDownload } from "../../src/services/calendar-download";
 
 const base = {
   programSlug: "prueba", programName: "Prueba", edition: "1", entityName: "Entidad",
@@ -39,4 +40,24 @@ it("filtra el tipo de fecha incluso cuando la apertura y el cierre caen el mismo
   expect(calendarEvents([round], "2026-05", "closing").map(({ kind }) => kind)).toEqual(["closing"]);
   expect(calendarHref("2026-05", { topic: "vivienda", territory: "meta", kind: "closing" }))
     .toBe("/calendario?mes=2026-05&tema=vivienda&territorio=meta&evento=closing");
+});
+
+it("exporta la hora exacta en UTC y publica los cierres sin hora como fechas de día completo", () => {
+  const now = new Date("2026-05-25T15:00:00Z");
+  const precise = { ...base, closesAt: new Date("2026-06-01T04:30:00Z") };
+  const dateOnly = { ...base, programName: "Educación, vivienda; formación ".repeat(5), closesAt: null, closesOn: "2026-06-11" };
+  const [preciseClose] = calendarEvents([precise], "2026-05", "closing");
+  const [dateOnlyClose] = calendarEvents([dateOnly], "2026-06", "closing");
+  const exact = calendarDownload(preciseClose, now);
+  const day = calendarDownload(dateOnlyClose, now);
+  if (!exact || !day) throw new Error("Falta la descarga del calendario");
+  const exactText = Buffer.from(exact.href.split(",")[1], "base64").toString("utf8");
+  const dayText = Buffer.from(day.href.split(",")[1], "base64").toString("utf8");
+  expect(exactText).toContain("DTSTART:20260601T043000Z\r\n");
+  expect(day.filename).toBe("prueba-cierre-2026-06-11.ics");
+  expect(dayText).toContain("DTSTART;VALUE=DATE:20260611\r\n");
+  expect(dayText).toContain("La hora oficial está por confirmar.");
+  expect(dayText.replaceAll("\r\n ", "")).toContain("Educación\\, vivienda\\; formación");
+  expect(dayText.split("\r\n").every((line) => Buffer.byteLength(line) <= 75)).toBe(true);
+  expect(dayText.match(/^UID:.+$/m)?.[0]).toBe(exactText.match(/^UID:.+$/m)?.[0]);
 });

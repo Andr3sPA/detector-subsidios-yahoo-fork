@@ -231,3 +231,8 @@
 
 - Ambas páginas enlazan a la otra vista y trasladan el tema y la cobertura elegidos. El texto de búsqueda, el estado de inscripción, el mes y el tipo de fecha pertenecen a su vista respectiva.
 - Los enlaces consultan el destino al pulsarlos. El cambio no agrega consultas durante la carga de cada página ni requiere variables nuevas.
+
+## Calendario · Descargar fechas en iCalendar
+
+- Cada apertura y cierre ofrece un archivo `.ics` con el nombre de la convocatoria y la fuente oficial. Las horas publicadas se conservan como instantes en UTC. Una fecha sin hora se exporta como evento de día completo con un aviso en la descripción.
+- El archivo se genera a partir de los resultados de la consulta mensual y se incluye en el enlace de descarga. Descargarlo no llama a una ruta nueva ni consulta Neon. No se agregaron variables ni dependencias.
