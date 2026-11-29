@@ -56,4 +56,28 @@ it("rechaza filas incompletas y avanza la página", async () => {
 it("propaga errores HTTP sin inventar datos", async () => {
   const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 503 }));
   await expect(fetchMinviviendaHousingAssignments({}, request)).rejects.toThrow("HTTP 503");
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
+it("reintenta una falla transitoria y conserva el resultado exitoso", async () => {
+  const request = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(null, { status: 503, headers: { "Retry-After": "0" } }))
+    .mockResolvedValueOnce(Response.json([{
+      row_id: "fila-reanudada",
+      municipio: "POPAYÁN",
+      c_digo_divipola_municipio: "19001",
+      departamento: "CAUCA",
+      c_digo_divipola_departamento: "19",
+      a_o_de_asignaci_n: "2020",
+      estado_de_postulaci_n: "Asignados",
+      programa: "MI CASA YA",
+      hogares: "1",
+      valor_asignado: "87780300",
+    }]));
+
+  await expect(fetchMinviviendaHousingAssignments({ limit: 1 }, request)).resolves.toMatchObject({
+    assignments: [{ rowId: "fila-reanudada" }],
+    rejectedCount: 0,
+  });
+  expect(request).toHaveBeenCalledTimes(2);
 });
