@@ -259,3 +259,10 @@
 - La búsqueda acepta términos que aparecen en la descripción oficial de la población objetivo, además del nombre del programa, la entidad y la edición. Los términos pueden ir en cualquier orden y no distinguen mayúsculas ni tildes.
 - Las coincidencias de población se limitan a ediciones con información verificada en las fichas y se combinan con los demás filtros antes de paginar. No hay migraciones ni variables nuevas.
 - Validación local: 34 pruebas unitarias, ESLint, TypeScript, build de producción y 24 pruebas E2E en escritorio y móvil pasaron.
+
+## Asistente · Mi Casa Segura 2026-2
+
+- Se incorporó el cuestionario básico de vivienda usando únicamente las condiciones resumidas desde la Resolución 014 y la ficha oficial: condiciones del subsidio familiar del Meta y proyecto VIS habilitado en Villavicencio.
+- El asistente permite omitir respuestas, diferencia resultados incompletos y no cumplidos, y mantiene respuestas en el navegador. La convocatoria conecta con su ficha oficial; la evaluación no sustituye la decisión de la entidad.
+- La convocatoria se añadió al final de las opciones para conservar Talento Capital como selección predeterminada. No requiere migraciones ni variables.
+- Validación local: 36 pruebas unitarias, ESLint, TypeScript, build de producción y 26 pruebas E2E en escritorio y móvil pasaron.
