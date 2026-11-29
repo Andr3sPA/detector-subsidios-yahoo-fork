@@ -9,9 +9,16 @@ export const minviviendaHousingSource = {
 } as const;
 
 const text = z.string().trim().min(1);
-const integerText = z.union([z.string(), z.number()])
-  .transform((value) => String(value).trim())
-  .pipe(z.coerce.number().int().nonnegative());
+const integerText = z.union([
+  z.string().trim().regex(/^\d+$/).transform((value) => Number(value)),
+  z.number().int().nonnegative(),
+]);
+const assignedYear = z.union([
+  z.string().trim().regex(/^\d{4}$/).transform((value) => Number(value)),
+  z.number().int(),
+]).refine((value) => value >= 2003 && value <= 2100, {
+  message: "El año de asignación debe estar entre 2003 y 2100.",
+});
 
 const row = z.object({
   row_id: text,
@@ -19,7 +26,7 @@ const row = z.object({
   c_digo_divipola_municipio: text,
   departamento: text,
   c_digo_divipola_departamento: text,
-  a_o_de_asignaci_n: z.union([z.string(), z.number()]).transform((value) => String(value).trim()).pipe(z.coerce.number().int().min(2003).max(2100)),
+  a_o_de_asignaci_n: assignedYear,
   estado_de_postulaci_n: text,
   programa: text,
   hogares: integerText,
