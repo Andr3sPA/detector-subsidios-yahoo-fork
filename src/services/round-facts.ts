@@ -129,6 +129,20 @@ export function findRoundFacts(programSlug: string, edition: string) {
   return roundFacts.find((round) => round.programSlug === programSlug && round.edition === edition);
 }
 
+function normalizeSearchText(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-CO");
+}
+
+export function findRoundsByAudience(query: string) {
+  const terms = new Set(query.trim().split(/\s+/).filter(Boolean).map(normalizeSearchText));
+  if (terms.size === 0) return [];
+  return roundFacts.filter((round) => {
+    const audience = round.audience;
+    return audience !== undefined
+      && Array.from(terms).every((term) => normalizeSearchText(audience).includes(term));
+  });
+}
+
 export function roundHref(programSlug: string, edition: string) {
   const routeKey = findRoundFacts(programSlug, edition)?.routeKey ?? edition;
   return `/beneficios/${encodeURIComponent(programSlug)}/${encodeURIComponent(routeKey)}`;

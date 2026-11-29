@@ -247,3 +247,15 @@
 - Se añadieron los filtros Desde y Hasta para encontrar ediciones cuya apertura o cierre cae dentro del rango. Los cierres con hora se comparan por su fecha local en Bogotá; los cierres sin hora conservan su fecha publicada.
 - El rango se valida, se conserva al paginar y usa la consulta filtrada en vez de la caché de la primera página. No requiere migraciones, variables ni credenciales.
 - Validación local: 31 pruebas unitarias, ESLint, TypeScript, build de producción y 22 pruebas E2E en escritorio y móvil pasaron.
+
+## Directorio · Orden de resultados
+
+- Se puede ordenar por cierre más próximo, cierre más lejano o nombre A-Z. El orden predeterminado conserva el comportamiento anterior, incluido priorizar los plazos cercanos al filtrar inscripciones abiertas.
+- La selección validada se aplica en PostgreSQL y se mantiene al paginar. No cambia el esquema ni requiere variables de entorno.
+- Validación local: 33 pruebas unitarias, ESLint, TypeScript, build de producción y 24 pruebas E2E en escritorio y móvil pasaron.
+
+## Directorio · Búsqueda por población
+
+- La búsqueda acepta términos que aparecen en la descripción oficial de la población objetivo, además del nombre del programa, la entidad y la edición. Los términos pueden ir en cualquier orden y no distinguen mayúsculas ni tildes.
+- Las coincidencias de población se limitan a ediciones con información verificada en las fichas y se combinan con los demás filtros antes de paginar. No hay migraciones ni variables nuevas.
+- Validación local: 34 pruebas unitarias, ESLint, TypeScript, build de producción y 24 pruebas E2E en escritorio y móvil pasaron.
