@@ -36,6 +36,8 @@ export type DirectoryFilters = {
   benefitType?: BenefitType;
   topic?: keyof typeof topicLabels;
   territory?: keyof typeof territoryLabels;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
 };
 
@@ -58,6 +60,8 @@ export function directoryHref(filters: DirectoryFilters, page: number) {
   if (filters.benefitType) query.set("tipo", filters.benefitType);
   if (filters.topic) query.set("tema", filters.topic);
   if (filters.territory) query.set("territorio", filters.territory);
+  if (filters.dateFrom) query.set("fecha_desde", filters.dateFrom);
+  if (filters.dateTo) query.set("fecha_hasta", filters.dateTo);
   if (page > 1) query.set("pagina", String(page));
   const search = query.toString();
   return search ? `/beneficios?${search}` : "/beneficios";
@@ -67,6 +71,8 @@ export function readDirectoryFilters(params: Record<string, string | string[] | 
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const status = directoryStatusFilter.safeParse(params.estado);
   const type = benefitType.safeParse(params.tipo);
+  const dateFrom = z.iso.date().safeParse(params.fecha_desde);
+  const dateTo = z.iso.date().safeParse(params.fecha_hasta);
   const page = typeof params.pagina === "string" && /^[1-9]\d*$/.test(params.pagina)
     ? Number(params.pagina) : 1;
   return {
@@ -74,6 +80,8 @@ export function readDirectoryFilters(params: Record<string, string | string[] | 
     ...(status.success ? { status: status.data } : {}),
     ...(type.success ? { benefitType: type.data } : {}),
     ...readRoundScope(params),
+    ...(dateFrom.success ? { dateFrom: dateFrom.data } : {}),
+    ...(dateTo.success ? { dateTo: dateTo.data } : {}),
     ...(page > 1 && Number.isSafeInteger(page * directoryPageSize) ? { page } : {}),
   };
 }

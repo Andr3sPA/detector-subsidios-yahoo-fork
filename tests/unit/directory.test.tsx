@@ -76,6 +76,22 @@ it("envía búsqueda y estado al repositorio y distingue una búsqueda sin coinc
   expect(html).toContain("Limpiar filtros");
 });
 
+it("aplica el rango de fechas y conserva los valores del filtro", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([]);
+  const html = renderToStaticMarkup(await Page({
+    searchParams: Promise.resolve({ fecha_desde: "2026-11-01", fecha_hasta: "2026-12-31" }),
+  }));
+  expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), {
+    query: "", dateFrom: "2026-11-01", dateTo: "2026-12-31",
+  });
+  expect(html).toContain('name="fecha_desde"');
+  expect(html).toContain('value="2026-11-01"');
+  expect(html).toContain('name="fecha_hasta"');
+  expect(html).toContain('value="2026-12-31"');
+  expect(html).toContain("Limpiar filtros");
+});
+
 it("omite parámetros repetidos y estados desconocidos", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue([]);

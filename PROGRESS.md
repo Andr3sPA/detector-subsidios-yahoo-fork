@@ -241,3 +241,9 @@
 
 - Las fichas de convocatorias con plazo pendiente permiten descargar el cierre en `.ics`. La ficha y el calendario exportan el mismo evento, con el mismo identificador y la precisión de fecha u hora publicada.
 - La ficha genera el archivo con los datos que ya consulta. El enlace de descarga se oculta al vencer el plazo. Este cambio no agrega lecturas ni variables nuevas.
+
+## Directorio · Filtrar por fechas
+
+- Se añadieron los filtros Desde y Hasta para encontrar ediciones cuya apertura o cierre cae dentro del rango. Los cierres con hora se comparan por su fecha local en Bogotá; los cierres sin hora conservan su fecha publicada.
+- El rango se valida, se conserva al paginar y usa la consulta filtrada en vez de la caché de la primera página. No requiere migraciones, variables ni credenciales.
+- Validación local: 31 pruebas unitarias, ESLint, TypeScript, build de producción y 22 pruebas E2E en escritorio y móvil pasaron.

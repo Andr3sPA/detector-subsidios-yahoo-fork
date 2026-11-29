@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: {
 } = {}) {
   const filters = readDirectoryFilters(await searchParams ?? {});
   const directory = await loadDirectory(filters);
-  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.topic || filters.territory);
+  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.topic || filters.territory || filters.dateFrom || filters.dateTo);
   const page = filters.page ?? 1;
 
   return (
@@ -62,6 +62,17 @@ export default async function Page({ searchParams }: {
             {Object.entries(territoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
+        <fieldset className="grid gap-2">
+          <legend className="font-semibold">Fechas de apertura o cierre</legend>
+          <label>
+            Desde
+            <input type="date" name="fecha_desde" defaultValue={filters.dateFrom} />
+          </label>
+          <label>
+            Hasta
+            <input type="date" name="fecha_hasta" defaultValue={filters.dateTo} />
+          </label>
+        </fieldset>
         <button className="filter-submit">Buscar</button>
         {isFiltered && <Link href="/beneficios" className="px-2 py-2 underline">Limpiar filtros</Link>}
       </form>

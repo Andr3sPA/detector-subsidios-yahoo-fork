@@ -41,6 +41,18 @@ it("marca la convocatoria como cerrada desde el instante oficial de cierre", () 
   expect(getRoundStatus(round, new Date("2026-11-19T17:00:00Z"))).toBe("closed");
 });
 
+it("valida y conserva fechas del filtro del directorio", () => {
+  const filters = readDirectoryFilters({
+    fecha_desde: "2026-11-01",
+    fecha_hasta: "2026-12-31",
+  });
+  expect(filters).toMatchObject({ dateFrom: "2026-11-01", dateTo: "2026-12-31" });
+  expect(readDirectoryFilters({ fecha_desde: "2026-02-30", fecha_hasta: "no-es-fecha" }))
+    .not.toHaveProperty("dateFrom");
+  expect(readDirectoryFilters({ fecha_desde: "2026-02-30", fecha_hasta: "no-es-fecha" }))
+    .not.toHaveProperty("dateTo");
+});
+
 it("no inventa una hora para cierres publicados solo con fecha", () => {
   const daily = { opensOn: "2026-05-14", closesOn: "2026-06-11", closesAt: null };
   expect(getRoundStatus(daily, new Date("2026-06-11T04:59:59Z"))).toBe("open");
