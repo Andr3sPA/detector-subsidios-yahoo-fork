@@ -2,7 +2,7 @@ import Link from "next/link";
 import { roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
 import { readRoundScope } from "../../services/directory-filters";
 import { calendarDate, localDateTime } from "../../services/round-display";
-import { calendarHref, calendarMonthLabel, loadCalendar, readCalendarMonth, shiftCalendarMonth } from "../../services/opportunity-calendar";
+import { calendarHref, calendarMonthLabel, loadCalendar, readCalendarMonth, shiftCalendarMonth, type CalendarFilters } from "../../services/opportunity-calendar";
 
 export const metadata = { title: "Calendario de oportunidades" };
 export const dynamic = "force-dynamic";
@@ -13,8 +13,9 @@ export default async function Page({ searchParams }: {
   const now = new Date();
   const params = await searchParams ?? {};
   const month = readCalendarMonth(params.mes, now);
-  const filters = readRoundScope(params);
-  const filtered = Boolean(filters.topic || filters.territory);
+  const kind = params.evento === "opening" || params.evento === "closing" ? params.evento : undefined;
+  const filters: CalendarFilters = { ...readRoundScope(params), kind };
+  const filtered = Boolean(filters.topic || filters.territory || filters.kind);
   const currentMonth = readCalendarMonth(undefined, now);
   const calendar = await loadCalendar(month, now, filters);
 
@@ -31,7 +32,7 @@ export default async function Page({ searchParams }: {
         {month !== "9999-12" && <Link href={calendarHref(shiftCalendarMonth(month, 1), filters)} prefetch={false} className="underline">Mes siguiente</Link>}
         {month !== currentMonth && <Link href={calendarHref(undefined, filters)} prefetch={false} className="underline">Mes actual</Link>}
       </nav>
-      <form key={calendarHref(month, filters)} action="/calendario" method="get" aria-label="Filtros del calendario" className="directory-filters mb-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <form key={calendarHref(month, filters)} action="/calendario" method="get" aria-label="Filtros del calendario" className="directory-filters mb-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
         <input type="hidden" name="mes" value={month} />
         <label>Tema
           <select name="tema" defaultValue={filters.topic ?? ""}>
@@ -43,6 +44,13 @@ export default async function Page({ searchParams }: {
           <select name="territorio" defaultValue={filters.territory ?? ""}>
             <option value="">Todas</option>
             {Object.entries(territoryLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Tipo de fecha
+          <select name="evento" defaultValue={filters.kind ?? ""}>
+            <option value="">Aperturas y cierres</option>
+            <option value="opening">Aperturas</option>
+            <option value="closing">Cierres</option>
           </select>
         </label>
         <div className="flex flex-wrap items-center gap-3">

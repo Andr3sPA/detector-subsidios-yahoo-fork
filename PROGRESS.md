@@ -221,3 +221,8 @@
 
 - El calendario acepta los mismos temas y coberturas que el directorio. Puedes combinar ambos filtros y conservarlos al avanzar, retroceder o volver al mes actual. Limpiar los filtros mantiene el mes visible.
 - El filtro usa la consulta existente del mes. Si la combinación no coincide con ninguna edición del catálogo, se muestra una lista vacía sin consultar Neon. No hay migraciones ni variables nuevas.
+
+## Calendario · Aperturas y cierres
+
+- El filtro Tipo de fecha permite ver aperturas, cierres o ambos. Se combina con tema y cobertura, se conserva al cambiar de mes y se limpia junto con los demás filtros.
+- El calendario distingue ambos eventos incluso si ocurren el mismo día. El filtro reutiliza los resultados de la consulta mensual y no requiere cambios de base o de entorno.

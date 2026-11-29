@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { calendarEvents, readCalendarMonth, shiftCalendarMonth } from "../../src/services/opportunity-calendar";
+import { calendarEvents, calendarHref, readCalendarMonth, shiftCalendarMonth } from "../../src/services/opportunity-calendar";
 
 const base = {
   programSlug: "prueba", programName: "Prueba", edition: "1", entityName: "Entidad",
@@ -31,4 +31,12 @@ it("ordena las fechas y conserva la precisión de cierres", () => {
   ]);
   expect(calendarEvents([{ ...base, closesAt: null, closesOn: "2026-06-11" }], "2026-06")[0])
     .toMatchObject({ kind: "closing", day: "2026-06-11", time: null });
+});
+
+it("filtra el tipo de fecha incluso cuando la apertura y el cierre caen el mismo día", () => {
+  const round = { ...base, closesAt: new Date("2026-06-01T04:30:00Z") };
+  expect(calendarEvents([round], "2026-05", "opening").map(({ kind }) => kind)).toEqual(["opening"]);
+  expect(calendarEvents([round], "2026-05", "closing").map(({ kind }) => kind)).toEqual(["closing"]);
+  expect(calendarHref("2026-05", { topic: "vivienda", territory: "meta", kind: "closing" }))
+    .toBe("/calendario?mes=2026-05&tema=vivienda&territorio=meta&evento=closing");
 });

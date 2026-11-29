@@ -106,12 +106,14 @@ test("el calendario permite cambiar de mes", async ({ page }) => {
   const filters = page.getByRole("form", { name: "Filtros del calendario" });
   await filters.getByRole("combobox", { name: "Tema" }).selectOption("educacion");
   await filters.getByRole("combobox", { name: "Cobertura" }).selectOption("bogota");
+  await filters.getByRole("combobox", { name: "Tipo de fecha" }).selectOption("closing");
   await filters.getByRole("button", { name: "Filtrar fechas" }).click();
-  await expect(page).toHaveURL(/mes=2026-11&tema=educacion&territorio=bogota$/);
+  await expect(page).toHaveURL(/mes=2026-11&tema=educacion&territorio=bogota&evento=closing$/);
   await page.getByRole("link", { name: "Mes anterior" }).click();
   await expect(page.getByRole("heading", { name: "octubre de 2026" })).toBeVisible();
   await expect(filters.getByRole("combobox", { name: "Tema" })).toHaveValue("educacion");
   await expect(filters.getByRole("combobox", { name: "Cobertura" })).toHaveValue("bogota");
+  await expect(filters.getByRole("combobox", { name: "Tipo de fecha" })).toHaveValue("closing");
   await filters.getByRole("link", { name: "Limpiar filtros" }).click();
   await expect(page).toHaveURL(/\/calendario\?mes=2026-10$/);
 });
