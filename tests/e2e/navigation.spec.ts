@@ -61,7 +61,39 @@ test("los enlaces directos del asistente abren la convocatoria correspondiente",
   await page.goto("/asistente/talento-capital-10-1");
   await expect(program.locator("option:checked")).toHaveText("Talento Capital Formación 10.1");
   await expect(page.getByRole("combobox", { name: /Resides en Bogotá/ })).toHaveValue("");
+  await page.goto("/asistente/mi-casa-segura-2026-2");
+  await expect(program.locator("option:checked")).toHaveText("Mi Casa Segura 2026-2 · Meta");
+  await expect(page.getByRole("combobox", { name: /subsidio familiar de vivienda/ })).toBeVisible();
   expect((await page.request.get("/asistente/convocatoria-desconocida")).status()).toBe(404);
+});
+
+test("el asistente revisa los requisitos básicos de Mi Casa Segura sin enviar respuestas", async ({ page }) => {
+  await page.goto("/asistente/mi-casa-segura-2026-2");
+  const submissions: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (!url.pathname.startsWith("/asistente")) return;
+    const frameworkPayload = request.method() === "GET" && request.postData() === null
+      && url.searchParams.has("_rsc");
+    if (!frameworkPayload) submissions.push(request.url());
+  });
+  const household = page.getByRole("combobox", { name: /subsidio familiar de vivienda/ });
+  const project = page.getByRole("combobox", { name: /proyecto habilitado en Villavicencio/ });
+  const review = page.getByRole("button", { name: "Revisar respuestas" });
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Te quedan requisitos por verificar" })).toBeVisible();
+
+  await household.selectOption("yes");
+  await project.selectOption("yes");
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Cumples los requisitos consultados" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver ficha y requisitos oficiales" }))
+    .toHaveAttribute("href", "/beneficios/mi-casa-segura-meta/2026-2");
+
+  await household.selectOption("no");
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Hay requisitos que no cumples" })).toBeVisible();
+  expect(submissions).toEqual([]);
 });
 
 test("la sección de fuentes dirige a las entidades responsables", async ({ page }) => {

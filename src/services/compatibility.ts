@@ -21,6 +21,16 @@ export const compatibilityPrograms = [
       "¿Puedes acreditar que tu negocio se vio afectado por el terremoto del 10 de agosto de 2026 o por incendios forestales?",
     ],
   },
+  {
+    id: "mi-casa-segura-2026-2",
+    title: "Mi Casa Segura 2026-2 · Meta",
+    programSlug: "mi-casa-segura-meta",
+    edition: "2026-2",
+    questions: [
+      "¿Tu hogar cumple las condiciones del subsidio familiar de vivienda del Meta?",
+      "¿Te postularías a una vivienda nueva de interés social en un proyecto habilitado en Villavicencio?",
+    ],
+  },
 ] as const;
 
 export function compatibilityHref(programSlug: string, edition: string) {
