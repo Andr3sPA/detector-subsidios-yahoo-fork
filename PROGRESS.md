@@ -266,3 +266,12 @@
 - El asistente permite omitir respuestas, diferencia resultados incompletos y no cumplidos, y mantiene respuestas en el navegador. La convocatoria conecta con su ficha oficial; la evaluación no sustituye la decisión de la entidad.
 - La convocatoria se añadió al final de las opciones para conservar Talento Capital como selección predeterminada. No requiere migraciones ni variables.
 - Validación local: 36 pruebas unitarias, ESLint, TypeScript, build de producción y 26 pruebas E2E en escritorio y móvil pasaron.
+
+## Fase 2 · Segunda fuente nacional verificada
+
+- Se seleccionó y admitió el dataset S08 de MinVivienda, «Subsidios De Vivienda Asignados» (`h2yr-zfb2`), como segunda fuente nacional además de SUIT.
+- La selección cumple identidad oficial, estabilidad por API SODA, actualización mensual declarada, cobertura nacional y licencia CC BY-SA 4.0. La sonda anónima devolvió registros con programa, territorio, año, estado, hogares y valor asignado.
+- Se agregó el adaptador `fetchMinviviendaHousingAssignments`; valida y normaliza las cuentas, conserva los códigos DIVIPOLA y rechaza filas incompletas sin datos personales. El adaptador no transforma asignaciones históricas en convocatorias vigentes ni inventa fechas de inscripción.
+- F2.1 queda cerrado con dos fuentes nacionales admitidas. F2.2 continúa con la integración de persistencia, checkpoints y evidencia, sin cambios en Neon en este bloque.
+- Validación resuelta en esta worktree: el bloqueo de `npm ci` se resolvió instalando 439 paquetes con caché y omitiendo scripts; `npm rebuild esbuild` restauró el binario necesario. Pasaron 39 pruebas unitarias, ESLint y TypeScript. El build de producción compiló y generó las 13 páginas.
+- `npm run sources:verify` confirmó HTTP 200 para Renta Ciudadana, Renta Joven y Fondo Emprender, pero rechazó la siguiente entrada existente, Talento Capital Formación 10.1, por estar fuera del allowlist de dominios oficiales del verificador. El bloqueo no pertenece al adaptador MinVivienda S08.

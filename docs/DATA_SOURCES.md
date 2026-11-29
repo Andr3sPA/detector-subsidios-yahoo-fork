@@ -11,8 +11,9 @@ Sondas de lectura del 25 de noviembre de 2026, sin autenticación. Las frecuenci
 | S05 · [ICETEX](https://web.icetex.gov.co/es/participa/calendario-de-eventos) | HTML 200 y enlaces a calendarios separados. [SNIBCE](https://snibce.icetex.gov.co/) es otra entrada de descubrimiento | Alternativa nacional. Validar tipos de financiación, fechas y condiciones por ficha; sondeo diario sugerido |
 | S06 · [Sapiencia](https://sapiencia.gov.co/convocatorias/) | HTML 200 con estados, fechas y tipos. [RSS](https://sapiencia.gov.co/feed/) 200. [Robots](https://sapiencia.gov.co/robots.txt) 200 con entradas específicas de Google. Sitemap probado no validó el certificado | Piloto Medellín condicionado a [políticas institucionales](https://sapiencia.gov.co/politicas-institucionales-y-de-mipg/) y admisión de campos. Sondeo diario sugerido |
 | S07 · [Gobernación de Antioquia](https://www.antioquia.gov.co/index.php/secretaria-educacion/la-gobernacion-de-antioquia-abre-nueva-convocatoria-de-becas-jovenes-pa-lante-para-impulsar-el-acceso-a-la-educacion-superior) | HTML 200 de publicación institucional de educación | Piloto departamental. Identificar primero un listado que se pueda monitorear y comprobar las bases de cada edición. Sondeo semanal sugerido |
+| S08 · [MinVivienda · Subsidios de Vivienda Asignados](https://www.datos.gov.co/Vivienda-Ciudad-y-Territorio/Subsidios-De-Vivienda-Asignados/h2yr-zfb2) | La API SODA devolvió HTTP 200 con programa, entidad territorial, año, estado, hogares y valor; los metadatos identifican CC BY-SA 4.0, cobertura nacional y actualización mensual | Segunda fuente nacional admitida como evidencia de subsidios históricos/asignados. El adaptador normaliza identidad y cuentas; no interpreta asignaciones como oportunidad abierta ni vigencia actual. Consulta mensual sugerida |
 
-Solo S01 tiene una API y licencia verificadas en esta fase. Para S02–S07 quedan por verificar, cuando apliquen, API, datasets, RSS, sitemap, restricciones, límites y alcance concreto de reutilización. Los dos RSS comprobados sirven para descubrimiento y pueden incluir publicaciones ajenas al catálogo.
+S01 y S08 tienen API y licencia verificadas en esta fase. Para S02–S07 quedan por verificar, cuando apliquen, API, datasets, RSS, sitemap, restricciones, límites y alcance concreto de reutilización. Los dos RSS comprobados sirven para descubrimiento y pueden incluir publicaciones ajenas al catálogo.
 
 ## Reutilización
 
@@ -29,6 +30,12 @@ En preparación de F2 se identificó [ICETEX Becas Vigentes](https://www.datos.g
 ## SUIT detallado en F2.1
 
 El histórico S01 contiene conteos por entidad y periodo. Para consultar trámites individuales se verificó el [detalle SUIT 48fq-mxnm](https://www.datos.gov.co/Funci-n-p-blica/Detalle-de-la-informaci-n-registrada-en-el-SUIT-po/48fq-mxnm). Los [metadatos](https://www.datos.gov.co/api/views/48fq-mxnm.json) devolvieron HTTP 200 y licencia CC BY-SA 4.0. Una consulta anónima ordenada por ID devolvió HTTP 200 y un registro, con los campos de identidad, nombre, entidad y fecha de actualización. El adaptador conserva esos campos como referencias de trámites. La fecha se mantiene como dato de la fuente y el registro no se interpreta como un beneficio vigente.
+
+## MinVivienda detallado en F2.1
+
+El conjunto S08 reúne subsidios familiares de vivienda asignados por Fondo Nacional de Vivienda y cubre 2003 en adelante. Los metadatos públicos señalan al Ministerio de Vivienda, Ciudad y Territorio como entidad, cobertura nacional, frecuencia mensual y licencia CC BY-SA 4.0. Una consulta anónima a `h2yr-zfb2` devolvió HTTP 200 con programa, departamento, municipio, año de asignación, estado, hogares y valor asignado.
+
+El adaptador conserva esos campos como evidencia histórica y territorial. No conserva datos personales ni registra fechas de inscripción. Un registro asignado no significa que exista una convocatoria vigente ni que se pueda solicitar el beneficio; esas condiciones requieren una publicación o resolución independiente de MinVivienda. La fuente admite atribución y distribución bajo CC BY-SA 4.0, con aviso de cambios y licencia compatible para reutilización derivada.
 
 ## Enlaces nacionales verificados
 
