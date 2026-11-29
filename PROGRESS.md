@@ -275,3 +275,9 @@
 - F2.1 queda cerrado con dos fuentes nacionales admitidas. F2.2 continúa con la integración de persistencia, checkpoints y evidencia, sin cambios en Neon en este bloque.
 - Validación resuelta en esta worktree: el bloqueo de `npm ci` se resolvió instalando 439 paquetes con caché y omitiendo scripts; `npm rebuild esbuild` restauró el binario necesario. Pasaron 39 pruebas unitarias, ESLint y TypeScript. El build de producción compiló y generó las 13 páginas.
 - `npm run sources:verify` confirmó HTTP 200 para Renta Ciudadana, Renta Joven y Fondo Emprender, pero rechazó la siguiente entrada existente, Talento Capital Formación 10.1, por estar fuera del allowlist de dominios oficiales del verificador. El bloqueo no pertenece al adaptador MinVivienda S08.
+
+## Fase 2 · Reintentos acotados del transporte SODA
+
+- El transporte compartido de SUIT, INDER y MinVivienda admite hasta tres intentos para cortes de red y respuestas HTTP 408, 429 o 5xx. Usa `Retry-After` cuando está disponible y espera exponencial acotada cuando no lo está.
+- Los errores permanentes 4xx terminan en el primer intento. El bloque conserva el límite de 10 segundos por petición, no agrega variables ni modifica Neon.
+- Las pruebas cubren recuperación después de HTTP 503, agotamiento de tres intentos y ausencia de reintento para HTTP 404.

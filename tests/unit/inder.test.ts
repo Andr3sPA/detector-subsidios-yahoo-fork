@@ -37,3 +37,9 @@ it("rechaza un intervalo invertido y avanza la página", async () => {
     offers: [], rejectedCount: 1, nextOffset: 1,
   });
 });
+
+it("no reintenta respuestas permanentes como HTTP 404", async () => {
+  const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 404 }));
+  await expect(fetchInderOffers({ limit: 1 }, request)).rejects.toThrow("HTTP 404");
+  expect(request).toHaveBeenCalledTimes(1);
+});

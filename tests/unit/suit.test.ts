@@ -37,5 +37,5 @@ it("propaga el fallo HTTP y evita solicitar páginas fuera del límite", async (
   const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 429 }));
   await expect(fetchSuitProcedures({}, request)).rejects.toThrow("HTTP 429");
   await expect(fetchSuitProcedures({ limit: 101 }, request)).rejects.toThrow();
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledTimes(3);
 });
