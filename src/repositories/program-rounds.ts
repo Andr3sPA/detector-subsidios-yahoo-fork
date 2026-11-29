@@ -87,6 +87,19 @@ export async function listProgramRounds(
   end`;
   const scope = roundScope(filters);
   if (scope === null) return [];
+  const closeDay = sql`coalesce((${programRounds.closesAt} at time zone 'America/Bogota')::date, ${programRounds.closesOn})`;
+  const dateRange = filters?.dateFrom || filters?.dateTo
+    ? or(
+      and(
+        filters.dateFrom ? gte(programRounds.opensOn, sql`${filters.dateFrom}::date`) : undefined,
+        filters.dateTo ? lte(programRounds.opensOn, sql`${filters.dateTo}::date`) : undefined,
+      ),
+      and(
+        filters.dateFrom ? gte(closeDay, sql`${filters.dateFrom}::date`) : undefined,
+        filters.dateTo ? lte(closeDay, sql`${filters.dateTo}::date`) : undefined,
+      ),
+    )
+    : undefined;
   const accepting = filters?.status === "accepting";
   const deadline = accepting
     ? asc(sql`coalesce(${programRounds.closesAt}, ((${programRounds.closesOn} + 1)::timestamp at time zone 'America/Bogota') - interval '1 microsecond')`)
@@ -98,6 +111,7 @@ export async function listProgramRounds(
       accepting ? inArray(status, ["open", "closing_day"]) : filters?.status ? eq(status, filters.status) : undefined,
       filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
       scope,
+      dateRange,
     ))
     .orderBy(deadline, programs.slug, programRounds.edition)
     .limit(directoryPageSize + (filters ? 1 : 0))
