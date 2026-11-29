@@ -118,6 +118,20 @@ test("el calendario permite cambiar de mes", async ({ page }) => {
   await expect(page).toHaveURL(/\/calendario\?mes=2026-10$/);
 });
 
+test("el directorio y el calendario conservan tema y cobertura al cambiar de vista", async ({ page }) => {
+  await page.goto("/beneficios?q=Segura&estado=accepting&tema=vivienda&territorio=meta");
+  const dates = page.getByRole("link", { name: "Ver fechas por tema y cobertura" });
+  await expect(dates).toHaveAttribute("href", "/calendario?tema=vivienda&territorio=meta");
+  await dates.click();
+  await expect(page).toHaveURL(/\/calendario\?tema=vivienda&territorio=meta$/);
+  await expect(page.getByRole("combobox", { name: "Tema" })).toHaveValue("vivienda");
+  await expect(page.getByRole("combobox", { name: "Cobertura" })).toHaveValue("meta");
+  await page.getByRole("link", { name: "Ver convocatorias por tema y cobertura" }).click();
+  await expect(page).toHaveURL(/\/beneficios\?tema=vivienda&territorio=meta$/);
+  await expect(page.getByRole("combobox", { name: "Tema" })).toHaveValue("vivienda");
+  await expect(page.getByRole("combobox", { name: "Cobertura" })).toHaveValue("meta");
+});
+
 test("el explorador ofrece el filtro de cobertura nacional", async ({ page }) => {
   await page.goto("/departamentos");
   await page.getByRole("link", { name: "Ver convocatorias de cobertura nacional" }).click();

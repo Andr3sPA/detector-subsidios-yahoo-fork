@@ -226,3 +226,8 @@
 
 - El filtro Tipo de fecha permite ver aperturas, cierres o ambos. Se combina con tema y cobertura, se conserva al cambiar de mes y se limpia junto con los demás filtros.
 - El calendario distingue ambos eventos incluso si ocurren el mismo día. El filtro reutiliza los resultados de la consulta mensual y no requiere cambios de base o de entorno.
+
+## Navegación · Directorio y calendario
+
+- Ambas páginas enlazan a la otra vista y trasladan el tema y la cobertura elegidos. El texto de búsqueda, el estado de inscripción, el mes y el tipo de fecha pertenecen a su vista respectiva.
+- Los enlaces consultan el destino al pulsarlos. El cambio no agrega consultas durante la carga de cada página ni requiere variables nuevas.

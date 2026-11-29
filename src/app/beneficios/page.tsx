@@ -2,6 +2,7 @@ import Link from "next/link";
 import { coverageLabel, findRoundFacts, roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
+import { calendarHref } from "../../services/opportunity-calendar";
 import { benefitTypeLabels, directoryHref, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 
 export const metadata = { title: "Directorio de beneficios" };
@@ -20,6 +21,9 @@ export default async function Page({ searchParams }: {
         <p className="eyebrow">Convocatorias y programas en Colombia</p>
         <h1 className="display-title">{metadata.title}</h1>
         <p>Busca por tema, cobertura o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
+        <Link href={calendarHref(undefined, filters)} prefetch={false} className="mt-3 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
+          {filters.topic || filters.territory ? "Ver fechas por tema y cobertura" : "Ver calendario de oportunidades"}
+        </Link>
       </header>
       <div className="directory-grid">
       <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="directory-filters" aria-label="Filtros del directorio">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
-import { readRoundScope } from "../../services/directory-filters";
+import { directoryHref, readRoundScope } from "../../services/directory-filters";
 import { calendarDate, localDateTime } from "../../services/round-display";
 import { calendarHref, calendarMonthLabel, loadCalendar, readCalendarMonth, shiftCalendarMonth, type CalendarFilters } from "../../services/opportunity-calendar";
 
@@ -25,6 +25,9 @@ export default async function Page({ searchParams }: {
         <p className="eyebrow">Fechas oficiales</p>
         <h1 className="display-title">{metadata.title}</h1>
         <p>Consulta las aperturas y cierres publicados por las entidades responsables.</p>
+        <Link href={directoryHref({ query: "", topic: filters.topic, territory: filters.territory }, 1)} prefetch={false} className="mt-3 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
+          {filters.topic || filters.territory ? "Ver convocatorias por tema y cobertura" : "Ver directorio de beneficios"}
+        </Link>
       </header>
       <nav aria-label="Mes del calendario" className="directory-notice mb-5 flex flex-wrap items-center gap-5">
         {month !== "1000-01" && <Link href={calendarHref(shiftCalendarMonth(month, -1), filters)} prefetch={false} className="underline">Mes anterior</Link>}
