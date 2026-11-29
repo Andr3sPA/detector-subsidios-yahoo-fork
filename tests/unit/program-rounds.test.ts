@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { getRoundStatus } from "../../src/repositories/program-rounds";
 import { readDirectoryFilters } from "../../src/services/directory-filters";
-import { findRoundFacts, matchesCoverage } from "../../src/services/round-facts";
+import { findRoundFacts, findRoundsByAudience, matchesCoverage } from "../../src/services/round-facts";
 
 const round = { opensOn: "2026-10-29", closesAt: new Date("2026-11-19T17:00:00Z") };
 
@@ -57,6 +57,14 @@ it("acepta solo los órdenes admitidos por el directorio", () => {
   expect(readDirectoryFilters({ orden: "deadline_asc" }).sort).toBe("deadline_asc");
   expect(readDirectoryFilters({ orden: "name" }).sort).toBe("name");
   expect(readDirectoryFilters({ orden: "arbitrary-sql" })).not.toHaveProperty("sort");
+});
+
+it("busca por población sin distinguir tildes ni el orden de las palabras", () => {
+  expect(findRoundsByAudience("poblacion indigena").map(({ edition }) => edition))
+    .toEqual(["162 · Indígenas"]);
+  expect(findRoundsByAudience("BOGOTA bachiller").map(({ edition }) => edition))
+    .toEqual(["10.1"]);
+  expect(findRoundsByAudience("poblacion bogota")).toEqual([]);
 });
 
 it("no inventa una hora para cierres publicados solo con fecha", () => {

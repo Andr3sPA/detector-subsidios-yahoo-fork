@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: {
       <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="directory-filters" aria-label="Filtros del directorio">
         <h2>Filtra tu búsqueda</h2>
         <label className="flex min-w-48 flex-1 flex-col gap-1 font-medium">
-          Programa, entidad o edición
+          Programa, entidad, edición o población
           <input name="q" defaultValue={filters.query} maxLength={100} className="rounded-lg border border-[var(--line)] px-3 py-2" />
         </label>
         <label className="flex min-w-0 max-w-full flex-col gap-1 font-medium">

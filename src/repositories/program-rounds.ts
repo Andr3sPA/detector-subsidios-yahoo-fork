@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, inArray, lt, lte, or, sql, type SQLWrapper } f
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus, type RoundScope } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
-import { matchesCoverage, roundFacts } from "../services/round-facts";
+import { findRoundsByAudience, matchesCoverage, roundFacts } from "../services/round-facts";
 import { dataSources, governmentEntities, programRounds, programs } from "../db/schema";
 
 export function getRoundStatus(
@@ -76,6 +76,16 @@ export async function listProgramRounds(
   const terms = new Set(filters?.query.match(/\S+/g));
   const patterns = Array.from(terms, (term) => spanishSearchKey(`%${term.replace(/[\\%_]/g, (character) => "\\" + character)}%`));
   const searchText = spanishSearchKey(sql`concat_ws(' ', ${programs.name}, ${governmentEntities.name}, ${programRounds.edition})`);
+  const audienceMatches = findRoundsByAudience(filters?.query ?? "");
+  const audienceSearch = audienceMatches.length
+    ? or(...audienceMatches.map((round) => and(
+      eq(programs.slug, round.programSlug),
+      eq(programRounds.edition, round.edition),
+    )))
+    : undefined;
+  const textSearch = patterns.length
+    ? or(sql`${searchText} ilike all (array[${sql.join(patterns, sql`, `)}])`, audienceSearch)
+    : undefined;
   const status = sql`case
     when ${programRounds.closesAt} <= ${asOf.toISOString()}::timestamptz or ${programRounds.closesOn} < ${today}::date then 'closed'
     when ${programRounds.opensAt} > ${asOf.toISOString()}::timestamptz then 'scheduled'
@@ -110,7 +120,7 @@ export async function listProgramRounds(
   const rounds = await selectRounds(db)
     .where(and(
       lte(programRounds.publishedOn, today),
-      patterns.length ? sql`${searchText} ilike all (array[${sql.join(patterns, sql`, `)}])` : undefined,
+      textSearch,
       accepting ? inArray(status, ["open", "closing_day"]) : filters?.status ? eq(status, filters.status) : undefined,
       filters?.benefitType ? eq(programRounds.benefitType, filters.benefitType) : undefined,
       scope,

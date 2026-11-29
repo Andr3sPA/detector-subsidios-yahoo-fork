@@ -72,6 +72,7 @@ it("envía búsqueda y estado al repositorio y distingue una búsqueda sin coinc
     searchParams: Promise.resolve({ q: "  SENA  ", estado: "closed" }),
   }));
   expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), { query: "SENA", status: "closed" });
+  expect(html).toContain("Programa, entidad, edición o población");
   expect(html).toContain("No hay resultados para estos filtros.");
   expect(html).toContain("Limpiar filtros");
 });
