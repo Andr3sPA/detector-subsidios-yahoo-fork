@@ -92,6 +92,34 @@ it("aplica el rango de fechas y conserva los valores del filtro", async () => {
   expect(html).toContain("Limpiar filtros");
 });
 
+it("envía el orden seleccionado al repositorio y lo mantiene en la paginación", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue(Array.from({ length: 26 }, (_, index) => ({
+    programSlug: "programa-de-prueba",
+    programName: "Programa de prueba",
+    entityName: "Entidad de prueba",
+    edition: String(index + 1),
+    opensOn: "2026-10-29",
+    opensAt: null,
+    publishedOn: "2026-10-29",
+    closesAt: new Date("2026-11-19T17:00:00Z"),
+    closesOn: null,
+    sourceUrl: "https://example.org/convocatoria",
+    status: "open" as const,
+    benefitType: "financing" as const,
+    lastVerifiedAt: null,
+  })));
+  const html = renderToStaticMarkup(await Page({
+    searchParams: Promise.resolve({ orden: "deadline_asc", pagina: "1" }),
+  }));
+  expect(listProgramRounds).toHaveBeenCalledWith(undefined, expect.any(Date), {
+    query: "", sort: "deadline_asc",
+  });
+  expect(html).toContain('name="orden"');
+  expect(html).toContain('value="deadline_asc" selected');
+  expect(html).toContain("orden=deadline_asc&amp;pagina=2");
+});
+
 it("omite parámetros repetidos y estados desconocidos", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue([]);

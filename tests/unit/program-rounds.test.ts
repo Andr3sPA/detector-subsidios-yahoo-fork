@@ -53,6 +53,12 @@ it("valida y conserva fechas del filtro del directorio", () => {
     .not.toHaveProperty("dateTo");
 });
 
+it("acepta solo los órdenes admitidos por el directorio", () => {
+  expect(readDirectoryFilters({ orden: "deadline_asc" }).sort).toBe("deadline_asc");
+  expect(readDirectoryFilters({ orden: "name" }).sort).toBe("name");
+  expect(readDirectoryFilters({ orden: "arbitrary-sql" })).not.toHaveProperty("sort");
+});
+
 it("no inventa una hora para cierres publicados solo con fecha", () => {
   const daily = { opensOn: "2026-05-14", closesOn: "2026-06-11", closesAt: null };
   expect(getRoundStatus(daily, new Date("2026-06-11T04:59:59Z"))).toBe("open");

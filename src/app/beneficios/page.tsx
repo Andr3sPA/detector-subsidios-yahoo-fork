@@ -3,7 +3,7 @@ import { coverageLabel, findRoundFacts, roundHref, territoryLabels, topicLabels 
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
 import { calendarHref } from "../../services/opportunity-calendar";
-import { benefitTypeLabels, directoryHref, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
+import { benefitTypeLabels, directoryHref, directorySortLabels, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 
 export const metadata = { title: "Directorio de beneficios" };
 
@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: {
 } = {}) {
   const filters = readDirectoryFilters(await searchParams ?? {});
   const directory = await loadDirectory(filters);
-  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.topic || filters.territory || filters.dateFrom || filters.dateTo);
+  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.sort || filters.topic || filters.territory || filters.dateFrom || filters.dateTo);
   const page = filters.page ?? 1;
 
   return (
@@ -48,6 +48,12 @@ export default async function Page({ searchParams }: {
             {Object.entries(benefitTypeLabels).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
+          </select>
+        </label>
+        <label>Ordenar por
+          <select name="orden" defaultValue={filters.sort ?? ""}>
+            <option value="">Recomendado</option>
+            {Object.entries(directorySortLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <label>Tema

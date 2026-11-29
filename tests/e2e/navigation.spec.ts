@@ -84,7 +84,7 @@ test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }
   await page.getByRole("combobox", { name: "Tema", exact: true }).selectOption("emprendimiento");
   await page.getByRole("combobox", { name: "Cobertura", exact: true }).selectOption("el-penol");
   await page.getByRole("button", { name: "Buscar" }).click();
-  await expect(page).toHaveURL(/\/beneficios\?q=SENA&estado=closed&tipo=financing&tema=emprendimiento&territorio=el-penol&fecha_desde=&fecha_hasta=$/);
+  await expect(page).toHaveURL(/\/beneficios\?q=SENA&estado=closed&tipo=financing&orden=&tema=emprendimiento&territorio=el-penol&fecha_desde=&fecha_hasta=$/);
   await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
   await page.getByRole("link", { name: "Limpiar filtros" }).click();
   await expect(page.getByLabel("Programa, entidad o edición")).toHaveValue("");
@@ -98,6 +98,14 @@ test("el directorio acepta y conserva un rango de fechas", async ({ page }) => {
   await expect(page).toHaveURL(/fecha_desde=2026-11-01&fecha_hasta=2026-12-31$/);
   await expect(page.getByLabel("Desde")).toHaveValue("2026-11-01");
   await expect(page.getByLabel("Hasta")).toHaveValue("2026-12-31");
+});
+
+test("el directorio conserva el orden seleccionado en la URL", async ({ page }) => {
+  await page.goto("/beneficios");
+  await page.getByLabel("Ordenar por").selectOption("name");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page).toHaveURL(/orden=name&tema=&territorio=&fecha_desde=&fecha_hasta=$/);
+  await expect(page.getByLabel("Ordenar por")).toHaveValue("name");
 });
 
 test("el explorador abre el directorio filtrado por municipio", async ({ page }) => {

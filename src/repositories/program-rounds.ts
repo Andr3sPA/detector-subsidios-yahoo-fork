@@ -101,9 +101,12 @@ export async function listProgramRounds(
     )
     : undefined;
   const accepting = filters?.status === "accepting";
-  const deadline = accepting
+  const deadline = filters?.sort === "deadline_asc" || (!filters?.sort && accepting)
     ? asc(sql`coalesce(${programRounds.closesAt}, ((${programRounds.closesOn} + 1)::timestamp at time zone 'America/Bogota') - interval '1 microsecond')`)
     : desc(sql`coalesce(${programRounds.closesAt}, ${programRounds.closesOn}::timestamp at time zone 'America/Bogota')`);
+  const order = filters?.sort === "name"
+    ? [asc(programs.name), asc(programs.slug), asc(programRounds.edition)]
+    : [deadline, asc(programs.slug), asc(programRounds.edition)];
   const rounds = await selectRounds(db)
     .where(and(
       lte(programRounds.publishedOn, today),
@@ -113,7 +116,7 @@ export async function listProgramRounds(
       scope,
       dateRange,
     ))
-    .orderBy(deadline, programs.slug, programRounds.edition)
+    .orderBy(...order)
     .limit(directoryPageSize + (filters ? 1 : 0))
     .offset(((filters?.page ?? 1) - 1) * directoryPageSize);
 

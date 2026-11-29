@@ -18,7 +18,7 @@ export async function loadDirectory(filters?: DirectoryFilters, asOf = new Date(
   if (!process.env.DATABASE_URL?.trim()) return { kind: "empty" } as const;
 
   try {
-    const filtered = filters?.query || filters?.status || filters?.benefitType || filters?.topic || filters?.territory
+    const filtered = filters?.query || filters?.status || filters?.benefitType || filters?.sort || filters?.topic || filters?.territory
       || filters?.dateFrom || filters?.dateTo || (filters?.page ?? 1) > 1;
     const rounds = filtered
       ? await listProgramRounds(connectDatabase(), asOf, filters)
