@@ -236,3 +236,8 @@
 
 - Cada apertura y cierre ofrece un archivo `.ics` con el nombre de la convocatoria y la fuente oficial. Las horas publicadas se conservan como instantes en UTC. Una fecha sin hora se exporta como evento de día completo con un aviso en la descripción.
 - El archivo se genera a partir de los resultados de la consulta mensual y se incluye en el enlace de descarga. Descargarlo no llama a una ruta nueva ni consulta Neon. No se agregaron variables ni dependencias.
+
+## Fichas · Descargar el plazo de cierre
+
+- Las fichas de convocatorias con plazo pendiente permiten descargar el cierre en `.ics`. La ficha y el calendario exportan el mismo evento, con el mismo identificador y la precisión de fecha u hora publicada.
+- La ficha genera el archivo con los datos que ya consulta. El enlace de descarga se oculta al vencer el plazo. Este cambio no agrega lecturas ni variables nuevas.

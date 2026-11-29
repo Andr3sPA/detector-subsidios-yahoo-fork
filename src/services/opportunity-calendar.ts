@@ -38,10 +38,19 @@ export function calendarHref(month?: string, filters: CalendarFilters = {}) {
 
 type Round = Awaited<ReturnType<typeof listCalendarRounds>>[number];
 
+export function calendarClosingEvent(round: Round) {
+  return {
+    round,
+    kind: "closing" as const,
+    day: round.closesAt ? colombianDay(round.closesAt) : round.closesOn,
+    time: round.closesAt,
+  };
+}
+
 export function calendarEvents(rounds: readonly Round[], month: string, kind?: CalendarEventKind) {
   return rounds.flatMap((round) => [
     { round, kind: "opening" as const, day: round.opensOn, time: round.opensAt },
-    { round, kind: "closing" as const, day: round.closesAt ? colombianDay(round.closesAt) : round.closesOn, time: round.closesAt },
+    calendarClosingEvent(round),
   ]).filter((event) => event.day?.slice(0, 7) === month && (!kind || event.kind === kind))
     .sort((a, b) => (a.day ?? "").localeCompare(b.day ?? "") || b.kind.localeCompare(a.kind) ||
       a.round.programName.localeCompare(b.round.programName, "es-CO"));

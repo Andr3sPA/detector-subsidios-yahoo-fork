@@ -6,6 +6,8 @@ import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/d
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 import { compatibilityHref } from "../../../../services/compatibility";
+import { calendarDownload } from "../../../../services/calendar-download";
+import { calendarClosingEvent } from "../../../../services/opportunity-calendar";
 
 export const metadata = { title: "Ficha de convocatoria" };
 export const dynamic = "force-dynamic";
@@ -13,7 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function RoundPage({ params }: { params: Promise<{ programa: string; edicion: string }> }) {
   const { programa, edicion } = await params;
   const edition = roundFacts.find((item) => item.programSlug === programa && item.routeKey === edicion)?.edition ?? edicion;
-  const round = await Promise.resolve().then(() => findProgramRound(connectDatabase(), programa, edition, new Date())).catch(() => undefined);
+  const now = new Date();
+  const round = await Promise.resolve().then(() => findProgramRound(connectDatabase(), programa, edition, now)).catch(() => undefined);
   if (round === null) notFound();
   if (!round) {
     return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;
@@ -21,6 +24,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const facts = findRoundFacts(round.programSlug, round.edition);
   const url = officialLink(round.sourceUrl);
   const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
+  const deadline = round.status === "closed" ? null : calendarDownload(calendarClosingEvent(round), now);
   const application = (round.status === "open" || round.status === "closing_day") && facts?.applicationUrl
     ? officialLink(facts.applicationUrl) : null;
 
@@ -40,7 +44,11 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             {round.benefitType && <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{benefitTypeLabels[round.benefitType]}</dd></div>}
             {facts && <div><dt className="font-semibold">Cobertura</dt><dd>{coverageLabel(facts.territories)}</dd></div>}
             <div><dt className="font-semibold">Apertura</dt><dd>{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : calendarDate(round.opensOn)}</dd></div>
-            <div><dt className="font-semibold">Cierre</dt><dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd></div>
+            <div>
+              <dt className="font-semibold">Cierre</dt>
+              <dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd>
+              {deadline && <dd><a href={deadline.href} download={deadline.filename} className="inline-block font-semibold text-[var(--green)] underline underline-offset-4">Descargar cierre (.ics)</a></dd>}
+            </div>
             <div><dt className="font-semibold">Publicación oficial</dt><dd>{calendarDate(round.publishedOn)}</dd></div>
             {round.lastVerifiedAt && <div><dt className="font-semibold">Última verificación</dt><dd>{localDateTime(round.lastVerifiedAt)}</dd></div>}
           </dl>
