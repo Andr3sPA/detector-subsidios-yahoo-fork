@@ -93,6 +93,11 @@ test("el asistente revisa los requisitos básicos de Mi Casa Segura sin enviar r
   await household.selectOption("no");
   await review.click();
   await expect(page.getByRole("heading", { name: "Hay requisitos que no cumples" })).toBeVisible();
+
+  await household.selectOption("contradictory");
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Hay respuestas contradictorias" })).toBeVisible();
+  await expect(page.getByText(/Información contradictoria/).first()).toBeVisible();
   expect(submissions).toEqual([]);
 });
 

@@ -33,7 +33,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F2.1 | Registro de fuentes, transporte y adaptadores nacionales | F1.2 | COMPLETADO | Dos fuentes nacionales admitidas: SUIT como referencia de trámites y MinVivienda S08 como evidencia histórica de subsidios, ambas con licencia y API verificadas |
 | F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | EN PROGRESO | Datos reales trazables, reintentos acotados y repetición sin duplicados |
 | F3.1 | Directorio y ficha | F2.2, F1.3 | PENDIENTE | Búsqueda, orden, paginación y filtros por nombre, entidad, categoría, tipo, población, territorio, estado y fechas. Fichas con procedencia y campos desconocidos visibles |
-| F4.1 | Requisitos estructurados y motor determinista | F3.1 | PENDIENTE | Casos positivos, negativos, omitidos y contradictorios con explicación por requisito |
+| F4.1 | Requisitos estructurados y motor determinista | F3.1 | COMPLETADO | Casos positivos, negativos, omitidos y contradictorios con explicación por requisito |
 | F4.2 | Asistente público | F4.1 | PENDIENTE | Progreso, omisión de preguntas y resultados sin cuentas, almacenamiento ni trazas de respuestas |
 | F5.1 | Cambios, estados e historial público | F2.2, F3.1 | PENDIENTE | Detecta altas, aperturas, prórrogas, cierres, cambios de requisitos, montos y cobertura mediante evidencia |
 | F6.1 | Pilotos territoriales Medellín y Antioquia | F5.1 | PENDIENTE | Coberturas comprobadas con códigos territoriales y dos decisiones de admisión documentadas |

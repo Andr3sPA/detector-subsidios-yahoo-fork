@@ -25,3 +25,5 @@ La tabla program_rounds identifica cada edición por programa y nombre de edici�
 Cada edición puede guardar el tipo de beneficio en program_rounds.benefit_type. La primera clasificación admitida es forgivable_credit. Las ediciones sin tipo verificado pueden conservar el campo vacío.
 
 Las ediciones admiten exactamente una representación del cierre. closes_at conserva un instante oficial y closes_on conserva una fecha de Colombia cuando la fuente omite la hora. En el segundo caso, el directorio marca el día de cierre con horario por confirmar y cambia a cerrada al comenzar el día siguiente.
+
+F4.1 no requiere una migración: el motor público consume requisitos estructurados definidos junto a los cuestionarios y conserva las respuestas exclusivamente en memoria del navegador. Cualquier requisito persistido deberá conservar identificación estable, obligatoriedad, explicación y evidencia antes de ampliar este piloto.
