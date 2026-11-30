@@ -295,3 +295,10 @@
 - Se amplió la navegación principal para pantallas pequeñas y se corrigió el ancho intrínseco del selector de convocatoria, que causaba desplazamiento horizontal en móvil. Los enlaces de navegación tienen objetivos táctiles de al menos 44 px.
 - Las respuestas y resultados siguen en memoria del navegador; no se añadieron cuentas, almacenamiento, solicitudes, trazas, variables, dependencias, migraciones ni consultas a Neon.
 - Validación local: `npm ci`, 42 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright (escritorio y móvil) pasaron.
+
+## F3.1 · Auditoría y cierre de campos desconocidos
+
+- Se verificó que el directorio implementa búsqueda literal normalizada y por palabras, población, estado, modalidad, tema, territorio, rango de fechas, orden y paginación conservando los filtros. Las fichas usan enlace oficial, procedencia, cobertura, cronograma, estado y hechos suplementarios verificados.
+- Se corrigió la brecha observable de procedencia incompleta: las fichas y tarjetas muestran explícitamente «No publicado» o «No publicada» cuando falta el tipo, la cobertura, la apertura, el cierre, la audiencia, los cupos, los recursos o el proceso en la evidencia revisada. No se inventan datos ni se agrega migración.
+- Estado: F3.1 completado. F2.2 continúa; no se amplió alcance a F5/F6/F7.
+- Validación local: `npm ci --ignore-scripts`, reconstrucción de esbuild, 43 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright en escritorio y móvil pasaron.

@@ -101,10 +101,10 @@ export default async function Page({ searchParams }: {
                 <h2><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h2>
                 <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
-                {round.benefitType && <p>{benefitTypeLabels[round.benefitType]}</p>}
+                <p>{round.benefitType ? benefitTypeLabels[round.benefitType] : "Tipo de beneficio no publicado"}</p>
                 <dl className="my-2 text-base">
-                  <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : calendarDate(round.opensOn)}</dd></div>
-                  <div><dt className="inline font-medium">Cierre </dt><dd className="inline">{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd></div>
+                  <div><dt className="inline font-medium">Apertura </dt><dd className="inline">{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : round.opensOn ? calendarDate(round.opensOn) : "No publicada"}</dd></div>
+                  <div><dt className="inline font-medium">Cierre </dt><dd className="inline">{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn ? calendarDate(round.closesOn) : "No publicada"}</dd></div>
                   {round.lastVerifiedAt && (
                     <div><dt className="inline font-medium">Última verificación </dt><dd className="inline">{localDateTime(round.lastVerifiedAt)}</dd></div>
                   )}
