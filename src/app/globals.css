@@ -51,6 +51,7 @@ body { background: var(--canvas); color: var(--ink); font-family: system-ui, san
 .directory-filters label { display: grid; gap: .3rem; min-width: 0; font-size: .91rem; font-weight: 650; }
 .directory-filters :is(input,select) { width: 100%; min-width: 0; border: 1px solid #aab9aa; padding: .58rem; border-radius: .35rem; background: #fffef9; color: var(--ink); font-size: .95rem; }
 .directory-filters .filter-submit { background: var(--green); color: #fff; }
+.assistant-progress { display: block; width: 100%; height: .65rem; margin-top: .5rem; accent-color: var(--green); }
 .directory-results { min-width: 0; }
 .round-list { display: grid; gap: .8rem; }
 .round-card { background: #fffdf8; border: 1px solid var(--line); border-left: 4px solid #71947a; border-radius: .6rem; padding: 1.15rem 1.2rem; }

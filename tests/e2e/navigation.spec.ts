@@ -17,6 +17,39 @@ test("la navegación pública abre el asistente y el calendario", async ({ page 
   await expect(page.getByRole("heading", { name: "Calendario de oportunidades" })).toBeVisible();
 });
 
+test("la navegación y el progreso del asistente son utilizables en móvil", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/asistente");
+
+  const navigation = page.getByRole("navigation", { name: "Navegación principal" });
+  await expect(navigation).toBeVisible();
+  for (const link of await navigation.getByRole("link").all()) {
+    const box = await link.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+  }
+  const overflowingElements = await page.locator("html").evaluate((root) =>
+    Array.from(root.querySelectorAll("*"))
+      .filter((element) => element.getBoundingClientRect().right > window.innerWidth)
+      .map((element) => ({
+        tag: element.tagName,
+        className: typeof element.className === "string" ? element.className : "",
+        text: element.textContent?.trim().slice(0, 60),
+        right: element.getBoundingClientRect().right,
+      })),
+  );
+  expect(overflowingElements).toEqual([]);
+
+  const progress = page.getByRole("progressbar", { name: /0 de 3 preguntas respondidas/ });
+  await expect(progress).toHaveAttribute("value", "0");
+  await page.getByRole("combobox", { name: /Resides en Bogotá/ }).selectOption("yes");
+  await expect(page.getByRole("progressbar", { name: /1 de 3 preguntas respondidas/ })).toHaveAttribute("value", "1");
+  await page.getByRole("button", { name: "Revisar respuestas" }).click();
+  await expect(page.getByText("Requisito omitido.").first()).toBeVisible();
+});
+
 test("el asistente revisa respuestas opcionales en la página y las borra al cambiar de convocatoria", async ({ page }) => {
   await page.goto("/asistente");
   const submissions: string[] = [];
