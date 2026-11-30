@@ -28,6 +28,29 @@ it("muestra el estado vacío con la base sin configurar o sin ediciones", async 
   expect(connectDatabase).toHaveBeenCalledOnce();
 });
 
+it("marca explícitamente los datos opcionales que no están publicados", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([{
+    programSlug: "programa-sin-datos",
+    programName: "Programa sin datos",
+    entityName: "Entidad de prueba",
+    edition: "2027-1",
+    opensOn: "2026-10-29",
+    opensAt: null,
+    publishedOn: "2026-10-29",
+    benefitType: null,
+    closesAt: null,
+    closesOn: null,
+    sourceUrl: "https://example.org/convocatoria",
+    status: "open",
+    lastVerifiedAt: null,
+  }]);
+  const html = renderToStaticMarkup(await Page());
+  expect(html).toContain("Tipo de beneficio no publicado");
+  expect(html).toContain("Cierre ");
+  expect(html).toContain("No publicada");
+});
+
 it("calcula el cierre a la hora oficial sobre la primera página y muestra la evidencia", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue([{

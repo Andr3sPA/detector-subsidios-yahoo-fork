@@ -41,12 +41,12 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
         <aside className="directory-filters" aria-label="Datos de la convocatoria">
           <span className="state-label w-fit" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
           <dl className="grid gap-3">
-            {round.benefitType && <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{benefitTypeLabels[round.benefitType]}</dd></div>}
-            {facts && <div><dt className="font-semibold">Cobertura</dt><dd>{coverageLabel(facts.territories)}</dd></div>}
-            <div><dt className="font-semibold">Apertura</dt><dd>{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : calendarDate(round.opensOn)}</dd></div>
+            <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{round.benefitType ? benefitTypeLabels[round.benefitType] : "No publicada"}</dd></div>
+            <div><dt className="font-semibold">Cobertura</dt><dd>{facts ? coverageLabel(facts.territories) : "No publicada"}</dd></div>
+            <div><dt className="font-semibold">Apertura</dt><dd>{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : round.opensOn ? calendarDate(round.opensOn) : "No publicada"}</dd></div>
             <div>
               <dt className="font-semibold">Cierre</dt>
-              <dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn && calendarDate(round.closesOn)}</dd>
+              <dd>{round.closesAt ? localDateTime(round.closesAt) + " (hora de Colombia)" : round.closesOn ? calendarDate(round.closesOn) : "No publicada"}</dd>
               {deadline && <dd><a href={deadline.href} download={deadline.filename} className="inline-block font-semibold text-[var(--green)] underline underline-offset-4">Descargar cierre (.ics)</a></dd>}
             </div>
             <div><dt className="font-semibold">Publicación oficial</dt><dd>{calendarDate(round.publishedOn)}</dd></div>
@@ -55,10 +55,21 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
         </aside>
         <div className="directory-notice grid gap-5">
           {facts && <p className="eyebrow">{topicLabels[facts.topic]}</p>}
-          {facts?.audience && <section><h2 className="font-bold">A quién se dirige</h2><p>{facts.audience}</p></section>}
+          <section>
+            <h2 className="font-bold">A quién se dirige</h2>
+            <p>{facts?.audience ?? "No publicada en la evidencia revisada."}</p>
+          </section>
           {assistant && <Link href={assistant} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Revisar requisitos en el asistente</Link>}
-          {facts?.financing && <section><h2 className="font-bold">Cupos o recursos anunciados</h2><p>{facts.financing}</p></section>}
-          {facts?.steps && <section><h2 className="font-bold">Proceso publicado</h2><ol className="ml-5 mt-2 list-decimal space-y-1">{facts.steps.map(step => <li key={step}>{step}</li>)}</ol></section>}
+          <section>
+            <h2 className="font-bold">Cupos o recursos anunciados</h2>
+            <p>{facts?.financing ?? "No publicados en la evidencia revisada."}</p>
+          </section>
+          <section>
+            <h2 className="font-bold">Proceso publicado</h2>
+            {facts?.steps
+              ? <ol className="ml-5 mt-2 list-decimal space-y-1">{facts.steps.map(step => <li key={step}>{step}</li>)}</ol>
+              : <p>No publicado en la evidencia revisada.</p>}
+          </section>
           {application && <a href={application} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Ir al portal oficial de postulación</a>}
           {url && <section><h2 className="font-bold">Consulta los requisitos completos</h2><p className="my-2">La entidad responsable publica las condiciones y los documentos de esta edición.</p><a href={url} className="font-semibold text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a></section>}
         </div>
