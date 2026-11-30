@@ -288,3 +288,10 @@
 - El usuario puede marcar evidencia contradictoria en el navegador. Las respuestas quedan en memoria del componente, se borran al cambiar de convocatoria y no generan solicitudes ni consultas a Neon.
 - El bloque no agregó tablas ni migraciones. Las pruebas unitarias cubren positivo, negativo, omitido y contradictorio; Playwright comprobó los estados positivos, negativos, omitidos y contradictorios en el flujo público.
 - Validación local: 42 pruebas unitarias, ESLint, TypeScript, build de producción y 26 pruebas E2E en escritorio y móvil pasaron.
+
+## F4.2 · Asistente público
+
+- El cuestionario muestra una barra nativa de progreso con un anuncio accesible del número de respuestas. Cada pregunta ofrece explícitamente omitirla; la revisión explica los requisitos omitidos y distingue resultados incompletos de incumplidos.
+- Se amplió la navegación principal para pantallas pequeñas y se corrigió el ancho intrínseco del selector de convocatoria, que causaba desplazamiento horizontal en móvil. Los enlaces de navegación tienen objetivos táctiles de al menos 44 px.
+- Las respuestas y resultados siguen en memoria del navegador; no se añadieron cuentas, almacenamiento, solicitudes, trazas, variables, dependencias, migraciones ni consultas a Neon.
+- Validación local: `npm ci`, 42 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright (escritorio y móvil) pasaron.

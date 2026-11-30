@@ -23,10 +23,11 @@ function Questionnaire({ program }: { program: Program }) {
   const [answers, setAnswers] = useState<CompatibilityAnswer[]>(() => program.requirements.map(() => ""));
   const [reviewed, setReviewed] = useState(false);
   const { outcome, requirements } = reviewCompatibility(program.requirements, answers);
+  const answeredCount = answers.filter(Boolean).length;
 
   return (
     <>
-      <form className="directory-filters mt-5" onSubmit={(event) => { event.preventDefault(); setReviewed(true); }}>
+      <form aria-label="Cuestionario de compatibilidad" className="directory-filters mt-5" onSubmit={(event) => { event.preventDefault(); setReviewed(true); }}>
         {program.requirements.map((requirement, index) => (
           <label key={requirement.id}>{requirement.question}
             <select value={answers[index]} onChange={(event) => {
@@ -34,14 +35,24 @@ function Questionnaire({ program }: { program: Program }) {
               setAnswers((current) => current.map((previous, position) => position === index ? answer : previous));
               setReviewed(false);
             }}>
-              <option value="">Sin responder</option>
+              <option value="">Omitir esta pregunta (opcional)</option>
               <option value="yes">Sí</option>
               <option value="no">No</option>
               <option value="contradictory">La evidencia es contradictoria</option>
             </select>
           </label>
         ))}
-        <p className="text-sm">{answers.filter(Boolean).length} de {program.requirements.length} preguntas respondidas</p>
+        <div>
+          <p id="question-progress-label" role="status" className="text-sm">
+            {answeredCount} de {program.requirements.length} preguntas respondidas. Puedes omitir cualquiera.
+          </p>
+          <progress
+            aria-labelledby="question-progress-label"
+            className="assistant-progress"
+            value={answeredCount}
+            max={program.requirements.length}
+          />
+        </div>
         <button className="filter-submit" type="submit">Revisar respuestas</button>
       </form>
       <div aria-live="polite" className="mt-4">
@@ -71,7 +82,7 @@ export function CompatibilityForm({ programs, initialSelection }: { programs: re
   return (
     <>
       <label className="mt-5 grid gap-1 font-semibold">Convocatoria
-        <select className="rounded border border-[var(--line)] bg-white p-2 text-base" value={selected} onChange={(event) => setSelected(Number(event.target.value))}>
+        <select className="w-full min-w-0 rounded border border-[var(--line)] bg-white p-2 text-base" value={selected} onChange={(event) => setSelected(Number(event.target.value))}>
           {programs.map((program, index) => <option key={program.href} value={index}>{program.title}</option>)}
         </select>
       </label>

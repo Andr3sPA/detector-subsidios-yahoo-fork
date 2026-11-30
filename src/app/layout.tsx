@@ -24,9 +24,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <header className="site-header">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
             <Link href="/" className="site-brand"><span className="brand-mark" aria-hidden="true" />Detector de Subsidios</Link>
-            <nav aria-label="Navegación principal" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <nav aria-label="Navegación principal" className="flex w-full flex-wrap gap-x-3 gap-y-1 text-sm font-semibold sm:w-auto sm:gap-x-5 sm:gap-y-2">
               {navigation.map(([href, label]) => (
-                <Link key={href} href={href} prefetch={href === "/beneficios" || href === "/calendario" ? false : undefined} className="hover:underline">{label}</Link>
+                <Link key={href} href={href} prefetch={href === "/beneficios" || href === "/calendario" ? false : undefined} className="inline-flex min-h-11 items-center px-2 hover:underline">{label}</Link>
               ))}
             </nav>
           </div>
