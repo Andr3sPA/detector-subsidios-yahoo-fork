@@ -5,7 +5,7 @@
 | D01 | Una aplicación Next.js y un script TypeScript en el mismo repositorio | Comparte contratos y persistencia con las rutas públicas | F1.1 |
 | D02 | Separar programa permanente de cada edición | Preserva ciclos con fechas y reglas distintas | F1.2 |
 | D03 | SUIT como referencia de trámites; fuentes gestoras para vigencia y reglas | El inventario histórico describe procedimientos | F2.1 |
-| D04 | Reglas deterministas con procedencia y revisión de ambigüedades | Permite explicar cada resultado | F4.1 |
+| D04 | Reglas deterministas con procedencia y revisión de ambigüedades | Permite explicar cada resultado por requisito positivo, negativo, omitido o contradictorio sin persistir respuestas | F4.1 |
 | D05 | GitHub Actions como candidato primario para ingestión programada | Aísla lotes extensos de las funciones web | F8.1 |
 | D06 | Asistente sin perfil persistente | Reduce datos personales en infraestructura y registros | F4.2 |
 | D07 | Hardware y servicios gratuitos durante el piloto | Conserva presupuesto y facilita ejecución local | F9.1 |

@@ -3,8 +3,8 @@ import { compatibilityPrograms } from "../../services/compatibility";
 import { roundHref } from "../../services/round-facts";
 import { CompatibilityForm } from "./compatibility-form";
 
-const programs = compatibilityPrograms.map(({ title, programSlug, edition, questions }) => ({
-  title, questions, href: roundHref(programSlug, edition),
+const programs = compatibilityPrograms.map(({ title, programSlug, edition, requirements }) => ({
+  title, requirements, href: roundHref(programSlug, edition),
 }));
 
 export function AssistantPage({ initialSelection = 0 }: { initialSelection?: number }) {

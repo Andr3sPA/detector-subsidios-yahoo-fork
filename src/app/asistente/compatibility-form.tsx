@@ -2,27 +2,33 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { reviewCompatibility, type CompatibilityAnswer } from "../../services/compatibility";
+import { reviewCompatibility, type CompatibilityAnswer, type CompatibilityRequirement } from "../../services/compatibility";
 
-type Program = { title: string; href: string; questions: readonly string[] };
+type Program = { title: string; href: string; requirements: readonly CompatibilityRequirement[] };
 
-const answerLabels = { yes: "Cumples según tu respuesta", no: "No cumples según tu respuesta", "": "Por verificar" };
+const statusLabels = {
+  met: "Cumplimiento positivo",
+  unmet: "Requisito no cumplido",
+  omitted: "Requisito omitido",
+  contradictory: "Información contradictoria",
+};
 const resultTitles = {
   unmet: "Hay requisitos que no cumples",
   incomplete: "Te quedan requisitos por verificar",
   matches: "Cumples los requisitos consultados",
+  contradictory: "Hay respuestas contradictorias",
 };
 
 function Questionnaire({ program }: { program: Program }) {
-  const [answers, setAnswers] = useState<CompatibilityAnswer[]>(() => program.questions.map(() => ""));
+  const [answers, setAnswers] = useState<CompatibilityAnswer[]>(() => program.requirements.map(() => ""));
   const [reviewed, setReviewed] = useState(false);
-  const { outcome, requirements } = reviewCompatibility(program.questions, answers);
+  const { outcome, requirements } = reviewCompatibility(program.requirements, answers);
 
   return (
     <>
       <form className="directory-filters mt-5" onSubmit={(event) => { event.preventDefault(); setReviewed(true); }}>
-        {program.questions.map((question, index) => (
-          <label key={question}>{question}
+        {program.requirements.map((requirement, index) => (
+          <label key={requirement.id}>{requirement.question}
             <select value={answers[index]} onChange={(event) => {
               const answer = event.target.value as CompatibilityAnswer;
               setAnswers((current) => current.map((previous, position) => position === index ? answer : previous));
@@ -31,10 +37,11 @@ function Questionnaire({ program }: { program: Program }) {
               <option value="">Sin responder</option>
               <option value="yes">Sí</option>
               <option value="no">No</option>
+              <option value="contradictory">La evidencia es contradictoria</option>
             </select>
           </label>
         ))}
-        <p className="text-sm">{answers.filter(Boolean).length} de {program.questions.length} preguntas respondidas</p>
+        <p className="text-sm">{answers.filter(Boolean).length} de {program.requirements.length} preguntas respondidas</p>
         <button className="filter-submit" type="submit">Revisar respuestas</button>
       </form>
       <div aria-live="polite" className="mt-4">
@@ -42,8 +49,11 @@ function Questionnaire({ program }: { program: Program }) {
           <div className="directory-notice">
             <h2 className="font-bold">{resultTitles[outcome]}</h2>
             <ul className="my-3 space-y-2">
-              {requirements.map(({ question, answer }) => (
-                <li key={question}><strong>{answerLabels[answer]}.</strong> {question}</li>
+              {requirements.map(({ id, question, explanation, status }) => (
+                <li key={id}>
+                  <strong>{statusLabels[status]}.</strong> {question}
+                  <span className="block text-sm">{explanation}</span>
+                </li>
               ))}
             </ul>
             <p>La entidad confirma la elegibilidad. Revisa los demás requisitos y el plazo antes de postularte.</p>

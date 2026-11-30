@@ -281,3 +281,10 @@
 - El transporte compartido de SUIT, INDER y MinVivienda admite hasta tres intentos para cortes de red y respuestas HTTP 408, 429 o 5xx. Usa `Retry-After` cuando está disponible y espera exponencial acotada cuando no lo está.
 - Los errores permanentes 4xx terminan en el primer intento. El bloque conserva el límite de 10 segundos por petición, no agrega variables ni modifica Neon.
 - Las pruebas cubren recuperación después de HTTP 503, agotamiento de tres intentos y ausencia de reintento para HTTP 404.
+
+## F4.1 · Requisitos estructurados y motor determinista
+
+- Los cuestionarios usan requisitos identificados con texto oficial resumido y explicación propia por requisito. El motor separa cumplimiento positivo, incumplimiento, omisión y evidencia contradictoria sin depender de IA ni persistencia.
+- El usuario puede marcar evidencia contradictoria en el navegador. Las respuestas quedan en memoria del componente, se borran al cambiar de convocatoria y no generan solicitudes ni consultas a Neon.
+- El bloque no agregó tablas ni migraciones. Las pruebas unitarias cubren positivo, negativo, omitido y contradictorio; Playwright comprobó los estados positivos, negativos, omitidos y contradictorios en el flujo público.
+- Validación local: 42 pruebas unitarias, ESLint, TypeScript, build de producción y 26 pruebas E2E en escritorio y móvil pasaron.
