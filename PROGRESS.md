@@ -309,3 +309,10 @@
 - La migración inicializa el historial de ediciones existentes sin atribuirles una fecha de verificación que no estaba registrada. Las pruebas PostgreSQL ejecutan migraciones y escrituras en PGlite aislado; no se aplicaron migraciones en Neon.
 - El incremento no cubre cambios en requisitos, montos, cobertura ni transiciones de estado. F5.1 sigue EN PROGRESO; no se presenta como criterio completado.
 - Validación: 48 pruebas unitarias pasaron, incluida la prueba de migración/escrituras aisladas; ESLint y TypeScript pasaron. El build compila, pero su verificación de tipos falla en tres páginas preexistentes (`beneficios/page.tsx`, `calendario/page.tsx` y `municipios/page.tsx`) y el mismo error se reproduce en el baseline limpio. Playwright no completó porque la página agotó el tiempo mientras el servidor compilaba.
+
+## F5.1 · Historial público de cobertura (incremento parcial)
+
+- Se agregó `program_round_coverage_versions`, con snapshots por edición enlazados a la fuente oficial y fecha de verificación. El cargador registra una nueva versión cuando cambia la cobertura o la fuente, y omite reintentos idénticos.
+- La migración `0008_round_coverage_history` inicializa el historial a partir de las coberturas ya publicadas. Su fecha de verificación queda nula porque no hay una fecha histórica registrada; la ficha muestra esta limitación y enlaza cada versión con la fuente.
+- La ficha pública compara territorios añadidos y retirados. F5.1 sigue EN PROGRESO: faltan requisitos, montos, altas detectadas automáticamente y transiciones de estado respaldadas por evidencia.
+- Validación local: 49 pruebas unitarias, migraciones y escrituras en PGlite aislado, ESLint, TypeScript, build de producción y 28 pruebas Playwright (escritorio y móvil) pasaron. No se consultó ni migró Neon.

@@ -25,6 +25,7 @@ export async function saveMetaHousingRound(
     programName: "Mi Casa Segura",
     format: "pdf",
     benefitType: "subsidy",
+    coverage: ["villavicencio"],
     closesAt: null,
     closesOn: evidence.endsOn,
   }, mode);
