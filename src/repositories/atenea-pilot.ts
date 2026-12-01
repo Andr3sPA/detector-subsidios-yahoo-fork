@@ -26,6 +26,7 @@ export async function saveAteneaTrainingRound(
     format: "html",
     benefitType: "free_training",
     coverage: ["bogota"],
+    financingText: "Atenea ofrece 500 cupos sin costo. La certificación de industria es gratuita para quienes cumplan al menos 63 de las 90 horas.",
     opensAt: `${evidence.startsOn}T15:00:00-05:00`,
     closesAt: `${evidence.endsOn}T23:59:00-05:00`,
     closesOn: null,

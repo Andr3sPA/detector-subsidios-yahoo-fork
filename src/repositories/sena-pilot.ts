@@ -21,6 +21,7 @@ export async function saveSenaPilot(
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "pdf", benefitType: "financing", coverage: ["el-penol"],
+    financingText: "Las bases indican un presupuesto total de $711.750.000 COP para la convocatoria.",
     closesAt: null, closesOn: evidence.endsOn,
   }, mode);
 }
@@ -43,6 +44,7 @@ export async function saveSenaNationalPilot(
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing", coverage: ["nacional"],
+    financingText: "Fondo Emprender publicó un presupuesto total de $8.000.000.000 COP para la convocatoria.",
     closesAt: null, closesOn: national.endsOn,
   }, mode);
 }
@@ -65,6 +67,7 @@ export async function saveSenaSanAgustinRound(
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing", coverage: ["san-agustin"],
+    financingText: "Presupuesto total de $711.750.000 COP. Las bases asignan al menos el 70 % a iniciativas asociativas.",
     closesAt: null, closesOn: sanAgustin.endsOn,
   }, mode);
 }
@@ -88,6 +91,7 @@ export async function saveSenaVolverACrecerRound(
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
     coverage: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
+    financingText: "Presupuesto total de $34.140.799.482 COP. Los montos por proyecto y las condiciones de condonación se detallan en los términos oficiales.",
     closesAt: `${evidence.endsOn}T18:00:00-05:00`, closesOn: null,
   }, mode);
 }
