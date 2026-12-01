@@ -10,7 +10,7 @@
 | program_versions | Historial inmutable, huella y diferencias observables, incluida transición de estado |
 | program_requirements | Reglas versionadas, obligatoriedad, evidencia, revisión y parámetros tipados |
 | program_documents, program_application_steps | Documentos y pasos ordenados con referencia, costos y contacto cuando estén publicados |
-| sync_jobs, sync_checkpoints | Intentos, conteos, error resumido y cursor confirmado por fuente |
+| sync_jobs, sync_checkpoints | Estado del intento, código de error seguro y offset confirmado por fuente |
 
 Usar PK y FK tipadas, claves únicas por fuente e identificador externo, índices por localidad, tipo, categoría, estado y fechas, e índice de texto en español tras medir consultas. Crear versiones al cambiar la huella normalizada; registrar verificaciones repetidas sin duplicar contenido. Hacer upserts y avance de checkpoint en transacción con exclusión por fuente. Mantener evidencias acotadas, retención de bitácoras operativas y métricas de espacio. Separar permisos de migración y operación cuando sea viable. Incorporar tablas de administración solo si Auth.js o la auditoría las requieren.
 
@@ -47,3 +47,11 @@ La migración `0009_round_financing_history` copia únicamente los textos ya pub
 ## Historial de requisitos oficiales
 
 `program_round_requirement_versions` conserva snapshots JSON de los requisitos estructurados a partir de las fuentes oficiales de las ediciones. Cada snapshot incluye fuente y hora de verificación; las claves estables permiten comparar requisitos añadidos, retirados o modificados. La escritura ocurre en la misma sentencia parametrizada que la edición, omite reintentos idénticos y registra una actualización solo cuando cambian los requisitos o la fuente. El catálogo anterior no guardaba la hora de verificación de estos requisitos: la migración `0010_round_requirement_history` conserva una línea base para las tres ediciones con requisitos en el asistente y deja `verified_at` nulo. No reconstruye cambios anteriores al snapshot inicial. El texto se mantiene vinculado a la fuente oficial; no se extrae de contenido no oficial ni se generan requisitos mediante IA.
+
+## Checkpoints de sincronización · incremento F2.2
+
+La migración `0011_source_sync_checkpoints` añade `sync_jobs` y `sync_checkpoints`. La primera registra cada intento por fuente con estado `running`, `completed` o `failed`, horas de inicio y fin, y un código de error limitado a identificadores como `HTTP_503`; no almacena mensajes remotos arbitrarios. Un índice único parcial permite un solo intento activo por fuente.
+
+`sync_checkpoints` conserva el offset de la siguiente página, la última página confirmada, el intento y la hora de verificación. `commitSourceSyncPage` avanza el offset y cambia el intento a completado en una sola sentencia PostgreSQL. Repetir una página ya confirmada es idempotente; un salto de offset o un intento ya terminado se informa como error. Si falla el proceso antes de confirmar el checkpoint, la página puede repetirse y las escrituras idempotentes del catálogo evitan duplicar ediciones.
+
+El checkpoint se confirma después de que el llamador haya persistido la página; no existe todavía un ejecutor general que conecte los adaptadores SODA con las escrituras del catálogo, el conteo de registros ni la programación de trabajos. Al completar una fuente, una ejecución nueva comienza desde el offset cero para refrescar el conjunto. Este incremento no completa F2.2 ni aplica migraciones a Neon.

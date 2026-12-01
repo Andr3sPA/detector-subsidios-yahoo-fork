@@ -330,3 +330,10 @@
 - Los requisitos estructurados se mantienen junto a los hechos de la edición y alimentan tanto el asistente como el historial, evitando duplicar versiones divergentes. Las escrituras futuras omiten snapshots idénticos y el detalle público informa requisitos añadidos, retirados y modificados con enlace de evidencia.
 - La evidencia se vincula a las fuentes institucionales de la edición; no se añaden datos de terceros ni se generan requisitos mediante IA. F5.1 sigue EN PROGRESO: faltan altas automáticas y transiciones de estado respaldadas por evidencia.
 - Validación local: 51 pruebas unitarias, migraciones y escrituras en PGlite aislado, ESLint, TypeScript, build de producción y 28 pruebas Playwright (escritorio y móvil) pasaron. No se consultó ni migró Neon y no se ejecutó ningún despliegue.
+
+## F2.2 · Checkpoints reanudables (incremento parcial)
+
+- Se añadieron `sync_jobs` y `sync_checkpoints` para registrar intentos por fuente, estados terminales, códigos de error no sensibles y offsets de páginas confirmadas. Un índice parcial impide dos intentos activos para la misma fuente.
+- La escritura del checkpoint y el cierre del intento ocurren en una sola sentencia PostgreSQL. Reintentar una página confirmada no vuelve a avanzar el cursor; los offsets saltados y los intentos cerrados se notifican como errores. Una página cuyo checkpoint no se confirmó puede volver a procesarse con los upserts idempotentes existentes.
+- Este bloque no conecta aún los adaptadores con la persistencia del catálogo, no guarda conteos por registro ni programa trabajos. F2.2 permanece EN PROGRESO; no se aplican migraciones a Neon ni se despliega.
+- Validación: la prueba PostgreSQL aislada del checkpoint y las 58 pruebas unitarias pasaron en PGlite/Vitest con un trabajador; el chequeo focal de TypeScript para el esquema, repositorio y prueba también pasó. La restauración offline de npm no terminó tras dos intentos acotados y dejó dependencias parciales: lint y el typegen global fallaron por archivos ausentes de Next.js, y no fue viable ejecutar build ni Playwright. No se consultaron secretos ni Neon.

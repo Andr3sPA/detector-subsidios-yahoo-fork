@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, pgTable, integer, text, timestamp, primaryKey, index, date, pgEnum, foreignKey, jsonb } from "drizzle-orm/pg-core";
+import { check, pgTable, integer, text, timestamp, primaryKey, index, uniqueIndex, date, pgEnum, foreignKey, jsonb, boolean } from "drizzle-orm/pg-core";
 import type { Coverage, OfficialRequirement } from "../services/round-facts";
 
 export const governmentEntities = pgTable("government_entities", {
@@ -127,4 +127,40 @@ export const programRoundRequirementVersions = pgTable("program_round_requiremen
   }),
   index("program_round_requirement_versions_round_idx").on(table.programId, table.edition, table.id),
   check("program_round_requirement_versions_array", sql`jsonb_typeof(${table.requirements}) = 'array'`),
+]);
+
+export const syncJobStatus = pgEnum("sync_job_status", ["running", "completed", "failed"]);
+
+export const syncJobs = pgTable("sync_jobs", {
+  id: text("id").primaryKey(),
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  status: syncJobStatus("status").notNull().default("running"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  errorCode: text("error_code"),
+}, (table) => [
+  index("sync_jobs_source_started_idx").on(table.sourceId, table.startedAt),
+  uniqueIndex("sync_jobs_one_running_per_source_idx")
+    .on(table.sourceId)
+    .where(sql`${table.status} = 'running'`),
+  check("sync_jobs_terminal_state", sql`
+    (${table.status} = 'running' and ${table.completedAt} is null and ${table.errorCode} is null)
+    or (${table.status} = 'completed' and ${table.completedAt} is not null and ${table.errorCode} is null)
+    or (${table.status} = 'failed' and ${table.completedAt} is not null and ${table.errorCode} is not null)
+  `),
+  check("sync_jobs_error_code", sql`${table.errorCode} is null or ${table.errorCode} ~ '^[A-Z][A-Z0-9_]{0,39}$'`),
+]);
+
+export const syncCheckpoints = pgTable("sync_checkpoints", {
+  sourceId: integer("source_id").primaryKey().references(() => dataSources.id),
+  jobId: text("job_id").notNull().references(() => syncJobs.id),
+  lastPageOffset: integer("last_page_offset").notNull(),
+  nextOffset: integer("next_offset"),
+  isComplete: boolean("is_complete").notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  check("sync_checkpoints_offsets", sql`
+    ${table.lastPageOffset} >= 0 and (${table.nextOffset} is null or ${table.nextOffset} >= 0)
+  `),
+  check("sync_checkpoints_completion", sql`${table.isComplete} = (${table.nextOffset} is null)`),
 ]);
