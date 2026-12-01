@@ -316,3 +316,10 @@
 - La migración `0008_round_coverage_history` inicializa el historial a partir de las coberturas ya publicadas. Su fecha de verificación queda nula porque no hay una fecha histórica registrada; la ficha muestra esta limitación y enlaza cada versión con la fuente.
 - La ficha pública compara territorios añadidos y retirados. F5.1 sigue EN PROGRESO: faltan requisitos, montos, altas detectadas automáticamente y transiciones de estado respaldadas por evidencia.
 - Validación local: 49 pruebas unitarias, migraciones y escrituras en PGlite aislado, ESLint, TypeScript, build de producción y 28 pruebas Playwright (escritorio y móvil) pasaron. No se consultó ni migró Neon.
+
+## F5.1 · Historial textual de montos y financiación (incremento parcial)
+
+- Se agregó `program_round_financing_versions`, con snapshots de texto oficial para cupos, presupuestos o recursos anunciados. El cargador conserva la fuente, la hora de verificación y omite reintentos idénticos; no convierte importes ni infiere valores.
+- La migración `0009_round_financing_history` inicializa siete ediciones con textos ya publicados en el catálogo y deja `verified_at` nulo porque no existía una hora histórica registrada. Las ediciones sin evidencia textual no reciben una línea base ficticia.
+- La ficha publica el historial separado de montos y financiación. F5.1 sigue EN PROGRESO: faltan requisitos, altas detectadas automáticamente y transiciones de estado respaldadas por evidencia.
+- Validación pendiente por restauración incompleta: `npm ci` y el reintento offline quedaron detenidos sin descargar el conjunto de dependencias, por lo que Vitest, lint, typecheck, build y Playwright no pudieron ejecutarse en esta sesión. Se verificó `git diff --check` y no se modificó Neon ni se consultaron secretos.

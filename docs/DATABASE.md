@@ -37,3 +37,9 @@ La migración inicializa una línea base de las ediciones existentes y deja su f
 ## Historial de cobertura
 
 `program_round_coverage_versions` guarda el arreglo de territorios de cada versión, el identificador de la edición, su fuente oficial y la hora de verificación. El cargador agrega un snapshot si cambia la cobertura o cambia la fuente asociada; repetir una verificación idéntica no duplica el historial. La migración `0008_round_coverage_history` inicializa snapshots a partir de las coberturas ya publicadas en el catálogo, enlazándolas con la fuente registrada para cada edición. Como el catálogo previo no registraba cuándo se verificó la cobertura, esos snapshots tienen `verified_at` nulo y la ficha lo indica. No se infieren cambios previos a esta línea base.
+
+## Historial de montos y financiación publicada
+
+`program_round_financing_versions` conserva texto oficial asociado a cupos, presupuesto o recursos anunciados, sin convertirlo a valores numéricos ni estimar importes. Cada edición enlaza el texto a su fuente y hora de verificación. El cargador acepta el texto solo como evidencia textual, rechaza cadenas vacías y crea una nueva versión si cambia el texto o la fuente. Reintentos idénticos no duplican versiones.
+
+La migración `0009_round_financing_history` copia únicamente los textos ya publicados en `round-facts.ts` para siete ediciones verificables y deja `verified_at` nulo porque el catálogo anterior no registraba una hora histórica de verificación. Las ediciones sin cupos, presupuesto o recursos oficiales publicados no reciben una línea base ficticia. El historial público informa esa ausencia y no presenta montos no oficiales.

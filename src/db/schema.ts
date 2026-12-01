@@ -94,3 +94,20 @@ export const programRoundCoverageVersions = pgTable("program_round_coverage_vers
   index("program_round_coverage_versions_round_idx").on(table.programId, table.edition, table.id),
   check("program_round_coverage_versions_array", sql`jsonb_typeof(${table.coverage}) = 'array' and jsonb_array_length(${table.coverage}) > 0`),
 ]);
+
+export const programRoundFinancingVersions = pgTable("program_round_financing_versions", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  programId: integer("program_id").notNull(),
+  edition: text("edition").notNull(),
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  financingText: text("financing_text").notNull(),
+}, (table) => [
+  foreignKey({
+    name: "program_round_financing_versions_round_fk",
+    columns: [table.programId, table.edition],
+    foreignColumns: [programRounds.programId, programRounds.edition],
+  }),
+  index("program_round_financing_versions_round_idx").on(table.programId, table.edition, table.id),
+  check("program_round_financing_versions_text", sql`length(trim(${table.financingText})) > 0`),
+]);

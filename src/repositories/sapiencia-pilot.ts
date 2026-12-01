@@ -36,6 +36,9 @@ export async function saveSapienciaPilot(
     entityUrl: "https://sapiencia.gov.co/",
     programName: "Fondos Sapiencia Pregrados",
     format: "html", benefitType: "forgivable_credit", coverage: ["medellin"],
+    financingText: edition === "2027-1"
+      ? "El anuncio informó 832 cupos, con 136 financiados con recursos ordinarios y 696 por Presupuesto Participativo."
+      : "Sapiencia anunció 359 cupos para esta edición.",
     closesAt: closingTime, closesOn: null,
   }, mode);
 }

@@ -2,7 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import { programRoundCoverageVersions, programRoundVersions } from "../../src/db/schema";
+import { programRoundCoverageVersions, programRoundFinancingVersions, programRoundVersions } from "../../src/db/schema";
 import { saveOfficialRound } from "../../src/repositories/official-round";
 
 it("migrates an isolated PostgreSQL catalog and records only verified round changes", async () => {
@@ -58,12 +58,14 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
       closesOn: null,
       benefitType: "financing" as const,
       coverage: ["medellin"] as const,
+      financingText: "Presupuesto oficial de $711.750.000 COP.",
     };
 
     await saveOfficialRound(db, verifiedAt, round);
     await saveOfficialRound(db, new Date("2026-11-26T15:00:00Z"), round);
     expect(await db.select().from(programRoundVersions)).toHaveLength(1);
     expect(await db.select().from(programRoundCoverageVersions)).toHaveLength(2);
+    expect(await db.select().from(programRoundFinancingVersions)).toHaveLength(1);
 
     await saveOfficialRound(db, new Date("2026-11-27T15:00:00Z"), {
       ...round,
@@ -82,10 +84,12 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
     await saveOfficialRound(db, new Date("2026-11-28T15:00:00Z"), {
       ...round,
       coverage: ["bogota"],
+      financingText: "Presupuesto oficial actualizado de $800.000.000 COP.",
     });
     await saveOfficialRound(db, new Date("2026-11-29T15:00:00Z"), {
       ...round,
       coverage: ["bogota"],
+      financingText: "Presupuesto oficial actualizado de $800.000.000 COP.",
     });
     const coverageVersions = await db.select().from(programRoundCoverageVersions);
     expect(coverageVersions.filter(({ edition }) => edition === "2026-1")).toHaveLength(2);
@@ -95,6 +99,16 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
     }))).toEqual([
       { coverage: ["medellin"], verifiedAt },
       { coverage: ["bogota"], verifiedAt: new Date("2026-11-28T15:00:00Z") },
+    ]);
+    await saveOfficialRound(db, new Date("2026-11-30T15:00:00Z"), {
+      ...round,
+      coverage: ["bogota"],
+      financingText: "Presupuesto oficial actualizado de $800.000.000 COP.",
+    });
+    const financingVersions = await db.select().from(programRoundFinancingVersions);
+    expect(financingVersions.filter(({ edition }) => edition === "2026-1").map(({ financingText }) => financingText)).toEqual([
+      "Presupuesto oficial de $711.750.000 COP.",
+      "Presupuesto oficial actualizado de $800.000.000 COP.",
     ]);
     await expect(saveOfficialRound(db, verifiedAt, {
       ...round,

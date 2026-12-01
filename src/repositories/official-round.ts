@@ -8,6 +8,7 @@ type Round = {
   sourceUrl: string; format: "html" | "pdf";
   startsOn: string; opensAt?: string; publishedOn: string;
   coverage?: readonly Coverage[];
+  financingText?: string;
   benefitType: (typeof programBenefitType.enumValues)[number];
 } & ({ closesAt: string; closesOn: null } | { closesAt: null; closesOn: string });
 
@@ -25,6 +26,8 @@ export async function saveOfficialRound(
   if (coverage && (coverage.length === 0 || new Set(coverage).size !== coverage.length)) {
     throw new Error("La cobertura debe contener territorios únicos.");
   }
+  const financingText = round.financingText?.trim();
+  if (financingText === "") throw new Error("El texto de financiación debe ser verificable y no vacío.");
 
   await db.execute(sql`
     with entity as (
@@ -90,6 +93,36 @@ export async function saveOfficialRound(
         where previous.program_id = coverage_round.program_id and previous.edition = coverage_round.edition
         order by previous.id desc limit 1
       ) is distinct from ${JSON.stringify(coverage ?? [])}::jsonb
+      returning id
+    ), financing_round as (
+      select program_id, edition, source_id
+      from updated_round
+      where ${financingText !== undefined}
+      union all
+      select rounds.program_id, rounds.edition, rounds.source_id
+      from program_rounds rounds
+      inner join programs on programs.id = rounds.program_id
+      where programs.slug = ${round.programId} and rounds.edition = ${round.edition}
+        and not exists (select 1 from updated_round)
+        and ${mode === "upsert" && financingText !== undefined}
+    ), financing_version as (
+      insert into program_round_financing_versions (program_id, edition, source_id, verified_at, financing_text)
+      select financing_round.program_id, financing_round.edition, financing_round.source_id,
+        ${verifiedAt.toISOString()}::timestamptz, ${financingText ?? null}
+      from financing_round
+      where ${financingText !== undefined}
+        and (
+          (
+            select previous.source_id from program_round_financing_versions previous
+            where previous.program_id = financing_round.program_id and previous.edition = financing_round.edition
+            order by previous.id desc limit 1
+          ) is distinct from financing_round.source_id
+          or (
+            select previous.financing_text from program_round_financing_versions previous
+            where previous.program_id = financing_round.program_id and previous.edition = financing_round.edition
+            order by previous.id desc limit 1
+          ) is distinct from ${financingText ?? null}
+        )
       returning id
     )
     insert into program_round_versions (program_id, edition, source_id, verified_at, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type)

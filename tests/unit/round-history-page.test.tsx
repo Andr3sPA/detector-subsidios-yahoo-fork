@@ -4,11 +4,13 @@ import Page from "../../src/app/beneficios/[programa]/[edicion]/page";
 import { connectDatabase } from "../../src/db";
 import { findProgramRound } from "../../src/repositories/program-rounds";
 import { listProgramRoundCoverageHistory } from "../../src/repositories/program-round-coverage-history";
+import { listProgramRoundFinancingHistory } from "../../src/repositories/program-round-financing-history";
 import { listProgramRoundHistory } from "../../src/repositories/program-round-history";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("../../src/repositories/program-rounds", () => ({ findProgramRound: vi.fn() }));
 vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listProgramRoundCoverageHistory: vi.fn() }));
+vi.mock("../../src/repositories/program-round-financing-history", () => ({ listProgramRoundFinancingHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-history", () => ({ listProgramRoundHistory: vi.fn() }));
 
 afterEach(() => {
@@ -71,6 +73,14 @@ it("publishes version differences with the evidence link on the edition page", a
       sourceUrl: "https://example.org/coverage-second",
     },
   ]);
+  vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([
+    {
+      id: 1,
+      verifiedAt: null,
+      financingText: "Presupuesto oficial de $711.750.000 COP.",
+      sourceUrl: "https://example.org/financing-first",
+    },
+  ]);
 
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
@@ -85,6 +95,9 @@ it("publishes version differences with the evidence link on the edition page", a
   expect(html).toContain("Cobertura retirada: San Agustín, Huila");
   expect(html).toContain("https://example.org/coverage-first");
   expect(html).toContain("https://example.org/coverage-second");
+  expect(html).toContain("Historial de montos y financiación publicada");
+  expect(html).toContain("Presupuesto oficial de $711.750.000 COP.");
+  expect(html).toContain("https://example.org/financing-first");
   expect(connectDatabase).toHaveBeenCalledOnce();
 });
 
@@ -107,10 +120,12 @@ it("shows an explicit empty history state without fabricating past changes", asy
   });
   vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
   vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
 
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
   }));
   expect(html).toContain("Aún no hay versiones verificadas de esta edición.");
   expect(html).toContain("Aún no hay versiones de cobertura registradas.");
+  expect(html).toContain("No hay montos ni recursos verificados versionados para esta edición.");
 });

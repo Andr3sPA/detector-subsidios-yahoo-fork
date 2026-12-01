@@ -4,11 +4,13 @@ import { connectDatabase } from "../../../../db";
 import { findProgramRound } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
+import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 import { describeRoundHistory } from "../../../../services/round-history";
 import { describeCoverageHistory } from "../../../../services/coverage-history";
+import { describeFinancingHistory } from "../../../../services/financing-history";
 import { compatibilityHref } from "../../../../services/compatibility";
 import { calendarDownload } from "../../../../services/calendar-download";
 import { calendarClosingEvent } from "../../../../services/opportunity-calendar";
@@ -23,17 +25,20 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   let round: Awaited<ReturnType<typeof findProgramRound>> | undefined;
   let history: Awaited<ReturnType<typeof listProgramRoundHistory>> | undefined;
   let coverageHistory: Awaited<ReturnType<typeof listProgramRoundCoverageHistory>> | undefined;
+  let financingHistory: Awaited<ReturnType<typeof listProgramRoundFinancingHistory>> | undefined;
   try {
     const db = connectDatabase();
-    [round, history, coverageHistory] = await Promise.all([
+    [round, history, coverageHistory, financingHistory] = await Promise.all([
       findProgramRound(db, programa, edition, now),
       listProgramRoundHistory(db, programa, edition),
       listProgramRoundCoverageHistory(db, programa, edition),
+      listProgramRoundFinancingHistory(db, programa, edition),
     ]);
   } catch {
     round = undefined;
     history = undefined;
     coverageHistory = undefined;
+    financingHistory = undefined;
   }
   if (round === null) notFound();
   if (!round) {
@@ -42,6 +47,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const facts = findRoundFacts(round.programSlug, round.edition);
   const historyEntries = history ? describeRoundHistory(history) : [];
   const coverageHistoryEntries = coverageHistory ? describeCoverageHistory(coverageHistory) : [];
+  const financingHistoryEntries = financingHistory ? describeFinancingHistory(financingHistory) : [];
   const url = officialLink(round.sourceUrl);
   const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
   const deadline = round.status === "closed" ? null : calendarDownload(calendarClosingEvent(round), now);
@@ -151,6 +157,33 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             })}
           </ol>
           : <p className="mt-3">Aún no hay versiones de cobertura registradas.</p>}
+      </section>
+      <section className="directory-notice mt-8" aria-labelledby="financing-history-heading">
+        <h2 id="financing-history-heading" className="font-bold">Historial de montos y financiación publicada</h2>
+        <p>Conserva el texto oficial de cupos o presupuesto publicado. No convierte ni estima montos.</p>
+        {financingHistoryEntries.length
+          ? <ol className="mt-4 grid gap-4">
+            {financingHistoryEntries.map(({ version, initial, changed }) => {
+              const evidenceUrl = officialLink(version.sourceUrl);
+              return (
+                <li key={version.id} className="border-l-2 border-[var(--green)] pl-4">
+                  <p className="font-semibold">{version.verifiedAt
+                    ? `Verificada ${localDateTime(version.verifiedAt)} (hora de Colombia)`
+                    : "Versión inicial; fecha de verificación no registrada"}</p>
+                  <p className="mt-2">{version.financingText}</p>
+                  {initial
+                    ? <p>Primera evidencia conservada; no se atribuyen cambios anteriores al historial.</p>
+                    : changed
+                      ? <p>Se publicó una evidencia distinta de montos o financiación.</p>
+                      : <p>La verificación no encontró cambios en el texto publicado.</p>}
+                  {evidenceUrl
+                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta versión</a>
+                    : <p className="mt-2">Fuente oficial no disponible.</p>}
+                </li>
+              );
+            })}
+          </ol>
+          : <p className="mt-3">No hay montos ni recursos verificados versionados para esta edición.</p>}
       </section>
     </article>
   );
