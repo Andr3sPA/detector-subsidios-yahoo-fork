@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { programBenefitType } from "../db/schema";
-import type { Coverage } from "../services/round-facts";
+import type { Coverage, OfficialRequirement } from "../services/round-facts";
 
 type Round = {
   entitySlug: string; entityName: string; entityUrl: string;
@@ -9,6 +9,7 @@ type Round = {
   startsOn: string; opensAt?: string; publishedOn: string;
   coverage?: readonly Coverage[];
   financingText?: string;
+  requirements?: readonly OfficialRequirement[];
   benefitType: (typeof programBenefitType.enumValues)[number];
 } & ({ closesAt: string; closesOn: null } | { closesAt: null; closesOn: string });
 
@@ -28,6 +29,16 @@ export async function saveOfficialRound(
   }
   const financingText = round.financingText?.trim();
   if (financingText === "") throw new Error("El texto de financiación debe ser verificable y no vacío.");
+  const requirements = round.requirements?.map(({ id, question, explanation }) => ({
+    id: id.trim(),
+    question: question.trim(),
+    explanation: explanation.trim(),
+  }));
+  if (requirements?.some(({ id, question, explanation }) => !id || !question || !explanation)
+    || (requirements && new Set(requirements.map(({ id }) => id)).size !== requirements.length)) {
+    throw new Error("Los requisitos oficiales deben tener identificadores únicos y texto verificable.");
+  }
+  const requirementsJson = requirements === undefined ? undefined : JSON.stringify(requirements);
 
   await db.execute(sql`
     with entity as (
@@ -122,6 +133,36 @@ export async function saveOfficialRound(
             where previous.program_id = financing_round.program_id and previous.edition = financing_round.edition
             order by previous.id desc limit 1
           ) is distinct from ${financingText ?? null}
+        )
+      returning id
+    ), requirement_round as (
+      select program_id, edition, source_id
+      from updated_round
+      where ${requirements !== undefined}
+      union all
+      select rounds.program_id, rounds.edition, rounds.source_id
+      from program_rounds rounds
+      inner join programs on programs.id = rounds.program_id
+      where programs.slug = ${round.programId} and rounds.edition = ${round.edition}
+        and not exists (select 1 from updated_round)
+        and ${mode === "upsert" && requirements !== undefined}
+    ), requirement_version as (
+      insert into program_round_requirement_versions (program_id, edition, source_id, verified_at, requirements)
+      select requirement_round.program_id, requirement_round.edition, requirement_round.source_id,
+        ${verifiedAt.toISOString()}::timestamptz, ${requirementsJson ?? "[]"}::jsonb
+      from requirement_round
+      where ${requirements !== undefined}
+        and (
+          (
+            select previous.source_id from program_round_requirement_versions previous
+            where previous.program_id = requirement_round.program_id and previous.edition = requirement_round.edition
+            order by previous.id desc limit 1
+          ) is distinct from requirement_round.source_id
+          or (
+            select previous.requirements from program_round_requirement_versions previous
+            where previous.program_id = requirement_round.program_id and previous.edition = requirement_round.edition
+            order by previous.id desc limit 1
+          ) is distinct from ${requirementsJson ?? "[]"}::jsonb
         )
       returning id
     )

@@ -35,7 +35,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F3.1 | Directorio y ficha | F2.2, F1.3 | COMPLETADO | Búsqueda, orden, paginación y filtros por nombre, entidad, categoría, tipo, población, territorio, estado y fechas. Fichas con procedencia y campos desconocidos visibles como «No publicado» |
 | F4.1 | Requisitos estructurados y motor determinista | F3.1 | COMPLETADO | Casos positivos, negativos, omitidos y contradictorios con explicación por requisito |
 | F4.2 | Asistente público | F4.1 | COMPLETADO | Progreso accesible, omisión de preguntas y resultados sin cuentas, almacenamiento ni trazas de respuestas; navegación móvil usable |
-| F5.1 | Cambios, estados e historial público | F2.2, F3.1 | EN PROGRESO | Detecta altas, aperturas, prórrogas, cierres, cambios de requisitos, montos y cobertura mediante evidencia |
+| F5.1 | Cambios, estados e historial público | F2.2, F3.1 | EN PROGRESO | Versiona fechas, requisitos oficiales, cobertura y financiación con evidencia; altas y transiciones automáticas siguen pendientes |
 | F6.1 | Pilotos territoriales Medellín y Antioquia | F5.1 | PENDIENTE | Coberturas comprobadas con códigos territoriales y dos decisiones de admisión documentadas |
 | F7.1 | Calendario, guías y páginas de territorio | F6.1, F3.1 | PENDIENTE | Fechas Colombia, vigencia confirmada diferenciada, pasos con evidencia y páginas solo donde haya datos |
 | F7.2 | Verificación de enlaces oficiales y autorizados | F3.1 | PENDIENTE | Destinos identificados, aviso para enlaces sin verificar y manejo seguro de redirecciones |
@@ -71,4 +71,4 @@ Vitest cubrirá extracción, normalización, clasificación, duplicados, diferen
 
 Ver [despliegue y cuotas](docs/DEPLOYMENT.md), [decisiones](DECISIONS.md) y [bloqueos](docs/KNOWN_ISSUES.md).
 
-F5.1 tiene incrementos parciales: historial público e inmutable de versiones verificadas para fechas de apertura, fechas de cierre, publicación y tipo de beneficio ya guardados en `program_rounds`, además de snapshots de cobertura y texto oficial de cupos o financiación asociados a la fuente oficial. Las líneas base sin hora histórica dejan la verificación nula. El criterio completo sigue pendiente: requisitos, altas detectadas automáticamente y transiciones de estado todavía no tienen captura versionada respaldada por evidencia.
+F5.1 tiene incrementos parciales: historial público e inmutable de versiones verificadas para fechas de apertura, fechas de cierre, publicación y tipo de beneficio ya guardados en `program_rounds`, además de snapshots de cobertura, texto oficial de cupos o financiación y requisitos estructurados asociados a la fuente oficial. Las líneas base sin hora histórica dejan la verificación nula. El criterio completo sigue pendiente: altas detectadas automáticamente y transiciones de estado todavía no tienen captura versionada respaldada por evidencia.
