@@ -302,3 +302,10 @@
 - Se corrigió la brecha observable de procedencia incompleta: las fichas y tarjetas muestran explícitamente «No publicado» o «No publicada» cuando falta el tipo, la cobertura, la apertura, el cierre, la audiencia, los cupos, los recursos o el proceso en la evidencia revisada. No se inventan datos ni se agrega migración.
 - Estado: F3.1 completado. F2.2 continúa; no se amplió alcance a F5/F6/F7.
 - Validación local: `npm ci --ignore-scripts`, reconstrucción de esbuild, 43 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright en escritorio y móvil pasaron.
+
+## F5.1 · Historial público auditable (incremento parcial)
+
+- Se conserva un historial versionado de fechas de apertura, cierre y publicación, además del tipo de beneficio, asociado a la fuente oficial de cada edición. La ficha pública compara versiones consecutivas y enlaza su evidencia HTTPS.
+- La migración inicializa el historial de ediciones existentes sin atribuirles una fecha de verificación que no estaba registrada. Las pruebas PostgreSQL ejecutan migraciones y escrituras en PGlite aislado; no se aplicaron migraciones en Neon.
+- El incremento no cubre cambios en requisitos, montos, cobertura ni transiciones de estado. F5.1 sigue EN PROGRESO; no se presenta como criterio completado.
+- Validación: 48 pruebas unitarias pasaron, incluida la prueba de migración/escrituras aisladas; ESLint y TypeScript pasaron. El build compila, pero su verificación de tipos falla en tres páginas preexistentes (`beneficios/page.tsx`, `calendario/page.tsx` y `municipios/page.tsx`) y el mismo error se reproduce en el baseline limpio. Playwright no completó porque la página agotó el tiempo mientras el servidor compilaba.

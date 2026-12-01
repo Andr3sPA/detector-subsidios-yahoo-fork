@@ -10,3 +10,4 @@
 | D06 | Asistente sin perfil persistente | Reduce datos personales en infraestructura y registros | F4.2 |
 | D07 | Hardware y servicios gratuitos durante el piloto | Conserva presupuesto y facilita ejecución local | F9.1 |
 | D08 | Admitir MinVivienda S08 como segunda fuente nacional y mantenerlo como evidencia histórica | La API, identidad, licencia CC BY-SA 4.0, estabilidad mensual y campos públicos están comprobados; no demuestra vigencia ni aperturas | F2.1 |
+| D09 | Versionar solo los campos de edición ya persistidos y enlazar cada versión con su fuente | Permite publicar diferencias comprobables sin inferir requisitos, montos, cobertura ni estados no capturados | F5.1 |
