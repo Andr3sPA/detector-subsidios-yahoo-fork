@@ -191,4 +191,4 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
   } finally {
     await postgres.close();
   }
-}, 30_000);
+}, 60_000);

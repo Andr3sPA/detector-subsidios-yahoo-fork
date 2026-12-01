@@ -78,6 +78,13 @@
       "when": 1796141846685,
       "tag": "0010_round_requirement_history",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796160900000,
+      "tag": "0011_source_sync_checkpoints",
+      "breakpoints": true
     }
   ]
 }
