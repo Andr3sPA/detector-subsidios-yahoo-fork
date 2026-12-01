@@ -1,4 +1,5 @@
 import type { connectDatabase } from "../db";
+import { findRoundFacts } from "../services/round-facts";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 
@@ -26,6 +27,7 @@ export async function saveAteneaTrainingRound(
     format: "html",
     benefitType: "free_training",
     coverage: ["bogota"],
+    requirements: findRoundFacts("talento-capital-formacion", "10.1")?.requirements,
     financingText: "Atenea ofrece 500 cupos sin costo. La certificación de industria es gratuita para quienes cumplan al menos 63 de las 90 horas.",
     opensAt: `${evidence.startsOn}T15:00:00-05:00`,
     closesAt: `${evidence.endsOn}T23:59:00-05:00`,

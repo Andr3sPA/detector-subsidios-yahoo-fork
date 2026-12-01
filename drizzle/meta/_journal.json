@@ -64,6 +64,20 @@
       "when": 1796133535716,
       "tag": "0008_round_coverage_history",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796141846684,
+      "tag": "0009_round_financing_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796141846685,
+      "tag": "0010_round_requirement_history",
+      "breakpoints": true
     }
   ]
 }

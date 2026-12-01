@@ -5,12 +5,14 @@ import { connectDatabase } from "../../src/db";
 import { findProgramRound } from "../../src/repositories/program-rounds";
 import { listProgramRoundCoverageHistory } from "../../src/repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../src/repositories/program-round-financing-history";
+import { listProgramRoundRequirementHistory } from "../../src/repositories/program-round-requirement-history";
 import { listProgramRoundHistory } from "../../src/repositories/program-round-history";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("../../src/repositories/program-rounds", () => ({ findProgramRound: vi.fn() }));
 vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listProgramRoundCoverageHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-financing-history", () => ({ listProgramRoundFinancingHistory: vi.fn() }));
+vi.mock("../../src/repositories/program-round-requirement-history", () => ({ listProgramRoundRequirementHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-history", () => ({ listProgramRoundHistory: vi.fn() }));
 
 afterEach(() => {
@@ -81,6 +83,28 @@ it("publishes version differences with the evidence link on the edition page", a
       sourceUrl: "https://example.org/financing-first",
     },
   ]);
+  vi.mocked(listProgramRoundRequirementHistory).mockResolvedValue([
+    {
+      id: 1,
+      verifiedAt: null,
+      requirements: [{
+        id: "formalizacion",
+        question: "¿Está formalmente constituido tu negocio?",
+        explanation: "La convocatoria exige acreditar formalización.",
+      }],
+      sourceUrl: "https://example.org/requirements-first",
+    },
+    {
+      id: 2,
+      verifiedAt: new Date("2026-11-20T15:00:00Z"),
+      requirements: [{
+        id: "formalizacion",
+        question: "¿El negocio tiene matrícula vigente?",
+        explanation: "La convocatoria exige acreditar formalización.",
+      }],
+      sourceUrl: "https://example.org/requirements-second",
+    },
+  ]);
 
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
@@ -98,6 +122,11 @@ it("publishes version differences with the evidence link on the edition page", a
   expect(html).toContain("Historial de montos y financiación publicada");
   expect(html).toContain("Presupuesto oficial de $711.750.000 COP.");
   expect(html).toContain("https://example.org/financing-first");
+  expect(html).toContain("Historial público de requisitos oficiales");
+  expect(html).toContain("¿Está formalmente constituido tu negocio?");
+  expect(html).toContain("Requisito actualizado: ¿Está formalmente constituido tu negocio? → ¿El negocio tiene matrícula vigente?");
+  expect(html).toContain("https://example.org/requirements-first");
+  expect(html).toContain("https://example.org/requirements-second");
   expect(connectDatabase).toHaveBeenCalledOnce();
 });
 
@@ -121,6 +150,7 @@ it("shows an explicit empty history state without fabricating past changes", asy
   vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
   vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
   vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundRequirementHistory).mockResolvedValue([]);
 
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
@@ -128,4 +158,5 @@ it("shows an explicit empty history state without fabricating past changes", asy
   expect(html).toContain("Aún no hay versiones verificadas de esta edición.");
   expect(html).toContain("Aún no hay versiones de cobertura registradas.");
   expect(html).toContain("No hay montos ni recursos verificados versionados para esta edición.");
+  expect(html).toContain("No hay requisitos oficiales versionados para esta edición.");
 });
