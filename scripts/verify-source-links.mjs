@@ -1,7 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-const officialHosts = new Set(["prosperidadsocial.gov.co", "www.sena.edu.co"]);
+const officialHosts = new Set([
+  "prosperidadsocial.gov.co",
+  "www.sena.edu.co",
+  "www.agenciaatenea.gov.co",
+  "vivienda.meta.gov.co",
+]);
 
 export async function verifySourceLink(reference, request = fetch) {
   const url = new URL(reference.url);

@@ -323,3 +323,11 @@
 - La migración `0009_round_financing_history` inicializa siete ediciones con textos ya publicados en el catálogo y deja `verified_at` nulo porque no existía una hora histórica registrada. Las ediciones sin evidencia textual no reciben una línea base ficticia.
 - La ficha publica el historial separado de montos y financiación. F5.1 sigue EN PROGRESO: faltan requisitos, altas detectadas automáticamente y transiciones de estado respaldadas por evidencia.
 - Validación pendiente por restauración incompleta: `npm ci` y el reintento offline quedaron detenidos sin descargar el conjunto de dependencias, por lo que Vitest, lint, typecheck, build y Playwright no pudieron ejecutarse en esta sesión. Se verificó `git diff --check` y no se modificó Neon ni se consultaron secretos.
+
+## F7.2 · Verificación de enlaces oficiales (avance parcial)
+
+- Se amplió la allowlist exacta del verificador para admitir `www.agenciaatenea.gov.co` y `vivienda.meta.gov.co`, además de los hosts existentes `prosperidadsocial.gov.co` y `www.sena.edu.co`.
+- Las fuentes registradas de Agencia Atenea y Vivienda Meta quedaron documentadas como entidades oficiales. La admisión conserva coincidencia exacta de host, HTTPS, rechazo de puerto/credenciales/query/hash y redirecciones manuales sin comodines ni rastreo SSRF.
+- La sonda manual confirmó HTTP 200 sin redirección para el enlace de Agencia Atenea y HTTP 200 con HTML para Vivienda Meta usando `GET`. El verificador con `HEAD` devolvió HTTP 500 para Vivienda Meta; el dominio queda admitido por evidencia institucional local y respuesta HTML accesible, pero F7.2 sigue sin aceptación completa hasta confirmar por sondeo una respuesta estable del verificador.
+- Las pruebas específicas de enlaces pasan, junto con lint, typecheck y build. La suite completa registró 51 pruebas aprobadas y una prueba aislada de historial de financiación con dos filas donde el fixture esperaba una; no corresponde a los cambios de enlaces. La restauración npm no consultó Neon ni leyó/modificó secretos.
+- Quedan pendientes la resolución o aislamiento documentado del fixture de financiación y el sondeo estable de Vivienda Meta antes de presentar F7.2 como completado.
