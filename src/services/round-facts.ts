@@ -27,9 +27,16 @@ type RoundFacts = {
   territories: readonly Coverage[];
   summary: string;
   audience?: string;
+  requirements?: readonly OfficialRequirement[];
   financing?: string;
   applicationUrl?: string;
   steps?: readonly string[];
+};
+
+export type OfficialRequirement = {
+  id: string;
+  question: string;
+  explanation: string;
 };
 
 export const roundFacts: readonly RoundFacts[] = [
@@ -37,6 +44,18 @@ export const roundFacts: readonly RoundFacts[] = [
     programSlug: "mi-casa-segura-meta", edition: "2026-2", topic: "vivienda", territories: ["villavicencio"],
     summary: "Subsidio complementario para comprar vivienda nueva de interés social en proyectos seleccionados en Villavicencio.",
     audience: "Hogares que cumplan las condiciones del subsidio familiar de vivienda del Meta y se postulen a un proyecto habilitado en Villavicencio.",
+    requirements: [
+      {
+        id: "condiciones-sfv",
+        question: "¿Tu hogar cumple las condiciones del subsidio familiar de vivienda del Meta?",
+        explanation: "La resolución requiere que el hogar sea elegible para el subsidio familiar de vivienda.",
+      },
+      {
+        id: "proyecto-vis",
+        question: "¿Te postularías a una vivienda nueva de interés social en un proyecto habilitado en Villavicencio?",
+        explanation: "La postulación corresponde a una vivienda VIS nueva habilitada en Villavicencio.",
+      },
+    ],
     applicationUrl: "https://vivienda.meta.gov.co/",
     steps: [
       "Consulta los requisitos, documentos y proyectos habilitados en vivienda.meta.gov.co.",
@@ -49,6 +68,23 @@ export const roundFacts: readonly RoundFacts[] = [
     topic: "educacion", territories: ["bogota"],
     summary: "Cursos virtuales de 90 horas sobre marketing digital y finanzas o atención al cliente, con énfasis en inteligencia artificial.",
     audience: "Personas bachilleres que residan en Bogotá D. C. y tengan 18 años cumplidos al cierre. El lineamiento oficial detalla cómo acreditar la residencia y las restricciones relacionadas con ediciones anteriores.",
+    requirements: [
+      {
+        id: "residencia-bogota",
+        question: "¿Resides en Bogotá D. C.?",
+        explanation: "El lineamiento limita la convocatoria a aspirantes residentes en Bogotá.",
+      },
+      {
+        id: "bachillerato",
+        question: "¿Tienes título de bachiller o validaste el bachillerato ante el ICFES?",
+        explanation: "La ficha exige acreditar bachillerato o su validación ante el ICFES.",
+      },
+      {
+        id: "edad",
+        question: "¿Tienes 18 años cumplidos al cierre de la convocatoria?",
+        explanation: "La edad mínima se mide a la fecha de cierre publicada.",
+      },
+    ],
     financing: "Atenea ofrece 500 cupos sin costo. La certificación de industria es gratuita para quienes cumplan al menos 63 de las 90 horas.",
     steps: [
       "Revisar el lineamiento para aspirantes en la página oficial de Atenea.",
@@ -62,6 +98,23 @@ export const roundFacts: readonly RoundFacts[] = [
     territories: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
     summary: "Capital semilla para fortalecer negocios afectados por el terremoto del 10 de agosto de 2026 o por incendios forestales.",
     audience: "Negocios formalmente constituidos en los departamentos indicados, con afectación acreditada según las bases. Admite postulaciones individuales y asociativas.",
+    requirements: [
+      {
+        id: "territorio-negocio",
+        question: "¿Está tu negocio en Caldas, Chocó, Quindío, Risaralda, Tolima o Valle del Cauca?",
+        explanation: "Los términos limitan la convocatoria a estos seis departamentos.",
+      },
+      {
+        id: "formalizacion",
+        question: "¿Está formalmente constituido tu negocio?",
+        explanation: "La convocatoria exige acreditar formalización del negocio.",
+      },
+      {
+        id: "afectacion",
+        question: "¿Puedes acreditar que tu negocio se vio afectado por el terremoto del 10 de agosto de 2026 o por incendios forestales?",
+        explanation: "Debes aportar evidencia verificable de una afectación admitida.",
+      },
+    ],
     financing: "Presupuesto total de $34.140.799.482 COP. Los montos por proyecto y las condiciones de condonación se detallan en los términos oficiales.",
     steps: [
       "Revisar la documentación exigida para acreditar la afectación y la formalización del negocio.",

@@ -5,12 +5,14 @@ import { findProgramRound } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
+import { listProgramRoundRequirementHistory } from "../../../../repositories/program-round-requirement-history";
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 import { describeRoundHistory } from "../../../../services/round-history";
 import { describeCoverageHistory } from "../../../../services/coverage-history";
 import { describeFinancingHistory } from "../../../../services/financing-history";
+import { describeRequirementHistory } from "../../../../services/requirement-history";
 import { compatibilityHref } from "../../../../services/compatibility";
 import { calendarDownload } from "../../../../services/calendar-download";
 import { calendarClosingEvent } from "../../../../services/opportunity-calendar";
@@ -26,19 +28,22 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   let history: Awaited<ReturnType<typeof listProgramRoundHistory>> | undefined;
   let coverageHistory: Awaited<ReturnType<typeof listProgramRoundCoverageHistory>> | undefined;
   let financingHistory: Awaited<ReturnType<typeof listProgramRoundFinancingHistory>> | undefined;
+  let requirementHistory: Awaited<ReturnType<typeof listProgramRoundRequirementHistory>> | undefined;
   try {
     const db = connectDatabase();
-    [round, history, coverageHistory, financingHistory] = await Promise.all([
+    [round, history, coverageHistory, financingHistory, requirementHistory] = await Promise.all([
       findProgramRound(db, programa, edition, now),
       listProgramRoundHistory(db, programa, edition),
       listProgramRoundCoverageHistory(db, programa, edition),
       listProgramRoundFinancingHistory(db, programa, edition),
+      listProgramRoundRequirementHistory(db, programa, edition),
     ]);
   } catch {
     round = undefined;
     history = undefined;
     coverageHistory = undefined;
     financingHistory = undefined;
+    requirementHistory = undefined;
   }
   if (round === null) notFound();
   if (!round) {
@@ -48,6 +53,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const historyEntries = history ? describeRoundHistory(history) : [];
   const coverageHistoryEntries = coverageHistory ? describeCoverageHistory(coverageHistory) : [];
   const financingHistoryEntries = financingHistory ? describeFinancingHistory(financingHistory) : [];
+  const requirementHistoryEntries = requirementHistory ? describeRequirementHistory(requirementHistory) : [];
   const url = officialLink(round.sourceUrl);
   const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
   const deadline = round.status === "closed" ? null : calendarDownload(calendarClosingEvent(round), now);
@@ -184,6 +190,48 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             })}
           </ol>
           : <p className="mt-3">No hay montos ni recursos verificados versionados para esta edición.</p>}
+      </section>
+      <section className="directory-notice mt-8" aria-labelledby="requirement-history-heading">
+        <h2 id="requirement-history-heading" className="font-bold">Historial público de requisitos oficiales</h2>
+        <p>Conserva las condiciones estructuradas a partir de la fuente oficial y compara cada versión con la anterior.</p>
+        {requirementHistoryEntries.length
+          ? <ol className="mt-4 grid gap-4">
+            {requirementHistoryEntries.map(({ version, initial, sourceChanged, added, removed, changed }) => {
+              const evidenceUrl = officialLink(version.sourceUrl);
+              return (
+                <li key={version.id} className="border-l-2 border-[var(--green)] pl-4">
+                  <p className="font-semibold">{version.verifiedAt
+                    ? `Verificada ${localDateTime(version.verifiedAt)} (hora de Colombia)`
+                    : "Versión inicial; fecha de verificación no registrada"}</p>
+                  {version.requirements.length
+                    ? <ul className="mt-2 list-disc pl-5">{version.requirements.map((requirement) => (
+                      <li key={requirement.id}><span className="font-semibold">{requirement.question}</span> {requirement.explanation}</li>
+                    ))}</ul>
+                    : <p className="mt-2">La fuente oficial consultada no publicó requisitos estructurados para esta versión.</p>}
+                  {initial
+                    ? <p className="mt-2">Primera versión conservada; no se atribuyen cambios anteriores al historial.</p>
+                    : added.length || removed.length || changed.length
+                      ? <ul className="mt-2 list-disc pl-5">
+                        {added.map(({ id, question }) => <li key={`added-${id}`}>Requisito añadido: {question}</li>)}
+                        {removed.map(({ id, question }) => <li key={`removed-${id}`}>Requisito retirado: {question}</li>)}
+                        {changed.map(({ from, to }) => <li key={`changed-${to.id}`}>
+                          <span>Requisito actualizado: {from.question} → {to.question}</span>
+                          {from.explanation !== to.explanation && (
+                            <p>Explicación: {from.explanation} → {to.explanation}</p>
+                          )}
+                        </li>)}
+                      </ul>
+                      : <p className="mt-2">{sourceChanged
+                        ? "Los requisitos no cambiaron; se actualizó la fuente de evidencia."
+                        : "La verificación no encontró cambios en los requisitos."}</p>}
+                  {evidenceUrl
+                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de estos requisitos</a>
+                    : <p className="mt-2">Fuente oficial no disponible.</p>}
+                </li>
+              );
+            })}
+          </ol>
+          : <p className="mt-3">No hay requisitos oficiales versionados para esta edición.</p>}
       </section>
     </article>
   );

@@ -322,4 +322,11 @@
 - Se agregó `program_round_financing_versions`, con snapshots de texto oficial para cupos, presupuestos o recursos anunciados. El cargador conserva la fuente, la hora de verificación y omite reintentos idénticos; no convierte importes ni infiere valores.
 - La migración `0009_round_financing_history` inicializa siete ediciones con textos ya publicados en el catálogo y deja `verified_at` nulo porque no existía una hora histórica registrada. Las ediciones sin evidencia textual no reciben una línea base ficticia.
 - La ficha publica el historial separado de montos y financiación. F5.1 sigue EN PROGRESO: faltan requisitos, altas detectadas automáticamente y transiciones de estado respaldadas por evidencia.
-- Validación pendiente por restauración incompleta: `npm ci` y el reintento offline quedaron detenidos sin descargar el conjunto de dependencias, por lo que Vitest, lint, typecheck, build y Playwright no pudieron ejecutarse en esta sesión. Se verificó `git diff --check` y no se modificó Neon ni se consultaron secretos.
+- Validación de financiación pendiente por restauración incompleta: la instalación previa de dependencias quedó detenida, por lo que Vitest, lint, typecheck, build y Playwright no pudieron ejecutarse en esa sesión. Se verificó `git diff --check` y no se modificó Neon ni se consultaron secretos.
+
+## F5.1 · Historial de requisitos oficiales (incremento parcial)
+
+- Se añadió `program_round_requirement_versions` y la migración `0010_round_requirement_history`, con snapshots por edición, claves estables, fuente oficial y hora de verificación. La línea base conserva los requisitos ya usados por el asistente para tres ediciones, con `verified_at` nulo porque no existía ese registro histórico.
+- Los requisitos estructurados se mantienen junto a los hechos de la edición y alimentan tanto el asistente como el historial, evitando duplicar versiones divergentes. Las escrituras futuras omiten snapshots idénticos y el detalle público informa requisitos añadidos, retirados y modificados con enlace de evidencia.
+- La evidencia se vincula a las fuentes institucionales de la edición; no se añaden datos de terceros ni se generan requisitos mediante IA. F5.1 sigue EN PROGRESO: faltan altas automáticas y transiciones de estado respaldadas por evidencia.
+- Validación local: 51 pruebas unitarias, migraciones y escrituras en PGlite aislado, ESLint, TypeScript, build de producción y 28 pruebas Playwright (escritorio y móvil) pasaron. No se consultó ni migró Neon y no se ejecutó ningún despliegue.

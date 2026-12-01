@@ -1,4 +1,5 @@
 import type { connectDatabase } from "../db";
+import { findRoundFacts } from "../services/round-facts";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 
@@ -26,6 +27,7 @@ export async function saveMetaHousingRound(
     format: "pdf",
     benefitType: "subsidy",
     coverage: ["villavicencio"],
+    requirements: findRoundFacts("mi-casa-segura-meta", "2026-2")?.requirements,
     closesAt: null,
     closesOn: evidence.endsOn,
   }, mode);

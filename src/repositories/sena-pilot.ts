@@ -1,4 +1,5 @@
 import type { connectDatabase } from "../db";
+import { findRoundFacts } from "../services/round-facts";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 
@@ -91,6 +92,7 @@ export async function saveSenaVolverACrecerRound(
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
     coverage: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
+    requirements: findRoundFacts("fondo-emprender-sena", "168 · Volver a Crecer")?.requirements,
     financingText: "Presupuesto total de $34.140.799.482 COP. Los montos por proyecto y las condiciones de condonación se detallan en los términos oficiales.",
     closesAt: `${evidence.endsOn}T18:00:00-05:00`, closesOn: null,
   }, mode);
