@@ -27,3 +27,9 @@ Cada edición puede guardar el tipo de beneficio en program_rounds.benefit_type.
 Las ediciones admiten exactamente una representación del cierre. closes_at conserva un instante oficial y closes_on conserva una fecha de Colombia cuando la fuente omite la hora. En el segundo caso, el directorio marca el día de cierre con horario por confirmar y cambia a cerrada al comenzar el día siguiente.
 
 F4.1 no requiere una migración: el motor público consume requisitos estructurados definidos junto a los cuestionarios y conserva las respuestas exclusivamente en memoria del navegador. Cualquier requisito persistido deberá conservar identificación estable, obligatoriedad, explicación y evidencia antes de ampliar este piloto.
+
+## Primer incremento de F5.1
+
+`program_round_versions` conserva snapshots inmutables de cada alta o cambio en fechas de apertura y cierre, publicación o tipo de beneficio. Cada snapshot incluye la edición, su fuente oficial y la hora en que se verificó. El upsert escribe el snapshot en la misma sentencia que cambia la edición y solo cuando sus campos versionados difieren; reintentar una carga sin cambios no crea versiones duplicadas.
+
+La migración inicializa una línea base de las ediciones existentes y deja su fecha de verificación vacía: el catálogo previo no guardaba una hora de verificación por edición. Las versiones posteriores sí incluyen la hora verificada. La ficha pública compara snapshots consecutivos y enlaza cada uno con su evidencia. No reconstruye cambios anteriores al primer snapshot ni versiona todavía requisitos, montos, cobertura o transiciones de estado, así que F5.1 sigue en progreso.

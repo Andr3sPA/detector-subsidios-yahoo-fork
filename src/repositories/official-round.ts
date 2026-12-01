@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm";
-import type { connectDatabase } from "../db";
+import { sql, type SQL } from "drizzle-orm";
 import type { programBenefitType } from "../db/schema";
 
 type Round = {
@@ -12,8 +11,10 @@ type Round = {
 
 export type RoundWriteMode = "upsert" | "insert";
 
+type SqlExecutor = { execute: (query: SQL) => PromiseLike<unknown> };
+
 export async function saveOfficialRound(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: SqlExecutor,
   verifiedAt: Date,
   round: Round,
   mode: RoundWriteMode = "upsert",
@@ -36,18 +37,30 @@ export async function saveOfficialRound(
       on conflict (slug) do update set name = excluded.name
       returning id
     )
-    insert into program_rounds (program_id, edition, source_id, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type)
-    select program.id, ${round.edition}, source.id, ${round.startsOn}::date,
-      ${round.opensAt ?? null}::timestamptz, ${round.closesAt}::timestamptz, ${round.closesOn}::date, ${round.publishedOn}::date, ${round.benefitType}::program_benefit_type
-    from program cross join source
-    on conflict (program_id, edition) do update set
-      source_id = excluded.source_id,
-      opens_on = excluded.opens_on,
-      opens_at = excluded.opens_at,
-      closes_at = excluded.closes_at,
-      closes_on = excluded.closes_on,
-      published_on = excluded.published_on,
-      benefit_type = excluded.benefit_type
-    where ${mode === "upsert"}
+    , updated_round as (
+      insert into program_rounds (program_id, edition, source_id, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type)
+      select program.id, ${round.edition}, source.id, ${round.startsOn}::date,
+        ${round.opensAt ?? null}::timestamptz, ${round.closesAt}::timestamptz, ${round.closesOn}::date, ${round.publishedOn}::date, ${round.benefitType}::program_benefit_type
+      from program cross join source
+      on conflict (program_id, edition) do update set
+        source_id = excluded.source_id,
+        opens_on = excluded.opens_on,
+        opens_at = excluded.opens_at,
+        closes_at = excluded.closes_at,
+        closes_on = excluded.closes_on,
+        published_on = excluded.published_on,
+        benefit_type = excluded.benefit_type
+      where ${mode === "upsert"} and
+        (program_rounds.source_id, program_rounds.opens_on, program_rounds.opens_at, program_rounds.closes_at,
+          program_rounds.closes_on, program_rounds.published_on, program_rounds.benefit_type)
+        is distinct from
+        (excluded.source_id, excluded.opens_on, excluded.opens_at, excluded.closes_at,
+          excluded.closes_on, excluded.published_on, excluded.benefit_type)
+      returning program_id, edition, source_id, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type
+    )
+    insert into program_round_versions (program_id, edition, source_id, verified_at, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type)
+    select program_id, edition, source_id, ${verifiedAt.toISOString()}::timestamptz,
+      opens_on, opens_at, closes_at, closes_on, published_on, benefit_type
+    from updated_round
   `);
 }

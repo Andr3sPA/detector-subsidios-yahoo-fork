@@ -50,6 +50,13 @@
       "when": 1795874548596,
       "tag": "0006_subsidy_type",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796093800127,
+      "tag": "0007_round_history",
+      "breakpoints": true
     }
   ]
 }
