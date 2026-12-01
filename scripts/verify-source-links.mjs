@@ -1,7 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-const officialHosts = new Set(["prosperidadsocial.gov.co", "www.sena.edu.co"]);
+const officialHosts = new Set([
+  "prosperidadsocial.gov.co",
+  "www.sena.edu.co",
+  "www.agenciaatenea.gov.co",
+  "vivienda.meta.gov.co",
+]);
 
 export async function verifySourceLink(reference, request = fetch) {
   const url = new URL(reference.url);
@@ -16,6 +21,21 @@ export async function verifySourceLink(reference, request = fetch) {
       redirect: "manual",
       signal: AbortSignal.timeout(12_000),
     });
+    if (url.hostname === "vivienda.meta.gov.co" && response.status === 500) {
+      const fallback = await request(url, {
+        method: "GET",
+        redirect: "manual",
+        signal: AbortSignal.timeout(12_000),
+      });
+      await fallback.body?.cancel();
+      const fallbackIsHtml = fallback.headers.get("content-type")?.split(";")[0]?.trim() === "text/html";
+      return {
+        name: reference.name,
+        status: fallback.status,
+        reachable: fallback.status === 200 && fallbackIsHtml,
+      };
+    }
+
     const isHtml = response.headers.get("content-type")?.split(";")[0]?.trim() === "text/html";
     return {
       name: reference.name,
