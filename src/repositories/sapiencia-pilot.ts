@@ -35,7 +35,7 @@ export async function saveSapienciaPilot(
     entityName: "Agencia de Educación Postsecundaria de Medellín",
     entityUrl: "https://sapiencia.gov.co/",
     programName: "Fondos Sapiencia Pregrados",
-    format: "html", benefitType: "forgivable_credit",
+    format: "html", benefitType: "forgivable_credit", coverage: ["medellin"],
     closesAt: closingTime, closesOn: null,
   }, mode);
 }

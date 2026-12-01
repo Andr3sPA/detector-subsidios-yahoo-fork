@@ -20,7 +20,7 @@ export async function saveSenaPilot(
     ...evidence, edition: "309 · El Peñol, Antioquia",
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
-    format: "pdf", benefitType: "financing",
+    format: "pdf", benefitType: "financing", coverage: ["el-penol"],
     closesAt: null, closesOn: evidence.endsOn,
   }, mode);
 }
@@ -42,7 +42,7 @@ export async function saveSenaNationalPilot(
     ...national, edition: "162 · Indígenas",
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
-    format: "html", benefitType: "financing",
+    format: "html", benefitType: "financing", coverage: ["nacional"],
     closesAt: null, closesOn: national.endsOn,
   }, mode);
 }
@@ -64,7 +64,7 @@ export async function saveSenaSanAgustinRound(
     ...sanAgustin, edition: "329 · San Agustín, Huila",
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
-    format: "html", benefitType: "financing",
+    format: "html", benefitType: "financing", coverage: ["san-agustin"],
     closesAt: null, closesOn: sanAgustin.endsOn,
   }, mode);
 }
@@ -87,6 +87,7 @@ export async function saveSenaVolverACrecerRound(
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
+    coverage: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
     closesAt: `${evidence.endsOn}T18:00:00-05:00`, closesOn: null,
   }, mode);
 }

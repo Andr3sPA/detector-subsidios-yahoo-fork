@@ -1,11 +1,13 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { programBenefitType } from "../db/schema";
+import type { Coverage } from "../services/round-facts";
 
 type Round = {
   entitySlug: string; entityName: string; entityUrl: string;
   programId: string; programName: string; edition: string;
   sourceUrl: string; format: "html" | "pdf";
   startsOn: string; opensAt?: string; publishedOn: string;
+  coverage?: readonly Coverage[];
   benefitType: (typeof programBenefitType.enumValues)[number];
 } & ({ closesAt: string; closesOn: null } | { closesAt: null; closesOn: string });
 
@@ -19,6 +21,11 @@ export async function saveOfficialRound(
   round: Round,
   mode: RoundWriteMode = "upsert",
 ) {
+  const coverage = round.coverage ? [...round.coverage].sort() : undefined;
+  if (coverage && (coverage.length === 0 || new Set(coverage).size !== coverage.length)) {
+    throw new Error("La cobertura debe contener territorios únicos.");
+  }
+
   await db.execute(sql`
     with entity as (
       insert into government_entities (slug, name, official_url)
@@ -57,6 +64,33 @@ export async function saveOfficialRound(
         (excluded.source_id, excluded.opens_on, excluded.opens_at, excluded.closes_at,
           excluded.closes_on, excluded.published_on, excluded.benefit_type)
       returning program_id, edition, source_id, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type
+    ), coverage_round as (
+      select program_id, edition, source_id
+      from updated_round
+      where ${coverage !== undefined}
+      union all
+      select rounds.program_id, rounds.edition, rounds.source_id
+      from program_rounds rounds
+      inner join programs on programs.id = rounds.program_id
+      where programs.slug = ${round.programId} and rounds.edition = ${round.edition}
+        and not exists (select 1 from updated_round)
+        and ${mode === "upsert" && coverage !== undefined}
+    ), coverage_version as (
+      insert into program_round_coverage_versions (program_id, edition, source_id, verified_at, coverage)
+      select coverage_round.program_id, coverage_round.edition, coverage_round.source_id,
+        ${verifiedAt.toISOString()}::timestamptz, ${JSON.stringify(coverage ?? [])}::jsonb
+      from coverage_round
+      where (
+        select previous.source_id from program_round_coverage_versions previous
+        where previous.program_id = coverage_round.program_id and previous.edition = coverage_round.edition
+        order by previous.id desc limit 1
+      ) is distinct from coverage_round.source_id
+      or (
+        select previous.coverage from program_round_coverage_versions previous
+        where previous.program_id = coverage_round.program_id and previous.edition = coverage_round.edition
+        order by previous.id desc limit 1
+      ) is distinct from ${JSON.stringify(coverage ?? [])}::jsonb
+      returning id
     )
     insert into program_round_versions (program_id, edition, source_id, verified_at, opens_on, opens_at, closes_at, closes_on, published_on, benefit_type)
     select program_id, edition, source_id, ${verifiedAt.toISOString()}::timestamptz,

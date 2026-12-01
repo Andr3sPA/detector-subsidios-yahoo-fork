@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
 import { findProgramRound } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
+import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 import { describeRoundHistory } from "../../../../services/round-history";
+import { describeCoverageHistory } from "../../../../services/coverage-history";
 import { compatibilityHref } from "../../../../services/compatibility";
 import { calendarDownload } from "../../../../services/calendar-download";
 import { calendarClosingEvent } from "../../../../services/opportunity-calendar";
@@ -20,15 +22,18 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const now = new Date();
   let round: Awaited<ReturnType<typeof findProgramRound>> | undefined;
   let history: Awaited<ReturnType<typeof listProgramRoundHistory>> | undefined;
+  let coverageHistory: Awaited<ReturnType<typeof listProgramRoundCoverageHistory>> | undefined;
   try {
     const db = connectDatabase();
-    [round, history] = await Promise.all([
+    [round, history, coverageHistory] = await Promise.all([
       findProgramRound(db, programa, edition, now),
       listProgramRoundHistory(db, programa, edition),
+      listProgramRoundCoverageHistory(db, programa, edition),
     ]);
   } catch {
     round = undefined;
     history = undefined;
+    coverageHistory = undefined;
   }
   if (round === null) notFound();
   if (!round) {
@@ -36,6 +41,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   }
   const facts = findRoundFacts(round.programSlug, round.edition);
   const historyEntries = history ? describeRoundHistory(history) : [];
+  const coverageHistoryEntries = coverageHistory ? describeCoverageHistory(coverageHistory) : [];
   const url = officialLink(round.sourceUrl);
   const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
   const deadline = round.status === "closed" ? null : calendarDownload(calendarClosingEvent(round), now);
@@ -56,7 +62,9 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           <span className="state-label w-fit" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
           <dl className="grid gap-3">
             <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{round.benefitType ? benefitTypeLabels[round.benefitType] : "No publicada"}</dd></div>
-            <div><dt className="font-semibold">Cobertura</dt><dd>{facts ? coverageLabel(facts.territories) : "No publicada"}</dd></div>
+            <div><dt className="font-semibold">Cobertura</dt><dd>{coverageHistory?.length
+              ? coverageLabel(coverageHistory[coverageHistory.length - 1].coverage)
+              : facts ? coverageLabel(facts.territories) : "No publicada"}</dd></div>
             <div><dt className="font-semibold">Apertura</dt><dd>{round.opensAt ? localDateTime(round.opensAt) + " (hora de Colombia)" : round.opensOn ? calendarDate(round.opensOn) : "No publicada"}</dd></div>
             <div>
               <dt className="font-semibold">Cierre</dt>
@@ -111,6 +119,38 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             })}
           </ol>
           : <p className="mt-3">Aún no hay versiones verificadas de esta edición.</p>}
+      </section>
+      <section className="directory-notice mt-8" aria-labelledby="coverage-history-heading">
+        <h2 id="coverage-history-heading" className="font-bold">Historial público de cobertura</h2>
+        <p>Conserva las coberturas registradas para esta edición y enlaza cada versión con su fuente oficial.</p>
+        {coverageHistoryEntries.length
+          ? <ol className="mt-4 grid gap-4">
+            {coverageHistoryEntries.map(({ version, initial, sourceChanged, added, removed }) => {
+              const evidenceUrl = officialLink(version.sourceUrl);
+              return (
+                <li key={version.id} className="border-l-2 border-[var(--green)] pl-4">
+                  <p className="font-semibold">{version.verifiedAt
+                    ? `Verificada ${localDateTime(version.verifiedAt)} (hora de Colombia)`
+                    : "Versión inicial; fecha de verificación no registrada"}</p>
+                  <p className="mt-2">Cobertura: {coverageLabel(version.coverage)}</p>
+                  {initial
+                    ? <p>Primera cobertura conservada; no se atribuyen cambios anteriores al historial.</p>
+                    : added.length || removed.length
+                      ? <ul className="mt-2 list-disc pl-5">
+                        {added.map((territory) => <li key={`added-${territory}`}>Cobertura añadida: {coverageLabel([territory])}</li>)}
+                        {removed.map((territory) => <li key={`removed-${territory}`}>Cobertura retirada: {coverageLabel([territory])}</li>)}
+                      </ul>
+                      : <p>{sourceChanged
+                        ? "La cobertura no cambió; se actualizó la fuente de evidencia."
+                        : "La verificación no encontró cambios en la cobertura."}</p>}
+                  {evidenceUrl
+                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta cobertura</a>
+                    : <p className="mt-2">Fuente oficial no disponible.</p>}
+                </li>
+              );
+            })}
+          </ol>
+          : <p className="mt-3">Aún no hay versiones de cobertura registradas.</p>}
       </section>
     </article>
   );

@@ -3,10 +3,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import Page from "../../src/app/beneficios/[programa]/[edicion]/page";
 import { connectDatabase } from "../../src/db";
 import { findProgramRound } from "../../src/repositories/program-rounds";
+import { listProgramRoundCoverageHistory } from "../../src/repositories/program-round-coverage-history";
 import { listProgramRoundHistory } from "../../src/repositories/program-round-history";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("../../src/repositories/program-rounds", () => ({ findProgramRound: vi.fn() }));
+vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listProgramRoundCoverageHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-history", () => ({ listProgramRoundHistory: vi.fn() }));
 
 afterEach(() => {
@@ -55,6 +57,20 @@ it("publishes version differences with the evidence link on the edition page", a
       sourceUrl: "https://example.org/evidence-second",
     },
   ]);
+  vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([
+    {
+      id: 1,
+      verifiedAt: null,
+      coverage: ["san-agustin"],
+      sourceUrl: "https://example.org/coverage-first",
+    },
+    {
+      id: 2,
+      verifiedAt: new Date("2026-11-19T15:00:00Z"),
+      coverage: ["huila"],
+      sourceUrl: "https://example.org/coverage-second",
+    },
+  ]);
 
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
@@ -64,6 +80,11 @@ it("publishes version differences with the evidence link on the edition page", a
   expect(html).toContain("27 de noviembre de 2026");
   expect(html).toContain("https://example.org/evidence-first");
   expect(html).toContain("https://example.org/evidence-second");
+  expect(html).toContain("Historial público de cobertura");
+  expect(html).toContain("Cobertura añadida: Huila");
+  expect(html).toContain("Cobertura retirada: San Agustín, Huila");
+  expect(html).toContain("https://example.org/coverage-first");
+  expect(html).toContain("https://example.org/coverage-second");
   expect(connectDatabase).toHaveBeenCalledOnce();
 });
 
@@ -85,9 +106,11 @@ it("shows an explicit empty history state without fabricating past changes", asy
     status: "closed",
   });
   vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
 
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
   }));
   expect(html).toContain("Aún no hay versiones verificadas de esta edición.");
+  expect(html).toContain("Aún no hay versiones de cobertura registradas.");
 });
