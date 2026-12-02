@@ -4,6 +4,7 @@ import { calendarDate, localDateTime, officialLink } from "../../services/round-
 import { loadDirectory } from "../../services/directory";
 import { calendarHref } from "../../services/opportunity-calendar";
 import { benefitTypeLabels, directoryHref, directorySortLabels, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
+import { OfficialSourceLink } from "../../components/official-source-link";
 
 export const metadata = { title: "Directorio de beneficios" };
 
@@ -110,7 +111,9 @@ export default async function Page({ searchParams }: {
                   )}
                 </dl>
                 <Link href={detail} prefetch={false} className="mr-4 font-semibold text-[var(--green)] underline underline-offset-4">Ver ficha</Link>
-                {url && <a href={url} className="font-medium text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a>}
+                {url
+                  ? <OfficialSourceLink href={url} className="font-medium text-[var(--green)] underline underline-offset-4">Ver fuente oficial</OfficialSourceLink>
+                  : <p className="text-sm">Fuente oficial no enlazada: el destino no cumple las condiciones de seguridad.</p>}
               </li>
             );
           })}

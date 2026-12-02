@@ -6,12 +6,20 @@ const officialHosts = new Set([
   "www.sena.edu.co",
   "www.agenciaatenea.gov.co",
   "vivienda.meta.gov.co",
+  "historico.sena.edu.co",
+  "www.fondoemprender.com",
+  "devx.meta.gov.co",
+  "sapiencia.gov.co",
 ]);
+const fallbackHosts = new Set(["vivienda.meta.gov.co", "devx.meta.gov.co"]);
+const allowedContentTypes = new Set(["text/html", "application/pdf"]);
 
 export async function verifySourceLink(reference, request = fetch) {
   const url = new URL(reference.url);
+  const expectedContentType = reference.contentType ?? "text/html";
   if (url.protocol !== "https:" || !officialHosts.has(url.hostname) ||
-    url.port || url.username || url.password || url.search || url.hash) {
+    url.port || url.username || url.password || url.search || url.hash ||
+    !allowedContentTypes.has(expectedContentType)) {
     throw new Error(`URL fuera del registro de dominios oficiales: ${reference.name}`);
   }
 
@@ -21,26 +29,26 @@ export async function verifySourceLink(reference, request = fetch) {
       redirect: "manual",
       signal: AbortSignal.timeout(12_000),
     });
-    if (url.hostname === "vivienda.meta.gov.co" && response.status === 500) {
+    if (fallbackHosts.has(url.hostname) && response.status === 500) {
       const fallback = await request(url, {
         method: "GET",
         redirect: "manual",
         signal: AbortSignal.timeout(12_000),
       });
       await fallback.body?.cancel();
-      const fallbackIsHtml = fallback.headers.get("content-type")?.split(";")[0]?.trim() === "text/html";
+      const fallbackType = fallback.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
       return {
         name: reference.name,
         status: fallback.status,
-        reachable: fallback.status === 200 && fallbackIsHtml,
+        reachable: fallback.status === 200 && fallbackType === expectedContentType,
       };
     }
 
-    const isHtml = response.headers.get("content-type")?.split(";")[0]?.trim() === "text/html";
+    const responseType = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
     return {
       name: reference.name,
       status: response.status,
-      reachable: response.status === 200 && isHtml,
+      reachable: response.status === 200 && responseType === expectedContentType,
     };
   } catch {
     return { name: reference.name, status: null, reachable: false };

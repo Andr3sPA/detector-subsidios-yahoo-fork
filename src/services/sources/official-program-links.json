@@ -23,5 +23,42 @@
     "name": "Portal de subsidios de vivienda del Meta",
     "entity": "Gobernación del Meta",
     "url": "https://vivienda.meta.gov.co/"
+  },
+  {
+    "name": "Convocatoria Fondo Emprender 309",
+    "entity": "Servicio Nacional de Aprendizaje (SENA)",
+    "url": "https://historico.sena.edu.co/es-co/trabajo/FONDOEMPRENDER1/2026/MAYO/Convocatoria%20No%20309_EL%20PE%C3%91OL%20%20(13-05-2026)%20(2).pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "name": "Convocatoria Fondo Emprender 162",
+    "entity": "Servicio Nacional de Aprendizaje (SENA)",
+    "url": "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1622026.aspx"
+  },
+  {
+    "name": "Convocatoria Fondo Emprender 329",
+    "entity": "Servicio Nacional de Aprendizaje (SENA)",
+    "url": "https://www.fondoemprender.com/SitePages/FondoEmprenderConv3292026.aspx"
+  },
+  {
+    "name": "Convocatoria Fondo Emprender 168",
+    "entity": "Servicio Nacional de Aprendizaje (SENA)",
+    "url": "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx"
+  },
+  {
+    "name": "Resolución 014 de 2026 · Mi Casa Segura 2026-2",
+    "entity": "Gobernación del Meta",
+    "url": "https://devx.meta.gov.co/media/centrodocumentacion/2026/09/30/Resoluci%C3%B3n_014_de_2026.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "name": "Créditos condonables de Sapiencia",
+    "entity": "Agencia de Educación Postsecundaria de Medellín (Sapiencia)",
+    "url": "https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/"
+  },
+  {
+    "name": "Créditos condonables de Sapiencia · convocatoria Medellín",
+    "entity": "Agencia de Educación Postsecundaria de Medellín (Sapiencia)",
+    "url": "https://sapiencia.gov.co/alcaldia-de-medellin-359-cupos-creditos-condonables-educacion-superior/"
   }
 ]

@@ -14,7 +14,7 @@ export function localDateTime(value: Date) {
 export function officialLink(value: string) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+    return url.protocol === "https:" && !url.username && !url.password && !url.port ? url.href : null;
   } catch {
     return null;
   }
