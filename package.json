@@ -19,6 +19,7 @@
     "sources:sync:minvivienda": "tsx scripts/sync-minvivienda.ts",
     "sources:sync:inder": "tsx scripts/sync-inder.ts",
     "sources:sync:suit": "tsx scripts/sync-suit.ts",
+    "sources:discover:prosperidad": "tsx scripts/discover-prosperidad-rss.ts",
     "sources:verify": "node scripts/verify-source-links.mjs"
   },
   "dependencies": {
