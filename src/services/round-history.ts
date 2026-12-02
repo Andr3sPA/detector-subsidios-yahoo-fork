@@ -1,4 +1,4 @@
-import { benefitTypeLabels } from "./directory-filters";
+import { benefitTypeLabels, type DirectoryStatus } from "./directory-filters";
 import { calendarDate, localDateTime } from "./round-display";
 
 export type RoundVersion = {
@@ -15,6 +15,13 @@ export type RoundVersion = {
 
 type VersionChange = { field: string; from: string; to: string };
 export type RoundHistoryEntry = { version: RoundVersion; initial: boolean; changes: VersionChange[] };
+type VerifiedRoundVersion = RoundVersion & { verifiedAt: Date };
+export type RoundStatusTransition = {
+  previousVersion: VerifiedRoundVersion;
+  previousStatus: DirectoryStatus;
+  version: VerifiedRoundVersion;
+  status: DirectoryStatus;
+};
 
 function opening(version: RoundVersion) {
   return version.opensAt
@@ -47,4 +54,23 @@ export function describeRoundHistory(versions: readonly RoundVersion[]): RoundHi
     ].filter((change): change is VersionChange => change !== null);
     return { version, initial: false, changes };
   });
+}
+
+export function describeRoundStatusTransitions(
+  versions: readonly RoundVersion[],
+  statusAt: (version: RoundVersion, asOf: Date) => DirectoryStatus,
+): RoundStatusTransition[] {
+  const transitions: RoundStatusTransition[] = [];
+  for (let index = 1; index < versions.length; index += 1) {
+    const previousVersion = versions[index - 1];
+    const version = versions[index];
+    if (previousVersion.verifiedAt === null || version.verifiedAt === null) continue;
+
+    const previousStatus = statusAt(previousVersion, previousVersion.verifiedAt);
+    const status = statusAt(version, version.verifiedAt);
+    if (previousStatus !== status) {
+      transitions.push({ previousVersion, previousStatus, version, status });
+    }
+  }
+  return transitions;
 }

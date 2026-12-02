@@ -32,7 +32,7 @@ F4.1 no requiere una migración: el motor público consume requisitos estructura
 
 `program_round_versions` conserva snapshots inmutables de cada alta o cambio en fechas de apertura y cierre, publicación o tipo de beneficio. Cada snapshot incluye la edición, su fuente oficial y la hora en que se verificó. El upsert escribe el snapshot en la misma sentencia que cambia la edición y solo cuando sus campos versionados difieren; reintentar una carga sin cambios no crea versiones duplicadas.
 
-La migración inicializa una línea base de las ediciones existentes y deja su fecha de verificación vacía: el catálogo previo no guardaba una hora de verificación por edición. Las versiones posteriores sí incluyen la hora verificada. La ficha pública compara snapshots consecutivos y enlaza cada uno con su evidencia. No reconstruye cambios anteriores al primer snapshot ni versiona todavía requisitos, montos, altas automáticas o transiciones de estado, así que F5.1 sigue en progreso.
+La migración inicializa una línea base de las ediciones existentes y deja su fecha de verificación vacía: el catálogo previo no guardaba una hora de verificación por edición. Las versiones posteriores sí incluyen la hora verificada. La ficha pública compara snapshots consecutivos y enlaza cada uno con su evidencia. Deriva un cambio de estado comparando los estados calculados para cada par consecutivo con hora registrada, usando las fechas del snapshot en su propia hora de verificación y los mismos criterios que el directorio. No se asigna un estado a una línea base sin hora ni se infieren pasos intermedios. No reconstruye cambios anteriores al primer snapshot; F5.1 sigue en progreso.
 
 ## Historial de cobertura
 
