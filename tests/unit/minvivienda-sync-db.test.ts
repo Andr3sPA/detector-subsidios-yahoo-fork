@@ -4,7 +4,10 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { getSourceSyncResumeOffset } from "../../src/repositories/source-sync";
 import { registerMinviviendaHousingSource } from "../../src/repositories/minvivienda-assignments";
-import { runMinviviendaHousingSyncPage } from "../../src/services/minvivienda-sync";
+import {
+  runMinviviendaHousingSyncPage,
+  runMinviviendaHousingSyncPages,
+} from "../../src/services/minvivienda-sync";
 
 const assignment = (rowId: string) => ({
   row_id: rowId,
@@ -33,6 +36,104 @@ async function createDatabase() {
 }
 
 const now = () => new Date("2026-12-01T22:00:00.000Z");
+
+it("persists multiple pages in order and completes on the short final page", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      const offset = Number(url.searchParams.get("$offset"));
+      if (offset === 0) {
+        return Response.json([assignment("multi-row-1"), assignment("multi-row-2")]);
+      }
+      return Response.json([assignment("multi-row-3")]);
+    });
+
+    await expect(runMinviviendaHousingSyncPages(db, {
+      sourceId,
+      pageSize: 2,
+      request,
+      now,
+    })).resolves.toMatchObject({
+      pageCount: 2,
+      recordCount: 3,
+      completed: true,
+      nextOffset: null,
+      pages: [
+        { pageOffset: 0, recordCount: 2, nextOffset: 2, checkpoint: "committed" },
+        { pageOffset: 2, recordCount: 1, nextOffset: null, checkpoint: "committed" },
+      ],
+    });
+
+    const offsets = request.mock.calls.map(([input]) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      return Number(url.searchParams.get("$offset"));
+    });
+    expect(offsets).toEqual([0, 2]);
+    const records = await postgres.query<{ external_id: string }>(
+      "SELECT external_id FROM minvivienda_assignment_records ORDER BY external_id",
+    );
+    expect(records.rows).toHaveLength(3);
+    const checkpoint = await postgres.query<{ is_complete: boolean; next_offset: number | null }>(
+      "SELECT is_complete, next_offset FROM sync_checkpoints WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(checkpoint.rows).toEqual([{ is_complete: true, next_offset: null }]);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);
+
+it("stops at the three-page run limit and resumes at the confirmed offset", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      const offset = Number(url.searchParams.get("$offset"));
+      return Response.json(offset < 5 ? [assignment(`limited-row-${offset}`)] : []);
+    });
+    const run = () => runMinviviendaHousingSyncPages(db, {
+      sourceId,
+      pageSize: 1,
+      request,
+      now,
+    });
+
+    await expect(run()).resolves.toMatchObject({
+      pageCount: 3,
+      completed: false,
+      nextOffset: 3,
+    });
+    expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(3);
+    await expect(run()).resolves.toMatchObject({
+      pageCount: 3,
+      completed: true,
+      nextOffset: null,
+      pages: [
+        { pageOffset: 3, recordCount: 1, nextOffset: 4 },
+        { pageOffset: 4, recordCount: 1, nextOffset: 5 },
+        { pageOffset: 5, recordCount: 0, nextOffset: null },
+      ],
+    });
+
+    const offsets = request.mock.calls.map(([input]) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      return Number(url.searchParams.get("$offset"));
+    });
+    expect(offsets).toEqual([0, 1, 2, 3, 4, 5]);
+    const records = await postgres.query<{ count: string }>(
+      "SELECT count(*)::text AS count FROM minvivienda_assignment_records WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(records.rows).toEqual([{ count: "5" }]);
+    const jobs = await postgres.query<{ status: string; count: string }>(
+      "SELECT status, count(*)::text AS count FROM sync_jobs GROUP BY status",
+    );
+    expect(jobs.rows).toEqual([{ status: "completed", count: "1" }]);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);
 
 it("replays an uncheckpointed page without duplicates and resumes at its confirmed offset", async () => {
   const { postgres, db, sourceId } = await createDatabase();
@@ -88,6 +189,47 @@ it("replays an uncheckpointed page without duplicates and resumes at its confirm
       return Number(url.searchParams.get("$offset"));
     })).toEqual([0, 0, 1, 2]);
     expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(0);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);
+
+it("does not advance a confirmed checkpoint when fetching the next page fails", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json([assignment("fetch-failure-row")]))
+      .mockResolvedValue(new Response(null, {
+        status: 503,
+        headers: { "Retry-After": "0" },
+      }));
+
+    await expect(runMinviviendaHousingSyncPages(db, {
+      sourceId,
+      pageSize: 1,
+      request,
+      now,
+    })).rejects.toThrow("HTTP 503");
+
+    expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(1);
+    const checkpoint = await postgres.query<{
+      last_page_offset: number;
+      next_offset: number;
+      is_complete: boolean;
+    }>(
+      "SELECT last_page_offset, next_offset, is_complete FROM sync_checkpoints WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(checkpoint.rows).toEqual([{
+      last_page_offset: 0,
+      next_offset: 1,
+      is_complete: false,
+    }]);
+    const jobs = await postgres.query<{ status: string; error_code: string }>(
+      "SELECT status, error_code FROM sync_jobs WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(jobs.rows).toEqual([{ status: "failed", error_code: "PAGE_FETCH_FAILED" }]);
   } finally {
     await postgres.close();
   }

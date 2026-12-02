@@ -23,6 +23,4 @@ Después de migrar una base Neon nueva, ejecuta `npm run db:seed` para cargar la
 
 Ejecuta `npm run sources:verify` para comprobar los enlaces institucionales de la sección Fuentes oficiales. El comando revisa acceso a las páginas registradas. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
 
-`npm run sources:sync:minvivienda` sincroniza una página (hasta 100 filas) del dataset SODA de asignaciones históricas de MinVivienda a la base configurada en `DATABASE_URL`, y reanuda desde el último checkpoint confirmado al repetirlo. Requiere aplicar las migraciones antes de ejecutarlo. `SOCRATA_APP_TOKEN` es opcional; sin esa variable, usa el acceso anónimo verificado.
-
-`npm run sources:sync:suit` sincroniza una página (hasta 100 filas) del detalle SUIT `48fq-mxnm` a la base configurada en `DATABASE_URL` y reanuda desde el checkpoint confirmado. Requiere aplicar las migraciones antes de ejecutarlo. `SOCRATA_APP_TOKEN` es opcional. Los trámites se guardan como referencias administrativas con su número único, entidad, fuente y licencia; no se convierten en beneficios ni convocatorias.
+`npm run sources:sync:minvivienda` sincroniza hasta tres páginas de 100 filas del dataset SODA de asignaciones históricas de MinVivienda por ejecución. Cada página se persiste y confirma antes de solicitar la siguiente; si alcanza el límite, la siguiente ejecución reanuda desde el último checkpoint confirmado. Requiere aplicar las migraciones antes de ejecutarlo. `SOCRATA_APP_TOKEN` es opcional; sin esa variable, usa el acceso anónimo verificado.

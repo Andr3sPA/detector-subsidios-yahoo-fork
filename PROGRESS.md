@@ -350,9 +350,10 @@
 - Validación: las dos pruebas PGlite de MinVivienda pasaron; un chequeo TypeScript focal sobre esquema, repositorios, servicios, script y pruebas pasó. En la ejecución de Vitest completa pasaron 53 pruebas, pero dos suites que importan componentes de Next no cargaron porque la instalación dejó incompleto `node_modules/next` (`dist/client/resolve-href` ausente).
 - `npm ci --no-audit --no-fund` no terminó tras una espera prolongada y se detuvo; no se repitió la instalación. ESLint, `next typegen` y build tampoco pudieron iniciar por módulos faltantes de Next (`next/dist/compiled/babel-packages` y `next/dist/server/require-hook`). Playwright quedó bloqueado porque su servidor depende del build. No se ejecutó migración remota ni despliegue.
 
-## F2.2 · Integración paginada de SUIT
+## F2.2 · Paginación SODA acotada
 
-- La migración `0013_suit_procedure_records` guarda trámites de `48fq-mxnm` como referencias administrativas separadas del catálogo de beneficios. Conserva el número único del trámite, la identidad de fila Socrata, nombre, entidad, actualización de origen y verificación.
-- `runSuitSyncPage` reutiliza `runSourceSyncPage` y el paginador SODA; el persistidor aplica upsert por `(source_id, procedure_number)`. La fuente registra Función Pública y su licencia CC BY-SA 4.0 para atribución y aviso de normalización.
-- `npm run sources:sync:suit` procesa una página (hasta 100 registros) y reanuda desde el checkpoint. Pruebas PGlite cubren replay sin duplicados, checkpoints, rechazo permanente HTTP 404 y filas inválidas sin avance.
-- F2.2 sigue EN PROGRESO: falta automatizar las ejecuciones e integrar las demás fuentes. No se aplica la migración en Neon ni se despliega.
+- La ejecución MinVivienda ahora procesa como máximo tres páginas de hasta 100 filas en secuencia. Persiste y confirma cada página antes de solicitar otra; un límite alcanzado conserva el trabajo activo y el siguiente offset confirmado para reanudar.
+- Una página corta o vacía completa el trabajo. Se conserva la validación que rechaza offsets que no avanzan; errores de fetch, validación o persistencia no confirman la página actual. Los upserts por identidad Socrata mantienen la repetición idempotente y las asignaciones siguen como evidencia histórica, separada del catálogo de convocatorias.
+- Se añadieron pruebas PGlite para varias páginas y página final, límite con reanudación, replay idempotente, error de fetch y error de persistencia sin avance. También hay una prueba del runner para el offset que no avanza.
+- La única instalación limpia intentada (`npm ci --no-audit --no-fund`) seguía ejecutándose sin completar tras más de ocho minutos; se detuvo y no se repitió. No quedaron disponibles los ejecutables locales de Vitest, ESLint, TypeScript ni Next, por lo que esas pruebas y verificaciones quedan pendientes. `git diff --check` pasó.
+- F2.2 permanece EN PROGRESO: faltan otras fuentes y automatización. No se modificó Neon ni se desplegó.
