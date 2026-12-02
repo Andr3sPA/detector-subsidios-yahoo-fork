@@ -1,6 +1,7 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   runSourceSyncPage,
+  runSourceSyncPages,
   type SourceSyncStore,
 } from "../../src/services/source-sync-runner";
 
@@ -98,6 +99,31 @@ it("does not advance the checkpoint when page persistence fails", async () => {
   expect(state.events).not.toContain("commit");
   expect(state.failureCodes).toEqual(["PAGE_PERSIST_FAILED"]);
   expect(state.resumeOffset).toBe(25);
+});
+
+it("rejects a page whose next offset does not advance before requesting another page", async () => {
+  const state = createStore();
+  const fetchPage = vi.fn(async ({ offset }: { sourceId: number; offset: number; limit: number }) => ({
+    records: [{ id: "row-1" }],
+    nextOffset: offset,
+  }));
+  const persistPage = vi.fn(async () => {});
+
+  await expect(runSourceSyncPages(
+    { sourceId: 7, pageSize: 25 },
+    {
+      store: state.store,
+      fetchPage,
+      persistPage,
+      now,
+    },
+  )).rejects.toThrow("siguiente offset inválido");
+
+  expect(fetchPage).toHaveBeenCalledTimes(1);
+  expect(persistPage).not.toHaveBeenCalled();
+  expect(state.events).not.toContain("commit");
+  expect(state.failureCodes).toEqual(["PAGE_INVALID"]);
+  expect(state.resumeOffset).toBe(0);
 });
 
 it("resumes from the last confirmed offset", async () => {
