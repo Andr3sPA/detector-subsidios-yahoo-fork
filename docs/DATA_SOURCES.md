@@ -130,3 +130,24 @@ Se revisaron las páginas oficiales indicadas en el inventario y los resultados 
 El registro `official-program-links.json` incluye los 12 destinos estáticos enlazados por la página Fuentes, las páginas públicas de ediciones y el portal de postulación. Una prueba contrasta ese registro con los `sourceUrl` y `applicationUrl` de los pilotos para evitar que un enlace visible quede fuera del verificador. Los hosts se admiten por coincidencia exacta; se rechazan otros protocolos, subdominios no registrados, credenciales, puertos, consultas y fragmentos.
 
 El verificador hace solicitudes `HEAD` con límite de 12 segundos, no sigue redirecciones y solo acepta `text/html`, salvo PDF declarado explícitamente como `application/pdf`. Si `HEAD` devuelve 500 en el portal o documento oficial del Meta, hace un único `GET` manual al mismo destino, valida el tipo y cancela el cuerpo. Una redirección se reporta como no alcanzable para revisión, nunca como destino comprobado. Los enlaces externos en Fuentes, directorio e historial muestran el hostname y advierten que su disponibilidad y redirecciones no se verifican en tiempo real; los destinos con URL no segura no se enlazan.
+
+## Evaluación territorial F6.1 · 2 de diciembre de 2026
+
+Se contrastaron los territorios ya usados por los pilotos con los conjuntos DIVIPOLA publicados por el DANE en Datos.gov.co. La consulta fue de solo lectura a las API SODA; no se descargaron ni incorporaron filas al catálogo.
+
+| Nivel | Resultado | Fuente oficial y límite |
+| --- | --- | --- |
+| Departamento | Antioquia: `05` | [DIVIPOLA departamentos, conjunto `vcjz-niiq`](https://www.datos.gov.co/resource/vcjz-niiq.json); sus metadatos identifican al DANE como titular y describen una actualización con corte al 30 de diciembre de 2024. `licenseId` está vacío. |
+| Municipio | Medellín: `05001`, departamento `05` | [DIVIPOLA municipios, conjunto `gdxc-w37w`](https://www.datos.gov.co/resource/gdxc-w37w.json); respuesta con nombre `MEDELLÍN` y tipo `Municipio`. Los metadatos identifican al DANE y el mismo corte de 2024; `licenseId` está vacío. |
+| Municipio | El Peñol: `05541`, departamento `05` | El mismo conjunto `gdxc-w37w` devuelve `PEÑOL` como `Municipio` bajo Antioquia. |
+
+Estos códigos confirman la relación de las claves existentes `medellin` y `el-penol`; no se añade una nueva cobertura, código de ejecución ni copia de datos. El corte 2024 no demuestra por sí solo vigencia normativa en 2026, y los metadatos consultados no acreditan una licencia para redistribuir las filas.
+
+No se convierten las ofertas deportivas del INDER, los trámites del SUIT ni las asignaciones históricas de MinVivienda en convocatorias o ediciones de beneficios.
+
+**Decisiones de admisión y exclusión**
+
+1. **Medellín — Fondos Sapiencia Pregrados 2026-1 y 2027-1:** se admiten como referencias del piloto municipal de Medellín, limitadas a las ediciones y hechos enlazados en los anuncios oficiales de [2026-1](https://sapiencia.gov.co/alcaldia-de-medellin-359-cupos-creditos-condonables-educacion-superior/) y [2027-1](https://sapiencia.gov.co/832-nuevos-cupos-creditos-condonables-para-educacion-superior/). Se excluyen de nueva ingesta, versionado público y automatización: la política institucional no concede una licencia ni autorización explícita para extraer, almacenar y redistribuir. Los registros existentes no se interpretan como convocatoria actualmente abierta.
+2. **Antioquia — Fondo Emprender 309, El Peñol:** se admite como evidencia de alcance **municipal** para Antioquia, no como cobertura de todo el departamento: los [términos oficiales](https://historico.sena.edu.co/es-co/trabajo/FONDOEMPRENDER1/2026/MAYO/Convocatoria%20No%20309_EL%20PE%C3%91OL%20%20%2813-05-2026%29%20%282%29.pdf) nombran El Peñol, cuyo código DIVIPOLA es `05541` bajo `05`. Se excluye de ingesta o redistribución automatizada porque los [términos de uso del SENA](https://historico.sena.edu.co/es-co/Paginas/politicasCondicionesUso.aspx) sujetan reproducción y almacenamiento a autorización; el expediente existente conserva solo los hechos y el enlace documentados, sin inferir vigencia.
+
+**Pendiente de fase:** la validación territorial y estas decisiones no cierran F6.1 mientras su dependencia F5.1 siga EN PROGRESO. F5.1 todavía no detecta automáticamente nuevas ediciones de beneficios ni publica transiciones de estado respaldadas por evidencia. Para habilitar ingestión de Sapiencia o SENA también faltan condiciones escritas de reutilización que cubran extracción, almacenamiento/versionado y redistribución; para incorporar códigos DIVIPOLA a la aplicación hace falta una licencia verificable y una referencia oficial más reciente que el corte de 2024. No se implementa ni sincroniza una fuente.

@@ -419,3 +419,11 @@
 - `npm run sources:verify` confirmó HTTP 200 y tipo esperado para los 12 destinos. El PDF SENA responde como `application/pdf`; el PDF del Meta responde 500 a HEAD y 200 a GET dentro del fallback limitado. Ningún destino requirió seguir una redirección. Un cruce estático independiente encontró cero URLs `sourceUrl`/`applicationUrl` de los pilotos fuera del registro.
 - `git diff --check` pasó. Vitest no se ejecutó porque falta `node_modules`; no había instalaciones npm activas y, según el alcance, no se inició ninguna. La prueba añadida cubre el registro completo, textos visibles, validación de URL, timeout, MIME, fallback y redirecciones.
 - F7.2 queda COMPLETADO. Este cierre no autoriza automatizar extracción de contenidos de fuentes condicionadas por licencia.
+
+## F6.1 · Validación territorial de pilotos · 2 de diciembre de 2026
+
+- Se verificaron en las API oficiales DIVIPOLA del DANE los códigos de Antioquia (`05`), Medellín (`05001`) y El Peñol (`05541`, departamento `05`). El conjunto municipal describe corte al 30 de diciembre de 2024 y sus metadatos no exponen `licenseId`; las claves actuales del catálogo se comprobaron, pero no se incorporaron códigos al software.
+- Se documentó la admisión de Fondos Sapiencia Pregrados como referencia municipal de Medellín, sin nueva ingesta por falta de autorización/licencia explícita, y Fondo Emprender 309 como evidencia solo municipal de El Peñol, no como cobertura departamental, también sin automatización por los términos de uso del SENA.
+- Se preserva la separación de las ofertas deportivas INDER, los trámites SUIT y las asignaciones históricas de MinVivienda; ninguno se incorpora como convocatoria de beneficios.
+- F6.1 sigue PENDIENTE: aunque se documentaron códigos y decisiones para los pilotos, F5.1 sigue EN PROGRESO y es dependencia obligatoria. Faltan completar la detección de nuevas ediciones y transiciones de estado con evidencia; además, antes de incorporar códigos o contenidos a la aplicación hacen falta licencia DIVIPOLA verificable y autorización de reutilización de las fuentes respectivas. No se hizo sincronización ni migración remota.
+- Cambio documental únicamente; no se ejecutaron pruebas npm.
