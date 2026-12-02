@@ -165,6 +165,20 @@ export const syncCheckpoints = pgTable("sync_checkpoints", {
   check("sync_checkpoints_completion", sql`${table.isComplete} = (${table.nextOffset} is null)`),
 ]);
 
+export const suitProcedureRecords = pgTable("suit_procedure_records", {
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  procedureNumber: text("procedure_number").notNull(),
+  externalId: text("external_id").notNull(),
+  title: text("title").notNull(),
+  entity: text("entity").notNull(),
+  sourceUpdatedAt: text("source_updated_at"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  primaryKey({ name: "suit_procedure_records_pk", columns: [table.sourceId, table.procedureNumber] }),
+  uniqueIndex("suit_procedure_records_external_idx").on(table.sourceId, table.externalId),
+  check("suit_procedure_records_identity", sql`length(trim(${table.procedureNumber})) > 0 and length(trim(${table.externalId})) > 0`),
+]);
+
 export const minviviendaAssignmentRecords = pgTable("minvivienda_assignment_records", {
   sourceId: integer("source_id").notNull().references(() => dataSources.id),
   externalId: text("external_id").notNull(),

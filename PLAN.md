@@ -43,6 +43,8 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F8.2 | Administración y ejecución manual | F8.1 | PENDIENTE | Acceso restringido, historial de ejecuciones y cola de revisión |
 | F9.1 | Despliegue y verificación de producción | F7.1, F7.2, F8.2 | PENDIENTE | Cuotas y términos confirmados, aplicación y sincronización comprobadas en producción |
 
+F2.2 continúa EN PROGRESO: SUIT y MinVivienda tienen sincronización paginada reanudable, pero quedan pendientes la automatización y la integración de las demás fuentes admitidas. La incorporación de SUIT conserva trámites como referencias administrativas y no los convierte en beneficios vigentes.
+
 ### Alcance de los recorridos
 
 - Inicio con búsqueda, acceso al asistente, categorías, novedades, cierres próximos y explorador.

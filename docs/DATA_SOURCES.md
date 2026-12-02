@@ -39,6 +39,14 @@ El adaptador conserva esos campos como evidencia histórica y territorial. No co
 
 El incremento F2.2 persiste las filas válidas de este conjunto en `minvivienda_assignment_records`, enlazadas al dataset, su licencia y hora de verificación. Usa `row_id` como identificador estable para reintentos idempotentes. Si una página contiene filas que el adaptador rechaza, no se guarda su checkpoint. La persistencia no añade estas asignaciones históricas al catálogo de convocatorias ni deduce aperturas, cierres o vigencia.
 
+## Persistencia del detalle SUIT · F2.2
+
+`npm run sources:sync:suit` conecta el adaptador de `48fq-mxnm` con el ejecutor SODA y confirma una página por invocación. Conserva el número único del trámite, su identificador de fila del proveedor, nombre, entidad y fecha de actualización publicada en `suit_procedure_records`. La identidad de negocio se deduplica por `(source_id, procedure_number)` y el identificador de fila queda preservado para trazabilidad.
+
+La fuente se enlaza con el Departamento Administrativo de la Función Pública y la licencia CC BY-SA 4.0 mediante `data_sources`. Se conserva la fecha de verificación; los campos se normalizan a nombres propios del esquema y permanecen enlazados a la fuente original para atribución y aviso de cambios. Son referencias de trámites administrativos, no beneficios, subsidios ni evidencia de que una convocatoria esté abierta. El mismo runner y paginador genéricos usados por MinVivienda mantienen los reintentos acotados del transporte; las filas rechazadas no se persisten ni avanzan el checkpoint.
+
+F2.2 permanece EN PROGRESO: esta sincronización también procesa una página por invocación. Falta automatizar ejecuciones e integrar las demás fuentes admitidas o candidatas; no se afirma cobertura completa.
+
 ## Enlaces nacionales verificados
 
 La página Fuentes oficiales incluye enlaces institucionales de [Renta Ciudadana](https://prosperidadsocial.gov.co/sgpp/transferencias/renta-ciudadana/), [Renta Joven](https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/), [Fondo Emprender](https://www.sena.edu.co/empleabilidad/fondo-emprender), [Talento Capital Formación 10.1](https://www.agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101) y el [Portal de subsidios de vivienda del Meta](https://vivienda.meta.gov.co/). El registro conserva únicamente el nombre del programa, la entidad y su URL pública.

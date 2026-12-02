@@ -349,3 +349,10 @@
 - El trabajo sigue siendo parcial: no pagina automáticamente el dataset completo, no programa tareas ni ingiere otras fuentes. No se conectó a Neon ni se desplegó.
 - Validación: las dos pruebas PGlite de MinVivienda pasaron; un chequeo TypeScript focal sobre esquema, repositorios, servicios, script y pruebas pasó. En la ejecución de Vitest completa pasaron 53 pruebas, pero dos suites que importan componentes de Next no cargaron porque la instalación dejó incompleto `node_modules/next` (`dist/client/resolve-href` ausente).
 - `npm ci --no-audit --no-fund` no terminó tras una espera prolongada y se detuvo; no se repitió la instalación. ESLint, `next typegen` y build tampoco pudieron iniciar por módulos faltantes de Next (`next/dist/compiled/babel-packages` y `next/dist/server/require-hook`). Playwright quedó bloqueado porque su servidor depende del build. No se ejecutó migración remota ni despliegue.
+
+## F2.2 · Integración paginada de SUIT
+
+- La migración `0013_suit_procedure_records` guarda trámites de `48fq-mxnm` como referencias administrativas separadas del catálogo de beneficios. Conserva el número único del trámite, la identidad de fila Socrata, nombre, entidad, actualización de origen y verificación.
+- `runSuitSyncPage` reutiliza `runSourceSyncPage` y el paginador SODA; el persistidor aplica upsert por `(source_id, procedure_number)`. La fuente registra Función Pública y su licencia CC BY-SA 4.0 para atribución y aviso de normalización.
+- `npm run sources:sync:suit` procesa una página (hasta 100 registros) y reanuda desde el checkpoint. Pruebas PGlite cubren replay sin duplicados, checkpoints, rechazo permanente HTTP 404 y filas inválidas sin avance.
+- F2.2 sigue EN PROGRESO: falta automatizar las ejecuciones e integrar las demás fuentes. No se aplica la migración en Neon ni se despliega.
