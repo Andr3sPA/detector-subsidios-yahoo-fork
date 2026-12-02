@@ -85,6 +85,13 @@
       "when": 1796160900000,
       "tag": "0011_source_sync_checkpoints",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796241900000,
+      "tag": "0012_minvivienda_assignment_records",
+      "breakpoints": true
     }
   ]
 }

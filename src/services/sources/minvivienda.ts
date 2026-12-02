@@ -12,7 +12,7 @@ const text = z.string().trim().min(1);
 const integerText = z.union([
   z.string().trim().regex(/^\d+$/).transform((value) => Number(value)),
   z.number().int().nonnegative(),
-]);
+]).refine((value) => Number.isSafeInteger(value) && value >= 0);
 const assignedYear = z.union([
   z.string().trim().regex(/^\d{4}$/).transform((value) => Number(value)),
   z.number().int(),

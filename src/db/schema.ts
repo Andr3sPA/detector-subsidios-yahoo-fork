@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, pgTable, integer, text, timestamp, primaryKey, index, uniqueIndex, date, pgEnum, foreignKey, jsonb, boolean } from "drizzle-orm/pg-core";
+import { check, pgTable, bigint, integer, text, timestamp, primaryKey, index, uniqueIndex, date, pgEnum, foreignKey, jsonb, boolean } from "drizzle-orm/pg-core";
 import type { Coverage, OfficialRequirement } from "../services/round-facts";
 
 export const governmentEntities = pgTable("government_entities", {
@@ -163,4 +163,26 @@ export const syncCheckpoints = pgTable("sync_checkpoints", {
     ${table.lastPageOffset} >= 0 and (${table.nextOffset} is null or ${table.nextOffset} >= 0)
   `),
   check("sync_checkpoints_completion", sql`${table.isComplete} = (${table.nextOffset} is null)`),
+]);
+
+export const minviviendaAssignmentRecords = pgTable("minvivienda_assignment_records", {
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  externalId: text("external_id").notNull(),
+  municipality: text("municipality").notNull(),
+  municipalityCode: text("municipality_code").notNull(),
+  department: text("department").notNull(),
+  departmentCode: text("department_code").notNull(),
+  assignedYear: integer("assigned_year").notNull(),
+  providerStatus: text("provider_status").notNull(),
+  program: text("program").notNull(),
+  households: bigint("households", { mode: "number" }).notNull(),
+  assignedValue: bigint("assigned_value", { mode: "number" }).notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  primaryKey({
+    name: "minvivienda_assignment_records_pk",
+    columns: [table.sourceId, table.externalId],
+  }),
+  check("minvivienda_assignment_records_year", sql`${table.assignedYear} between 2003 and 2100`),
+  check("minvivienda_assignment_records_counts", sql`${table.households} >= 0 and ${table.assignedValue} >= 0`),
 ]);
