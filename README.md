@@ -21,7 +21,7 @@ Para validar, ejecuta `npm run test`, `npm run lint`, `npm run typecheck` y `npm
 
 Después de migrar una base Neon nueva, ejecuta `npm run db:seed` para cargar las ediciones verificadas que faltan. El comando se puede reintentar si se interrumpe. Usa la conexión configurada en `DATABASE_URL` y conserva las ediciones existentes.
 
-Ejecuta `npm run sources:verify` para comprobar los enlaces institucionales de la sección Fuentes oficiales. El comando revisa acceso a las páginas registradas. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
+Ejecuta `npm run sources:verify` para comprobar los destinos registrados en Fuentes oficiales y los enlaces de evidencia pública. El verificador usa hosts exactos, no sigue redirecciones, acepta HTML y solo acepta PDF cuando el registro lo declara. La interfaz muestra el dominio y advierte que no se confirma en tiempo real la disponibilidad ni las redirecciones. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
 
 `npm run sources:sync:minvivienda` sincroniza hasta tres páginas de 100 filas del dataset SODA de asignaciones históricas de MinVivienda por ejecución. Cada página se persiste y confirma antes de solicitar la siguiente; si alcanza el límite, la siguiente ejecución reanuda desde el último checkpoint confirmado. `npm run sources:sync:suit` procesa una página de hasta 100 filas por ejecución y también reanuda desde su checkpoint. Ambos requieren que estén aplicadas las migraciones 0012/0013 y 0014 (historial de altas y cambios confirmados) en la base elegida antes de iniciar la sincronización.
 

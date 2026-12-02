@@ -1,8 +1,53 @@
 import { expect, it, vi } from "vitest";
+import { readFile } from "node:fs/promises";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { OfficialSourceLink } from "../../src/components/official-source-link.tsx";
 import { verifySourceLink } from "../../scripts/verify-source-links.mjs";
+import { officialLink } from "../../src/services/round-display.ts";
 
 const source = { name: "Referencia", url: "https://www.sena.edu.co/empleabilidad/fondo-emprender" };
 const metaSource = { name: "Vivienda Meta", url: "https://vivienda.meta.gov.co/" };
+
+it("muestra el destino y el aviso de verificacion a quien visita los enlaces externos", () => {
+  const html = renderToStaticMarkup(createElement(
+    OfficialSourceLink,
+    { href: "https://www.sena.edu.co/empleabilidad/fondo-emprender" },
+    "Ver fuente oficial",
+  ));
+  expect(html).toContain("Destino externo: www.sena.edu.co");
+  expect(html).toContain("No verificado automáticamente");
+  expect(officialLink("https://www.sena.edu.co:8443/path")).toBeNull();
+  expect(officialLink("http://www.sena.edu.co/path")).toBeNull();
+});
+
+it("mantiene cada enlace publicado en Fuentes dentro del allowlist del verificador", async () => {
+  const registryUrl = new URL("../../src/services/sources/official-program-links.json", import.meta.url);
+  const registry = JSON.parse(await readFile(registryUrl, "utf8"));
+  const registryUrls = new Set(registry.map(({ url }) => url));
+  const publicLinkFiles = [
+    "../../src/repositories/atenea-pilot.ts",
+    "../../src/repositories/sena-pilot.ts",
+    "../../src/repositories/meta-housing.ts",
+    "../../src/repositories/sapiencia-pilot.ts",
+    "../../src/services/round-facts.ts",
+  ];
+  for (const file of publicLinkFiles) {
+    const sourceText = await readFile(new URL(file, import.meta.url), "utf8");
+    for (const [, url] of sourceText.matchAll(/\b(?:sourceUrl|applicationUrl):\s*"([^"]+)"/g)) {
+      expect(registryUrls.has(url), `Missing UI destination from registry: ${url}`).toBe(true);
+    }
+  }
+
+  for (const reference of registry) {
+    const request = vi.fn().mockResolvedValue(new Response(null, {
+      status: 200,
+      headers: { "content-type": reference.contentType ?? "text/html" },
+    }));
+    await expect(verifySourceLink(reference, request)).resolves.toMatchObject({ reachable: true });
+    expect(request).toHaveBeenCalledOnce();
+  }
+});
 
 it("confirma acceso a HTML sin seguir redirecciones", async () => {
   const request = vi.fn().mockResolvedValue(new Response(null, {
@@ -34,6 +79,10 @@ it("admite únicamente los hosts oficiales registrados de forma exacta", async (
   const admitted = [
     "https://www.agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101",
     "https://vivienda.meta.gov.co/",
+    "https://historico.sena.edu.co/es-co/trabajo/convocatoria.pdf",
+    "https://www.fondoemprender.com/SitePages/convocatoria.aspx",
+    "https://devx.meta.gov.co/media/resolucion.pdf",
+    "https://sapiencia.gov.co/convocatoria/",
   ];
 
   for (const url of admitted) {
@@ -47,11 +96,57 @@ it("admite únicamente los hosts oficiales registrados de forma exacta", async (
     "https://agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101",
     "https://sub.vivienda.meta.gov.co/",
     "https://vivienda.meta.gov.co.evil.example/",
+    "https://www.fondoemprender.com.evil.example/",
   ];
   for (const url of rejected) {
     await expect(verifySourceLink({ name: "Destino rechazado", url }, request)).rejects.toThrow();
   }
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+it("rechaza respuestas que no sean HTML y reconoce el tipo sin distinguir mayusculas", async () => {
+  const nonHtml = vi.fn().mockResolvedValue(new Response(null, {
+    status: 200,
+    headers: { "content-type": "application/pdf" },
+  }));
+  await expect(verifySourceLink(source, nonHtml)).resolves.toMatchObject({ reachable: false });
+
+  const html = vi.fn().mockResolvedValue(new Response(null, {
+    status: 200,
+    headers: { "content-type": "Text/HTML; charset=utf-8" },
+  }));
+  await expect(verifySourceLink(source, html)).resolves.toMatchObject({ reachable: true });
+});
+
+it("acepta PDF solo cuando el registro declara ese tipo de contenido", async () => {
+  const pdfUrl = "https://historico.sena.edu.co/es-co/trabajo/convocatoria.pdf";
+  const pdfResponse = vi.fn().mockResolvedValue(new Response(null, {
+    status: 200,
+    headers: { "content-type": "Application/PDF" },
+  }));
+  await expect(verifySourceLink({ name: "PDF SENA", url: pdfUrl, contentType: "application/pdf" }, pdfResponse))
+    .resolves.toMatchObject({ reachable: true });
+  await expect(verifySourceLink({ name: "PDF sin tipo declarado", url: pdfUrl }, pdfResponse))
+    .resolves.toMatchObject({ reachable: false });
+  await expect(verifySourceLink({
+    name: "Tipo arbitrario",
+    url: pdfUrl,
+    contentType: "application/octet-stream",
+  }, pdfResponse)).rejects.toThrow();
+});
+
+it("aplica un timeout de 12 segundos por solicitud", async () => {
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  try {
+    const request = vi.fn().mockResolvedValue(new Response(null, {
+      status: 200,
+      headers: { "content-type": "text/html" },
+    }));
+    await verifySourceLink(source, request);
+    expect(timeout).toHaveBeenCalledWith(12_000);
+  } finally {
+    timeout.mockRestore();
+  }
 });
 
 it("rechaza puertos, credenciales, query y hash sin emitir la solicitud", async () => {
@@ -107,6 +202,33 @@ it("no sigue ni acepta una redirección GET de Vivienda Meta", async () => {
   });
   expect(request).toHaveBeenNthCalledWith(2, new URL(metaSource.url), expect.objectContaining({
     method: "GET", redirect: "manual",
+  }));
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(cancelBody).toHaveBeenCalledOnce();
+});
+
+it("limita el fallback PDF a GET sin redirecciones y cancela el body", async () => {
+  const cancelBody = vi.fn();
+  const fallback = new Response(new ReadableStream({ cancel: cancelBody }), {
+    status: 200,
+    headers: { "content-type": "application/pdf" },
+  });
+  const request = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 500 }))
+    .mockResolvedValueOnce(fallback);
+  const resolution = {
+    name: "Resolución Meta",
+    url: "https://devx.meta.gov.co/media/resolucion.pdf",
+    contentType: "application/pdf",
+  };
+
+  await expect(verifySourceLink(resolution, request)).resolves.toMatchObject({
+    status: 200,
+    reachable: true,
+  });
+  expect(request).toHaveBeenNthCalledWith(2, new URL(resolution.url), expect.objectContaining({
+    method: "GET",
+    redirect: "manual",
   }));
   expect(request).toHaveBeenCalledTimes(2);
   expect(cancelBody).toHaveBeenCalledOnce();

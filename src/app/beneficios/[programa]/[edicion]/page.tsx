@@ -16,6 +16,7 @@ import { describeRequirementHistory } from "../../../../services/requirement-his
 import { compatibilityHref } from "../../../../services/compatibility";
 import { calendarDownload } from "../../../../services/calendar-download";
 import { calendarClosingEvent } from "../../../../services/opportunity-calendar";
+import { OfficialSourceLink } from "../../../../components/official-source-link";
 
 export const metadata = { title: "Ficha de convocatoria" };
 export const dynamic = "force-dynamic";
@@ -107,8 +108,11 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
               ? <ol className="ml-5 mt-2 list-decimal space-y-1">{facts.steps.map(step => <li key={step}>{step}</li>)}</ol>
               : <p>No publicado en la evidencia revisada.</p>}
           </section>
-          {application && <a href={application} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Ir al portal oficial de postulación</a>}
-          {url && <section><h2 className="font-bold">Consulta los requisitos completos</h2><p className="my-2">La entidad responsable publica las condiciones y los documentos de esta edición.</p><a href={url} className="font-semibold text-[var(--green)] underline underline-offset-4">Ver fuente oficial</a></section>}
+          {application && <OfficialSourceLink href={application} className="w-fit font-semibold text-[var(--green)] underline underline-offset-4">Ir al portal oficial de postulación</OfficialSourceLink>}
+          {facts?.applicationUrl && !application && <p>Portal oficial no enlazado: el destino no cumple las condiciones de seguridad.</p>}
+          {url
+            ? <section><h2 className="font-bold">Consulta los requisitos completos</h2><p className="my-2">La entidad responsable publica las condiciones y los documentos de esta edición.</p><OfficialSourceLink href={url} className="font-semibold text-[var(--green)] underline underline-offset-4">Ver fuente oficial</OfficialSourceLink></section>
+            : <p>Fuente oficial no enlazada: el destino no cumple las condiciones de seguridad.</p>}
         </div>
       </div>
       <section className="directory-notice mt-8" aria-labelledby="round-history-heading">
@@ -127,7 +131,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
                       ? <ul className="mt-2 list-disc pl-5">{changes.map(({ field, from, to }) => <li key={field}>{field}: {from} → {to}</li>)}</ul>
                       : <p>La verificación no encontró cambios en los campos conservados.</p>}
                   {evidenceUrl
-                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta versión</a>
+                    ? <OfficialSourceLink href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta versión</OfficialSourceLink>
                     : <p className="mt-2">Fuente oficial no disponible.</p>}
                 </li>
               );
@@ -149,10 +153,10 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
                   <p>Estado anterior derivado al verificar {localDateTime(previousVersion.verifiedAt)} (hora de Colombia).</p>
                   <p>Estado actual derivado al verificar {localDateTime(version.verifiedAt)} (hora de Colombia).</p>
                   {previousEvidenceUrl
-                    ? <a href={previousEvidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial del estado anterior</a>
+                    ? <OfficialSourceLink href={previousEvidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial del estado anterior</OfficialSourceLink>
                     : <p className="mt-2">Fuente oficial anterior no disponible.</p>}
                   {evidenceUrl
-                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial del estado actual</a>
+                    ? <OfficialSourceLink href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial del estado actual</OfficialSourceLink>
                     : <p className="mt-2">Fuente oficial actual no disponible.</p>}
                 </li>
               );
@@ -184,7 +188,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
                         ? "La cobertura no cambió; se actualizó la fuente de evidencia."
                         : "La verificación no encontró cambios en la cobertura."}</p>}
                   {evidenceUrl
-                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta cobertura</a>
+                    ? <OfficialSourceLink href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta cobertura</OfficialSourceLink>
                     : <p className="mt-2">Fuente oficial no disponible.</p>}
                 </li>
               );
@@ -211,7 +215,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
                       ? <p>Se publicó una evidencia distinta de montos o financiación.</p>
                       : <p>La verificación no encontró cambios en el texto publicado.</p>}
                   {evidenceUrl
-                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta versión</a>
+                    ? <OfficialSourceLink href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de esta versión</OfficialSourceLink>
                     : <p className="mt-2">Fuente oficial no disponible.</p>}
                 </li>
               );
@@ -253,7 +257,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
                         ? "Los requisitos no cambiaron; se actualizó la fuente de evidencia."
                         : "La verificación no encontró cambios en los requisitos."}</p>}
                   {evidenceUrl
-                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de estos requisitos</a>
+                    ? <OfficialSourceLink href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial de estos requisitos</OfficialSourceLink>
                     : <p className="mt-2">Fuente oficial no disponible.</p>}
                 </li>
               );
