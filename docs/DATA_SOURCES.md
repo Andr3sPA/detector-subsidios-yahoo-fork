@@ -45,7 +45,7 @@ El incremento F2.2 persiste las filas válidas de este conjunto en `minvivienda_
 
 La fuente se enlaza con el Departamento Administrativo de la Función Pública y la licencia CC BY-SA 4.0 mediante `data_sources`. Se conserva la fecha de verificación; los campos se normalizan a nombres propios del esquema y permanecen enlazados a la fuente original para atribución y aviso de cambios. Son referencias de trámites administrativos, no beneficios, subsidios ni evidencia de que una convocatoria esté abierta. El mismo runner y paginador genéricos usados por MinVivienda mantienen los reintentos acotados del transporte; las filas rechazadas no se persisten ni avanzan el checkpoint.
 
-F2.2 permanece EN PROGRESO: esta sincronización también procesa una página por invocación. Falta automatizar ejecuciones e integrar las demás fuentes admitidas o candidatas; no se afirma cobertura completa.
+F2.2 permanece EN PROGRESO: esta sincronización procesa una página por invocación. GitHub Actions la programa semanalmente, el lunes a las 12:17 UTC. MinVivienda S08 se programa mensualmente, el día 1 a las 12:17 UTC, con un máximo de tres páginas de 100 filas por ejecución. Ambas retoman desde checkpoints confirmados; una ejecución manual permite elegir fuente. Los límites de las fuentes y la evidencia histórica se mantienen: no hay barrido ilimitado ni se interpreta un trámite SUIT como beneficio vigente. Falta integrar las demás fuentes admitidas; no se afirma cobertura completa.
 
 ## Enlaces nacionales verificados
 

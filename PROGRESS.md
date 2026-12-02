@@ -357,3 +357,10 @@
 - Se añadieron pruebas PGlite para varias páginas y página final, límite con reanudación, replay idempotente, error de fetch y error de persistencia sin avance. También hay una prueba del runner para el offset que no avanza.
 - La única instalación limpia intentada (`npm ci --no-audit --no-fund`) seguía ejecutándose sin completar tras más de ocho minutos; se detuvo y no se repitió. No quedaron disponibles los ejecutables locales de Vitest, ESLint, TypeScript ni Next, por lo que esas pruebas y verificaciones quedan pendientes. `git diff --check` pasó.
 - F2.2 permanece EN PROGRESO: faltan otras fuentes y automatización. No se modificó Neon ni se desplegó.
+
+## F2.2 · Automatización acotada de sincronización (incremento parcial)
+
+- `.github/workflows/source-sync.yml` programa SUIT semanalmente y MinVivienda mensualmente, conforme a las cadencias conservadoras del inventario. Cada job tiene timeout de 10 minutos, concurrencia por fuente y solo permiso `contents: read`; los dispatches manuales se limitan a `main`.
+- MinVivienda mantiene el máximo de tres páginas de 100 filas por ejecución y SUIT una página de hasta 100. Ambos comandos existentes reanudan con checkpoints. El workflow solo recibe `DATABASE_URL` y el token opcional de Socrata en los pasos de sincronización; comprueba el secreto requerido sin imprimir su valor. README y docs indican cómo configurar Actions Secrets y que las migraciones 0012/0013 deben estar aplicadas previamente.
+- Validación de este incremento: pruebas focales del workflow (3) y ESLint pasaron; el YAML se parseó con dos jobs y `git diff --check` pasó. La suite completa reportó 73/77 pruebas; las cuatro fallas están en las suites preexistentes `round-history` y `round-history-page`. `npm run typecheck` y `npm run build` compilaron la aplicación pero fallaron al verificar un tipo preexistente en `src/services/round-history.ts:72` (`verifiedAt: Date | null`).
+- No se ejecutaron sincronizaciones, migraciones de Neon ni despliegues. No se leyó ni modificó `.env` y no se consultaron secretos. F2.2 sigue EN PROGRESO: faltan las demás fuentes admitidas.
