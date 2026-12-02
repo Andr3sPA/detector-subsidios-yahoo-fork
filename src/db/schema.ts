@@ -216,3 +216,45 @@ export const minviviendaAssignmentRecords = pgTable("minvivienda_assignment_reco
   check("minvivienda_assignment_records_year", sql`${table.assignedYear} between 2003 and 2100`),
   check("minvivienda_assignment_records_counts", sql`${table.households} >= 0 and ${table.assignedValue} >= 0`),
 ]);
+
+export const inderOfferRecords = pgTable("inder_offer_records", {
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  offerId: text("offer_id").notNull(),
+  socrataRowId: text("socrata_row_id").notNull(),
+  offerCode: text("offer_code").notNull(),
+  project: text("project").notNull(),
+  strategy: text("strategy"),
+  activityStartsOn: date("activity_starts_on"),
+  activityEndsOn: date("activity_ends_on"),
+  providerStatus: text("provider_status"),
+  discipline: text("discipline"),
+  comuna: text("comuna"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  primaryKey({ name: "inder_offer_records_pk", columns: [table.sourceId, table.offerId] }),
+  uniqueIndex("inder_offer_records_socrata_row_idx").on(table.sourceId, table.socrataRowId),
+  check("inder_offer_records_identity", sql`
+    length(trim(${table.offerId})) > 0 and length(trim(${table.socrataRowId})) > 0
+    and length(trim(${table.offerCode})) > 0 and length(trim(${table.project})) > 0
+  `),
+  check("inder_offer_records_activity_dates", sql`
+    ${table.activityStartsOn} is null or ${table.activityEndsOn} is null
+    or ${table.activityEndsOn} >= ${table.activityStartsOn}
+  `),
+]);
+
+export const inderOfferVersions = pgTable("inder_offer_versions", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  offerId: text("offer_id").notNull(),
+  changeType: text("change_type").$type<"new" | "changed">().notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+  snapshot: jsonb("snapshot").$type<Record<string, string | number | null>>().notNull(),
+}, (table) => [
+  uniqueIndex("inder_offer_versions_once_per_verification_idx")
+    .on(table.sourceId, table.offerId, table.verifiedAt),
+  index("inder_offer_versions_history_idx").on(table.sourceId, table.offerId, table.id),
+  check("inder_offer_versions_change_type", sql`${table.changeType} in ('new', 'changed')`),
+  check("inder_offer_versions_identity", sql`length(trim(${table.offerId})) > 0`),
+  check("inder_offer_versions_snapshot", sql`jsonb_typeof(${table.snapshot}) = 'object'`),
+]);

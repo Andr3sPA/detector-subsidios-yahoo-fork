@@ -17,6 +17,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed-catalog.ts",
     "sources:sync:minvivienda": "tsx scripts/sync-minvivienda.ts",
+    "sources:sync:inder": "tsx scripts/sync-inder.ts",
     "sources:sync:suit": "tsx scripts/sync-suit.ts",
     "sources:verify": "node scripts/verify-source-links.mjs"
   },
