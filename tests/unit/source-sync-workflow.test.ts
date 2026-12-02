@@ -10,26 +10,29 @@ const workflow = await readFile(
 it("schedules the admitted sources at their documented cadences", () => {
   expect(workflow).toContain('cron: "17 12 * * 1"');
   expect(workflow).toContain('cron: "17 12 1 * *"');
+  expect(workflow).toContain('cron: "17 12 15 * *"');
   expect(workflow).toContain("github.event.schedule == '17 12 * * 1'");
   expect(workflow).toContain("github.event.schedule == '17 12 1 * *'");
-  expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(2);
+  expect(workflow).toContain("github.event.schedule == '17 12 15 * *'");
+  expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(3);
 });
 
 it("runs only the bounded sync scripts with a capped execution time", () => {
-  expect(workflow.match(/run: npm run sources:sync:/g)).toHaveLength(2);
+  expect(workflow.match(/run: npm run sources:sync:/g)).toHaveLength(3);
   expect(workflow).toContain("run: npm run sources:sync:minvivienda");
   expect(workflow).toContain("run: npm run sources:sync:suit");
-  expect(workflow.match(/timeout-minutes: 10/g)).toHaveLength(2);
+  expect(workflow).toContain("run: npm run sources:sync:inder");
+  expect(workflow.match(/timeout-minutes: 10/g)).toHaveLength(3);
   expect(MAX_SOURCE_SYNC_PAGES_PER_RUN).toBe(3);
   expect(workflow).not.toContain("db:migrate");
 });
 
 it("checks DATABASE_URL without printing it and passes the token only to sync steps", () => {
-  expect(workflow.match(/Configure DATABASE_URL in GitHub Actions secrets\./g)).toHaveLength(2);
+  expect(workflow.match(/Configure DATABASE_URL in GitHub Actions secrets\./g)).toHaveLength(3);
   expect(workflow.match(/^          DATABASE_URL: \$\{\{ secrets\.DATABASE_URL \}\}$/gm))
-    .toHaveLength(4);
+    .toHaveLength(6);
   expect(workflow.match(/^          SOCRATA_APP_TOKEN: \$\{\{ secrets\.SOCRATA_APP_TOKEN \}\}$/gm))
-    .toHaveLength(2);
+    .toHaveLength(3);
   expect(workflow).not.toMatch(/(?:echo|printf)[^\n]*\$\{\{ secrets\./);
   expect(workflow).toContain("cancel-in-progress: false");
 });
