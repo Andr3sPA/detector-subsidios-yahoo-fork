@@ -392,3 +392,10 @@
 - El feed anuncia intervalo horario pero no demuestra cadencia real; robots solo contiene reglas vacías para tres agentes de Google. Las páginas revisadas no documentan licencia o permiso para extraer, guardar/versionar y redistribuir contenido. La existencia de RSS, sitemap o enlace REST de WordPress no se trata como autorización.
 - Se mantiene S06 fuera de sincronización y de nuevas altas/cambios automáticos. Se documenta solicitar condiciones institucionales escritas antes de cualquier automatización; el piloto factual existente no se amplía ni se convierte en permiso.
 - No se implementó scraping, adaptador ni persistencia de Sapiencia. No se ejecutó sync real, no se migró Neon, no se leyó ni modificó `.env` y no se desplegó.
+
+## F5.1 · Conector acotado de Oferta Institucional INDER · 2 de diciembre de 2026
+
+- Los metadatos oficiales de Datos.gov.co para `kvs2-zsr7` atribuyen el dataset al INDER Medellín y declaran `CC_40_BY_SA`; se verificó la licencia CC BY-SA 4.0, la API SODA y una fila con código `2026-08688`, intervalo de actividad explícito y estado `Activo`. `robots.txt` publica `Crawl-delay: 1` y no bloquea `/resource/`.
+- Se agregó una página manual acotada (máximo 100 filas), persistencia idempotente por ID de oferta e historial de cambios en `inder_offer_records`/`inder_offer_versions`, ambas separadas de asignaciones MinVivienda, trámites SUIT y `program_rounds`. Se excluyen contactos de formadores/gestores.
+- Estado y periodo se conservan como los publica INDER. No se infieren fechas de inscripción, cupos, ni estado abierto de convocatoria; no se programó ni ejecutó una sincronización real. No se migró una base remota, no se leyó ni modificó `.env`, no se usaron secretos ni se desplegó.
+- `git diff --check` pasó. Las pruebas, ESLint y TypeScript quedan pendientes: el worktree no tenía los binarios locales al iniciar la validación y ya había otra instalación `npm ci` activa; se detuvo la restauración iniciada en esta sesión para no instalar en paralelo.

@@ -8,6 +8,7 @@
 | departments, municipalities, program_locations | Códigos oficiales únicos, FK municipio–departamento y cobertura nacional explícita |
 | program_sources | Identificadores externos únicos por fuente, referencias canónicas, procedencia y confianza |
 | program_versions, source_record_versions | Historial inmutable de ediciones y de registros externos, con evidencia y diferencias observables |
+| inder_offer_records, inder_offer_versions | Oferta de actividad INDER y su historial propio, aislados de trámites, asignaciones y ediciones de beneficios |
 | program_requirements | Reglas versionadas, obligatoriedad, evidencia, revisión y parámetros tipados |
 | program_documents, program_application_steps | Documentos y pasos ordenados con referencia, costos y contacto cuando estén publicados |
 | sync_jobs, sync_checkpoints | Estado del intento, código de error seguro y offset confirmado por fuente |
@@ -63,3 +64,9 @@ El checkpoint se confirma después de que el llamador haya persistido la página
 La migración aditiva `0014_source_record_history` añade `source_record_versions` para registrar las altas y cambios de los registros sincronizados de SUIT y MinVivienda. Cada snapshot enlaza la fuente registrada, el identificador externo, la hora de verificación y los campos públicos normalizados de esa fila. No se guardan datos personales ni se fabrica una línea base para filas que ya existían: el historial es prospectivo. Los upserts escriben el snapshot solo cuando la fila es nueva o alguno de sus campos confirmados difiere del registro actual; releer una fila igual no añade versiones. La escritura del historial y del registro actual ocurre en la misma sentencia, antes de confirmar el checkpoint, por lo que un reintento de página conserva el comportamiento idempotente.
 
 Esta detección no convierte trámites SUIT ni asignaciones históricas de MinVivienda en ediciones de beneficios, no interpreta sus estados como vigencia y no concluye que un registro eliminado de una página haya dejado de existir. La ficha pública de cada edición sigue dependiendo de `program_round_versions` y sus snapshots específicos de cobertura, financiación y requisitos. Detectar ediciones nuevas de beneficios automáticamente sigue pendiente; no se conectó Neon ni se desplegó este incremento.
+
+## Historial de actividad INDER · incremento F5.1
+
+La migración `0015_inder_offer_records` crea `inder_offer_records` y `inder_offer_versions` como tablas separadas del historial genérico de fuentes. La identidad usa el `id` publicado por Datos.gov.co y conserva además `nombre_oferta`; fechas de actividad y estado se guardan tal como los informa el INDER. Cada fila nueva o cambio genera una versión idempotente asociada a la fuente licenciada, y una repetición sin cambios no crea historial adicional.
+
+El conector lee como máximo una página de 100 filas por ejecución, reanuda con `sync_checkpoints` y conserva atribución/licencia en `data_sources`. No inserta estas ofertas en `program_rounds` ni en las tablas de trámites o asignaciones; actividad `Activo` no significa que haya inscripción abierta o cupos disponibles. La integración es manual y no se ejecutó una sincronización real ni una migración remota.
