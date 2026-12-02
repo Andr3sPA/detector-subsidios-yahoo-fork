@@ -31,7 +31,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F1.2 | Configuración Neon/Drizzle y migración inicial | F1.1 | COMPLETADO | Migración en base de prueba y ejemplo de entorno sin secretos |
 | F1.3 | Inicio, navegación y rutas públicas con estados vacíos | F1.1 | COMPLETADO | Esqueleto accesible en móvil, con rutas y E2E de navegación |
 | F2.1 | Registro de fuentes, transporte y adaptadores nacionales | F1.2 | COMPLETADO | Dos fuentes nacionales admitidas: SUIT como referencia de trámites y MinVivienda S08 como evidencia histórica de subsidios, ambas con licencia y API verificadas |
-| F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | EN PROGRESO | Datos reales trazables, reintentos acotados y repetición sin duplicados |
+| F2.2 | Ingesta, checkpoints, validación y evidencia | F2.1 | COMPLETADO | Datos reales trazables de SUIT y MinVivienda S08, reintentos acotados y repetición sin duplicados |
 | F3.1 | Directorio y ficha | F2.2, F1.3 | COMPLETADO | Búsqueda, orden, paginación y filtros por nombre, entidad, categoría, tipo, población, territorio, estado y fechas. Fichas con procedencia y campos desconocidos visibles como «No publicado» |
 | F4.1 | Requisitos estructurados y motor determinista | F3.1 | COMPLETADO | Casos positivos, negativos, omitidos y contradictorios con explicación por requisito |
 | F4.2 | Asistente público | F4.1 | COMPLETADO | Progreso accesible, omisión de preguntas y resultados sin cuentas, almacenamiento ni trazas de respuestas; navegación móvil usable |
@@ -43,7 +43,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F8.2 | Administración y ejecución manual | F8.1 | PENDIENTE | Acceso restringido, historial de ejecuciones y cola de revisión |
 | F9.1 | Despliegue y verificación de producción | F7.1, F7.2, F8.2 | PENDIENTE | Cuotas y términos confirmados, aplicación y sincronización comprobadas en producción |
 
-F2.2 continúa EN PROGRESO: SUIT y MinVivienda tienen sincronización paginada reanudable y una programación inicial conservadora en GitHub Actions (SUIT semanal; MinVivienda mensual), con límites por ejecución y reanudación por checkpoint. Queda pendiente integrar las demás fuentes admitidas; este incremento no completa F2.2. La incorporación de SUIT conserva trámites como referencias administrativas y no los convierte en beneficios vigentes.
+F2.2 COMPLETADO dentro del alcance estricto de las dos fuentes admitidas: SUIT como referencia administrativa y MinVivienda S08 como histórico. Ambas tienen sincronización paginada reanudable, programación conservadora en GitHub Actions (SUIT semanal; MinVivienda mensual), límites por ejecución, reintentos acotados, checkpoints y persistencia idempotente con evidencia. Las candidatas S02-S07 quedan fuera de esta fase por revisión de términos/licencia; no significa integrar nuevos beneficios ni completar F5.1.
 
 ### Alcance de los recorridos
 
