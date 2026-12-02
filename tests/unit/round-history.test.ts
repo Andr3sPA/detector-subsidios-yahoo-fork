@@ -50,6 +50,8 @@ it("derives status transitions only between consecutive versions with verificati
     ...first,
     id: 2,
     verifiedAt: new Date("2026-11-18T15:00:00Z"),
+    opensOn: "2026-11-17",
+    opensAt: null,
     closesAt: new Date("2026-11-20T17:00:00Z"),
   };
   const closed = {
@@ -73,7 +75,7 @@ it("does not report status transitions when consecutive snapshots derive the sam
   const next = {
     ...first,
     id: 2,
-    verifiedAt: new Date("2026-11-25T15:00:00Z"),
+    verifiedAt: new Date("2026-11-20T18:00:00Z"),
   };
 
   expect(describeRoundStatusTransitions([first, next], getRoundStatus)).toEqual([]);
