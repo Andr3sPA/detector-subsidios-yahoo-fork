@@ -373,8 +373,10 @@
 - La suite completa obtuvo 75/79 pruebas: cuatro fallas en `round-history` y `round-history-page`, suites preexistentes no relacionadas con este cambio. `npm run typecheck` y `npm run build` compilaron, pero fallaron en `src/services/round-history.ts:72` por el tipo preexistente `verifiedAt: Date | null`.
 - No se conectó Neon, no se ejecutaron migraciones remotas ni despliegues, y no se modificó `.env` ni secretos.
 
-## F5.1 · Reparación acotada del historial de rondas
+## F5.1 · Reparación y validación del historial de rondas · 2 de diciembre de 2026
 
 - Se estrecha `verifiedAt` con un predicado antes de construir transiciones; las versiones base sin hora siguen excluidas. Se ajustan dos fixtures para que las horas de verificación coincidan con los estados esperados.
-- Validación pendiente: las dependencias locales siguen incompletas mientras termina una restauración concurrente; aún no se pudieron ejecutar pruebas, lint, typecheck, build ni Playwright. No se leyó `.env`, ni se conectó o migró Neon, ni se desplegó.
-- PR #23 está abierto desde `@asprillapiloto` hacia `main`, sin fusionar.
+- PR #23 y PR #24 están fusionados en `main`. La restauración única y controlada `npm ci --no-audit --no-fund` se ejecutó desde la worktree verificada y terminó con código 0 tras instalar 440 paquetes.
+- La primera suite completa encontró que el mock de `program-rounds` en `round-history-page.test.tsx` no exponía `getRoundStatus`, agregado por el cambio de transiciones de estado. El mock ahora conserva las exportaciones reales y sustituye solo `findProgramRound`.
+- Validación final: las 79 pruebas unitarias, ESLint y TypeScript pasaron tras el ajuste. En la secuencia completa previa al ajuste del mock también pasaron el build de producción y las 28 pruebas Playwright (escritorio y móvil); el ajuste posterior solo cambió el mock de prueba.
+- No se leyó ni modificó `.env`, no se usaron secretos, no se conectó ni migró Neon y no se desplegó.

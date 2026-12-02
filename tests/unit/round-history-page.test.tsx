@@ -9,7 +9,10 @@ import { listProgramRoundRequirementHistory } from "../../src/repositories/progr
 import { listProgramRoundHistory } from "../../src/repositories/program-round-history";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
-vi.mock("../../src/repositories/program-rounds", () => ({ findProgramRound: vi.fn() }));
+vi.mock("../../src/repositories/program-rounds", async (importOriginal) => ({
+  ...await importOriginal(),
+  findProgramRound: vi.fn(),
+}));
 vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listProgramRoundCoverageHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-financing-history", () => ({ listProgramRoundFinancingHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-requirement-history", () => ({ listProgramRoundRequirementHistory: vi.fn() }));
