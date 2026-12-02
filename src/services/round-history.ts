@@ -16,6 +16,11 @@ export type RoundVersion = {
 type VersionChange = { field: string; from: string; to: string };
 export type RoundHistoryEntry = { version: RoundVersion; initial: boolean; changes: VersionChange[] };
 type VerifiedRoundVersion = RoundVersion & { verifiedAt: Date };
+
+function hasVerificationTime(version: RoundVersion): version is VerifiedRoundVersion {
+  return version.verifiedAt !== null;
+}
+
 export type RoundStatusTransition = {
   previousVersion: VerifiedRoundVersion;
   previousStatus: DirectoryStatus;
@@ -64,7 +69,7 @@ export function describeRoundStatusTransitions(
   for (let index = 1; index < versions.length; index += 1) {
     const previousVersion = versions[index - 1];
     const version = versions[index];
-    if (previousVersion.verifiedAt === null || version.verifiedAt === null) continue;
+    if (!hasVerificationTime(previousVersion) || !hasVerificationTime(version)) continue;
 
     const previousStatus = statusAt(previousVersion, previousVersion.verifiedAt);
     const status = statusAt(version, version.verifiedAt);
