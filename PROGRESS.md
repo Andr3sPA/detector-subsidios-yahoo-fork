@@ -385,3 +385,10 @@
 - La primera suite completa encontró que el mock de `program-rounds` en `round-history-page.test.tsx` no exponía `getRoundStatus`, agregado por el cambio de transiciones de estado. El mock ahora conserva las exportaciones reales y sustituye solo `findProgramRound`.
 - Validación final: las 79 pruebas unitarias, ESLint y TypeScript pasaron tras el ajuste. En la secuencia completa previa al ajuste del mock también pasaron el build de producción y las 28 pruebas Playwright (escritorio y móvil); el ajuste posterior solo cambió el mock de prueba.
 - No se leyó ni modificó `.env`, no se usaron secretos, no se conectó ni migró Neon y no se desplegó.
+
+## F5.1 · Evaluación de automatización Sapiencia S06 · 2 de diciembre de 2026
+
+- Se verificaron páginas institucionales: HTML del listado de convocatorias (modificado el 19 de noviembre), RSS 2.0 (último build/ítem del 24 de noviembre), sitemap index y `robots.txt`. El anuncio de Fondos Pregrados 2027-1 publica apertura el 29 de octubre y cierre el 19 de noviembre de 2026 al mediodía; no se usó para inferir vigencia posterior ni se añadieron datos de terceros.
+- El feed anuncia intervalo horario pero no demuestra cadencia real; robots solo contiene reglas vacías para tres agentes de Google. Las páginas revisadas no documentan licencia o permiso para extraer, guardar/versionar y redistribuir contenido. La existencia de RSS, sitemap o enlace REST de WordPress no se trata como autorización.
+- Se mantiene S06 fuera de sincronización y de nuevas altas/cambios automáticos. Se documenta solicitar condiciones institucionales escritas antes de cualquier automatización; el piloto factual existente no se amplía ni se convierte en permiso.
+- No se implementó scraping, adaptador ni persistencia de Sapiencia. No se ejecutó sync real, no se migró Neon, no se leyó ni modificó `.env` y no se desplegó.
