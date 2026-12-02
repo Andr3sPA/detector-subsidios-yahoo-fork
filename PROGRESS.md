@@ -272,7 +272,7 @@
 - Se seleccionó y admitió el dataset S08 de MinVivienda, «Subsidios De Vivienda Asignados» (`h2yr-zfb2`), como segunda fuente nacional además de SUIT.
 - La selección cumple identidad oficial, estabilidad por API SODA, actualización mensual declarada, cobertura nacional y licencia CC BY-SA 4.0. La sonda anónima devolvió registros con programa, territorio, año, estado, hogares y valor asignado.
 - Se agregó el adaptador `fetchMinviviendaHousingAssignments`; valida y normaliza las cuentas, conserva los códigos DIVIPOLA y rechaza filas incompletas sin datos personales. El adaptador no transforma asignaciones históricas en convocatorias vigentes ni inventa fechas de inscripción.
-- F2.1 queda cerrado con dos fuentes nacionales admitidas. F2.2 continúa con la integración de persistencia, checkpoints y evidencia, sin cambios en Neon en este bloque.
+- F2.1 quedó cerrado con dos fuentes nacionales admitidas. En ese momento F2.2 continuaba con la integración de persistencia, checkpoints y evidencia, sin cambios en Neon en este bloque.
 - Validación resuelta en esta worktree: el bloqueo de `npm ci` se resolvió instalando 439 paquetes con caché y omitiendo scripts; `npm rebuild esbuild` restauró el binario necesario. Pasaron 39 pruebas unitarias, ESLint y TypeScript. El build de producción compiló y generó las 13 páginas.
 - `npm run sources:verify` confirmó HTTP 200 para Renta Ciudadana, Renta Joven y Fondo Emprender, pero rechazó la siguiente entrada existente, Talento Capital Formación 10.1, por estar fuera del allowlist de dominios oficiales del verificador. El bloqueo no pertenece al adaptador MinVivienda S08.
 
@@ -300,7 +300,7 @@
 
 - Se verificó que el directorio implementa búsqueda literal normalizada y por palabras, población, estado, modalidad, tema, territorio, rango de fechas, orden y paginación conservando los filtros. Las fichas usan enlace oficial, procedencia, cobertura, cronograma, estado y hechos suplementarios verificados.
 - Se corrigió la brecha observable de procedencia incompleta: las fichas y tarjetas muestran explícitamente «No publicado» o «No publicada» cuando falta el tipo, la cobertura, la apertura, el cierre, la audiencia, los cupos, los recursos o el proceso en la evidencia revisada. No se inventan datos ni se agrega migración.
-- Estado: F3.1 completado. F2.2 continúa; no se amplió alcance a F5/F6/F7.
+- Estado: F3.1 completado. En ese momento F2.2 continuaba; no se amplió alcance a F5/F6/F7.
 - Validación local: `npm ci --ignore-scripts`, reconstrucción de esbuild, 43 pruebas unitarias, ESLint, TypeScript, build de producción y 28 pruebas Playwright en escritorio y móvil pasaron.
 
 ## F5.1 · Historial público auditable (incremento parcial)
@@ -335,11 +335,11 @@
 
 - Se añadieron `sync_jobs` y `sync_checkpoints` para registrar intentos por fuente, estados terminales, códigos de error no sensibles y offsets de páginas confirmadas. Un índice parcial impide dos intentos activos para la misma fuente.
 - La escritura del checkpoint y el cierre del intento ocurren en una sola sentencia PostgreSQL. Reintentar una página confirmada no vuelve a avanzar el cursor; los offsets saltados y los intentos cerrados se notifican como errores. Una página cuyo checkpoint no se confirmó puede volver a procesarse con los upserts idempotentes existentes.
-- Este bloque no conecta aún los adaptadores con la persistencia del catálogo, no guarda conteos por registro ni programa trabajos. F2.2 permanece EN PROGRESO; no se aplican migraciones a Neon ni se despliega.
+- En ese momento este bloque no conectaba aún los adaptadores con la persistencia del catálogo, no guardaba conteos por registro ni programaba trabajos. F2.2 permanecía EN PROGRESO; no se aplicaron migraciones a Neon ni se desplegó.
 - Validación: la prueba PostgreSQL aislada del checkpoint y las 58 pruebas unitarias pasaron en PGlite/Vitest con un trabajador; el chequeo focal de TypeScript para el esquema, repositorio y prueba también pasó. La restauración offline de npm no terminó tras dos intentos acotados y dejó dependencias parciales: lint y el typegen global fallaron por archivos ausentes de Next.js, y no fue viable ejecutar build ni Playwright. No se consultaron secretos ni Neon.
 - Nuevo incremento: `runSourceSyncPage` integra restauración del offset, lectura y persistencia de una página, y confirmación posterior del checkpoint mediante contratos inyectables. La escritura de registros y la confirmación no son una transacción conjunta; si la última falla, se repite la página, por lo que el persistidor debe hacer upsert idempotente por identidad estable de origen. Las pruebas focalizadas cubren orden de escritura, error de persistencia, reanudación e idempotencia.
 - Validación de este incremento: `npm ci --no-audit --no-fund` terminó correctamente; 62 pruebas unitarias, ESLint, TypeScript, build y 28 pruebas Playwright (escritorio y móvil) pasaron. No se conectó a Neon ni se usaron secretos.
-- F2.2 sigue EN PROGRESO: este ejecutor procesa una página por invocación y todavía no enlaza adaptadores ni persistidores concretos, ingiere todas las fuentes o completa la deduplicación del catálogo.
+- En ese momento F2.2 seguía EN PROGRESO: el ejecutor procesaba una página por invocación y todavía no enlazaba adaptadores ni persistidores concretos, ni completaba deduplicación ni cobertura de todas las fuentes.
 
 ## F2.2 · Integración SODA de MinVivienda (incremento parcial)
 
@@ -356,14 +356,14 @@
 - Una página corta o vacía completa el trabajo. Se conserva la validación que rechaza offsets que no avanzan; errores de fetch, validación o persistencia no confirman la página actual. Los upserts por identidad Socrata mantienen la repetición idempotente y las asignaciones siguen como evidencia histórica, separada del catálogo de convocatorias.
 - Se añadieron pruebas PGlite para varias páginas y página final, límite con reanudación, replay idempotente, error de fetch y error de persistencia sin avance. También hay una prueba del runner para el offset que no avanza.
 - La única instalación limpia intentada (`npm ci --no-audit --no-fund`) seguía ejecutándose sin completar tras más de ocho minutos; se detuvo y no se repitió. No quedaron disponibles los ejecutables locales de Vitest, ESLint, TypeScript ni Next, por lo que esas pruebas y verificaciones quedan pendientes. `git diff --check` pasó.
-- F2.2 permanece EN PROGRESO: faltan otras fuentes y automatización. No se modificó Neon ni se desplegó.
+- En ese momento F2.2 permanecía EN PROGRESO: faltaban otras fuentes y automatización. No se modificó Neon ni se desplegó.
 
 ## F2.2 · Automatización acotada de sincronización (incremento parcial)
 
 - `.github/workflows/source-sync.yml` programa SUIT semanalmente y MinVivienda mensualmente, conforme a las cadencias conservadoras del inventario. Cada job tiene timeout de 10 minutos, concurrencia por fuente y solo permiso `contents: read`; los dispatches manuales se limitan a `main`.
 - MinVivienda mantiene el máximo de tres páginas de 100 filas por ejecución y SUIT una página de hasta 100. Ambos comandos existentes reanudan con checkpoints. El workflow solo recibe `DATABASE_URL` y el token opcional de Socrata en los pasos de sincronización; comprueba el secreto requerido sin imprimir su valor. README y docs indican cómo configurar Actions Secrets y que las migraciones 0012/0013 deben estar aplicadas previamente.
 - Validación de este incremento: pruebas focales del workflow (3) y ESLint pasaron; el YAML se parseó con dos jobs y `git diff --check` pasó. La suite completa reportó 73/77 pruebas; las cuatro fallas están en las suites preexistentes `round-history` y `round-history-page`. `npm run typecheck` y `npm run build` compilaron la aplicación pero fallaron al verificar un tipo preexistente en `src/services/round-history.ts:72` (`verifiedAt: Date | null`).
-- No se ejecutaron sincronizaciones, migraciones de Neon ni despliegues. No se leyó ni modificó `.env` y no se consultaron secretos. F2.2 sigue EN PROGRESO: faltan las demás fuentes admitidas.
+- En ese momento no se ejecutaron sincronizaciones, migraciones de Neon ni despliegues. No se leyó ni modificó `.env` y no se consultaron secretos. Este incremento quedó cerrado posteriormente al completar y verificar el alcance de las dos fuentes admitidas.
 
 ## F2.2/F5.1 · Detección idempotente de cambios en registros de fuentes
 
@@ -372,6 +372,11 @@
 - Verificación focal: 11 pruebas PGlite/Vitest de sincronización y versionado pasaron; también pasó el caso que comprueba que las asignaciones históricas no crean ediciones. ESLint completo y `git diff --check` pasaron.
 - La suite completa obtuvo 75/79 pruebas: cuatro fallas en `round-history` y `round-history-page`, suites preexistentes no relacionadas con este cambio. `npm run typecheck` y `npm run build` compilaron, pero fallaron en `src/services/round-history.ts:72` por el tipo preexistente `verifiedAt: Date | null`.
 - No se conectó Neon, no se ejecutaron migraciones remotas ni despliegues, y no se modificó `.env` ni secretos.
+
+## F2.2 · Cierre documental · 2 de diciembre de 2026
+
+- F2.2 queda COMPLETADO dentro de las dos fuentes admitidas: SUIT como referencia administrativa y MinVivienda S08 como evidencia histórica. La implementación verifica datos trazables, reintentos acotados, persistencia antes del checkpoint, reanudación por offset y upserts/snapshots idempotentes para evitar duplicados.
+- El alcance no incorpora las candidatas S02-S07; permanecen excluidas por revisión de términos/licencia. Esta decisión no añade nuevos beneficios, no cambia la vigencia de los trámites/asignaciones y no completa F5.1, cuya detección automática de nuevas ediciones y transiciones de estado sigue en progreso.
 
 ## F5.1 · Reparación y validación del historial de rondas · 2 de diciembre de 2026
 
