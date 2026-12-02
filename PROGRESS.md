@@ -372,3 +372,9 @@
 - Verificación focal: 11 pruebas PGlite/Vitest de sincronización y versionado pasaron; también pasó el caso que comprueba que las asignaciones históricas no crean ediciones. ESLint completo y `git diff --check` pasaron.
 - La suite completa obtuvo 75/79 pruebas: cuatro fallas en `round-history` y `round-history-page`, suites preexistentes no relacionadas con este cambio. `npm run typecheck` y `npm run build` compilaron, pero fallaron en `src/services/round-history.ts:72` por el tipo preexistente `verifiedAt: Date | null`.
 - No se conectó Neon, no se ejecutaron migraciones remotas ni despliegues, y no se modificó `.env` ni secretos.
+
+## F5.1 · Reparación acotada del historial de rondas
+
+- Se estrecha `verifiedAt` con un predicado antes de construir transiciones; las versiones base sin hora siguen excluidas. Se ajustan dos fixtures para que las horas de verificación coincidan con los estados esperados.
+- Validación pendiente: las dependencias locales siguen incompletas mientras termina una restauración concurrente; aún no se pudieron ejecutar pruebas, lint, typecheck, build ni Playwright. No se leyó `.env`, ni se conectó o migró Neon, ni se desplegó.
+- PR #23 está abierto desde `@asprillapiloto` hacia `main`, sin fusionar.
