@@ -1,0 +1,139 @@
+import { readFile, readdir } from "node:fs/promises";
+import { expect, it, vi } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { getSourceSyncResumeOffset } from "../../src/repositories/source-sync";
+import { registerMinviviendaHousingSource } from "../../src/repositories/minvivienda-assignments";
+import { runMinviviendaHousingSyncPage } from "../../src/services/minvivienda-sync";
+
+const assignment = (rowId: string) => ({
+  row_id: rowId,
+  municipio: "POPAYÁN",
+  c_digo_divipola_municipio: "19001",
+  departamento: "CAUCA",
+  c_digo_divipola_departamento: "19",
+  a_o_de_asignaci_n: "2020",
+  estado_de_postulaci_n: "Asignados",
+  programa: "MI CASA YA",
+  hogares: "4",
+  valor_asignado: "87780300",
+});
+
+async function createDatabase() {
+  const postgres = new PGlite();
+  const migrations = (await readdir("drizzle"))
+    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
+    .sort();
+  for (const migration of migrations) {
+    await postgres.exec(await readFile(`drizzle/${migration}`, "utf8"));
+  }
+  const db = drizzle(postgres);
+  const sourceId = await registerMinviviendaHousingSource(db);
+  return { postgres, db, sourceId };
+}
+
+const now = () => new Date("2026-12-01T22:00:00.000Z");
+
+it("replays an uncheckpointed page without duplicates and resumes at its confirmed offset", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    await postgres.exec(`
+      CREATE SEQUENCE fail_first_checkpoint_sequence START 1;
+      CREATE FUNCTION fail_first_checkpoint_write() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF nextval('fail_first_checkpoint_sequence') = 1 THEN
+          RAISE EXCEPTION 'injected checkpoint failure';
+        END IF;
+        RETURN NEW;
+      END;
+      $$;
+      CREATE TRIGGER fail_first_checkpoint
+      BEFORE INSERT OR UPDATE ON sync_checkpoints
+      FOR EACH ROW EXECUTE FUNCTION fail_first_checkpoint_write();
+    `);
+    const request = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      const offset = Number(url.searchParams.get("$offset"));
+      return Response.json(offset < 2 ? [assignment(`soda-row-${offset}`)] : []);
+    });
+    const run = () => runMinviviendaHousingSyncPage(db, {
+      sourceId,
+      pageSize: 1,
+      request,
+      now,
+    });
+
+    await expect(run()).rejects.toThrow();
+    expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(0);
+    await expect(run()).resolves.toMatchObject({ pageOffset: 0, checkpoint: "committed" });
+    await expect(run()).resolves.toMatchObject({ pageOffset: 1, checkpoint: "committed" });
+    await expect(run()).resolves.toMatchObject({ pageOffset: 2, checkpoint: "committed" });
+
+    const records = await postgres.query<{ external_id: string }>(
+      "SELECT external_id FROM minvivienda_assignment_records ORDER BY external_id",
+    );
+    expect(records.rows).toEqual([
+      { external_id: "soda-row-0" },
+      { external_id: "soda-row-1" },
+    ]);
+    const jobs = await postgres.query<{ status: string; count: string }>(
+      "SELECT status, count(*)::text AS count FROM sync_jobs GROUP BY status ORDER BY status",
+    );
+    expect(jobs.rows).toEqual([
+      { status: "completed", count: "1" },
+      { status: "failed", count: "1" },
+    ]);
+    expect(request.mock.calls.map(([input]) => {
+      const url = input instanceof URL ? input : new URL(String(input));
+      return Number(url.searchParams.get("$offset"));
+    })).toEqual([0, 0, 1, 2]);
+    expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(0);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);
+
+it("does not advance the checkpoint when the MinVivienda page cannot be persisted", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    await postgres.exec(`
+      CREATE FUNCTION reject_minvivienda_insert() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        RAISE EXCEPTION 'injected persistence failure';
+      END;
+      $$;
+      CREATE TRIGGER reject_minvivienda_record
+      BEFORE INSERT ON minvivienda_assignment_records
+      FOR EACH ROW EXECUTE FUNCTION reject_minvivienda_insert();
+    `);
+    const request = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json([assignment("soda-row-failure")]),
+    );
+
+    await expect(runMinviviendaHousingSyncPage(db, {
+      sourceId,
+      pageSize: 1,
+      request,
+      now,
+    })).rejects.toThrow();
+
+    expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(0);
+    const checkpointCount = await postgres.query<{ count: string }>(
+      "SELECT count(*)::text AS count FROM sync_checkpoints WHERE source_id = $1",
+      [sourceId],
+    );
+    const recordCount = await postgres.query<{ count: string }>(
+      "SELECT count(*)::text AS count FROM minvivienda_assignment_records WHERE source_id = $1",
+      [sourceId],
+    );
+    const jobs = await postgres.query<{ status: string; error_code: string }>(
+      "SELECT status, error_code FROM sync_jobs WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(checkpointCount.rows).toEqual([{ count: "0" }]);
+    expect(recordCount.rows).toEqual([{ count: "0" }]);
+    expect(jobs.rows).toEqual([{ status: "failed", error_code: "PAGE_PERSIST_FAILED" }]);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);

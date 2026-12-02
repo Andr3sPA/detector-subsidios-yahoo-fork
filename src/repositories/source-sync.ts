@@ -46,6 +46,50 @@ export async function beginSourceSync(
   return id;
 }
 
+export async function beginOrResumeSourceSync(
+  db: SqlExecutor,
+  sourceId: number,
+  startedAt: Date,
+) {
+  assertSourceId(sourceId);
+  assertValidDate(startedAt);
+  const jobId = randomUUID();
+  const result = await db.execute(sql`
+    with existing_job as (
+      select id
+      from sync_jobs
+      where source_id = ${sourceId}
+        and status = 'running'::sync_job_status
+      order by started_at
+      limit 1
+    ), inserted_job as (
+      insert into sync_jobs (id, source_id, status, started_at)
+      select ${jobId}, ${sourceId}, 'running'::sync_job_status,
+        ${startedAt.toISOString()}::timestamptz
+      where not exists (select 1 from existing_job)
+      on conflict do nothing
+      returning id
+    )
+    select id from existing_job
+    union all
+    select id from inserted_job
+    limit 1
+  `);
+  const [job] = rowsFrom(result);
+  if (typeof job?.id === "string") return jobIdSchema.parse(job.id);
+
+  const concurrentResult = await db.execute(sql`
+    select id from sync_jobs
+    where source_id = ${sourceId}
+      and status = 'running'::sync_job_status
+    order by started_at
+    limit 1
+  `);
+  const [concurrentJob] = rowsFrom(concurrentResult);
+  if (typeof concurrentJob?.id === "string") return jobIdSchema.parse(concurrentJob.id);
+  throw new Error("No se pudo iniciar ni reanudar la sincronización de la fuente.");
+}
+
 export async function getSourceSyncResumeOffset(db: SqlExecutor, sourceId: number) {
   assertSourceId(sourceId);
   const result = await db.execute(sql`

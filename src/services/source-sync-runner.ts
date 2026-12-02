@@ -1,15 +1,16 @@
 import {
-  beginSourceSync,
+  beginOrResumeSourceSync,
   commitSourceSyncPage,
   failSourceSync,
   getSourceSyncResumeOffset,
 } from "../repositories/source-sync";
 
-type SqlExecutor = Parameters<typeof beginSourceSync>[0];
+type SqlExecutor = Parameters<typeof beginOrResumeSourceSync>[0];
 
 export type SourceSyncPage<T> = {
   records: T[];
   nextOffset: number | null;
+  rejectedCount?: number;
 };
 
 export type SourceSyncStore = {
@@ -41,13 +42,14 @@ export type SourceSyncRunnerDependencies<T> = {
     sourceId: number;
     offset: number;
     records: T[];
+    verifiedAt: Date;
   }) => Promise<void>;
   now?: () => Date;
 };
 
 export function createSourceSyncStore(db: SqlExecutor): SourceSyncStore {
   return {
-    begin: (sourceId, startedAt) => beginSourceSync(db, sourceId, startedAt),
+    begin: (sourceId, startedAt) => beginOrResumeSourceSync(db, sourceId, startedAt),
     getResumeOffset: (sourceId) => getSourceSyncResumeOffset(db, sourceId),
     commitPage: (input) => commitSourceSyncPage(db, input),
     fail: (input) => failSourceSync(db, input),
@@ -71,6 +73,13 @@ function assertValidPage<T>(
     && (!Number.isSafeInteger(page.nextOffset) || page.nextOffset <= offset)) {
     throw new Error("La fuente devolvió un siguiente offset inválido.");
   }
+  if (page.rejectedCount !== undefined
+    && (!Number.isSafeInteger(page.rejectedCount) || page.rejectedCount < 0)) {
+    throw new Error("La fuente devolvió un conteo inválido de registros rechazados.");
+  }
+  if (page.rejectedCount) {
+    throw new Error(`La fuente devolvió ${page.rejectedCount} registros inválidos.`);
+  }
 }
 
 export async function runSourceSyncPage<T>(
@@ -93,14 +102,15 @@ export async function runSourceSyncPage<T>(
     });
     errorCode = "PAGE_INVALID";
     assertValidPage(page, offset);
+    const verifiedAt = now();
     errorCode = "PAGE_PERSIST_FAILED";
     await dependencies.persistPage({
       sourceId: input.sourceId,
       offset,
       records: page.records,
+      verifiedAt,
     });
     errorCode = "CHECKPOINT_WRITE_FAILED";
-    const verifiedAt = now();
     const checkpoint = await dependencies.store.commitPage({
       jobId,
       sourceId: input.sourceId,

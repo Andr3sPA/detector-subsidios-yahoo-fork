@@ -37,6 +37,8 @@ El conjunto S08 reúne subsidios familiares de vivienda asignados por Fondo Naci
 
 El adaptador conserva esos campos como evidencia histórica y territorial. No conserva datos personales ni registra fechas de inscripción. Un registro asignado no significa que exista una convocatoria vigente ni que se pueda solicitar el beneficio; esas condiciones requieren una publicación o resolución independiente de MinVivienda. La fuente admite atribución y distribución bajo CC BY-SA 4.0, con aviso de cambios y licencia compatible para reutilización derivada.
 
+El incremento F2.2 persiste las filas válidas de este conjunto en `minvivienda_assignment_records`, enlazadas al dataset, su licencia y hora de verificación. Usa `row_id` como identificador estable para reintentos idempotentes. Si una página contiene filas que el adaptador rechaza, no se guarda su checkpoint. La persistencia no añade estas asignaciones históricas al catálogo de convocatorias ni deduce aperturas, cierres o vigencia.
+
 ## Enlaces nacionales verificados
 
 La página Fuentes oficiales incluye enlaces institucionales de [Renta Ciudadana](https://prosperidadsocial.gov.co/sgpp/transferencias/renta-ciudadana/), [Renta Joven](https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/), [Fondo Emprender](https://www.sena.edu.co/empleabilidad/fondo-emprender), [Talento Capital Formación 10.1](https://www.agenciaatenea.gov.co/convocatorias/talento-capital-formacion-101) y el [Portal de subsidios de vivienda del Meta](https://vivienda.meta.gov.co/). El registro conserva únicamente el nombre del programa, la entidad y su URL pública.

@@ -22,3 +22,5 @@ Para validar, ejecuta `npm run test`, `npm run lint`, `npm run typecheck` y `npm
 Después de migrar una base Neon nueva, ejecuta `npm run db:seed` para cargar las ediciones verificadas que faltan. El comando se puede reintentar si se interrumpe. Usa la conexión configurada en `DATABASE_URL` y conserva las ediciones existentes.
 
 Ejecuta `npm run sources:verify` para comprobar los enlaces institucionales de la sección Fuentes oficiales. El comando revisa acceso a las páginas registradas. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
+
+`npm run sources:sync:minvivienda` sincroniza una página (hasta 100 filas) del dataset SODA de asignaciones históricas de MinVivienda a la base configurada en `DATABASE_URL`, y reanuda desde el último checkpoint confirmado al repetirlo. Requiere aplicar las migraciones antes de ejecutarlo. `SOCRATA_APP_TOKEN` es opcional; sin esa variable, usa el acceso anónimo verificado.
