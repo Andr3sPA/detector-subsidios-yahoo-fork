@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { describeRoundHistory, type RoundVersion } from "../../src/services/round-history";
+import { describeRoundHistory, describeRoundStatusTransitions, type RoundVersion } from "../../src/services/round-history";
+import { getRoundStatus } from "../../src/repositories/program-rounds";
 
 const first: RoundVersion = {
   id: 1,
@@ -41,4 +42,39 @@ it("does not report changes when the versioned facts are identical", () => {
   const next = { ...first, id: 2, verifiedAt: new Date("2026-11-25T15:00:00Z") };
 
   expect(describeRoundHistory([first, next])[1]).toMatchObject({ initial: false, changes: [] });
+});
+
+it("derives status transitions only between consecutive versions with verification times", () => {
+  const baseline = { ...first, id: 1, verifiedAt: null };
+  const verified = {
+    ...first,
+    id: 2,
+    verifiedAt: new Date("2026-11-18T15:00:00Z"),
+    closesAt: new Date("2026-11-20T17:00:00Z"),
+  };
+  const closed = {
+    ...verified,
+    id: 3,
+    verifiedAt: new Date("2026-11-20T18:00:00Z"),
+    benefitType: null,
+  };
+
+  expect(describeRoundStatusTransitions([baseline, verified, closed], getRoundStatus)).toEqual([
+    {
+      previousVersion: verified,
+      previousStatus: "open",
+      version: closed,
+      status: "closed",
+    },
+  ]);
+});
+
+it("does not report status transitions when consecutive snapshots derive the same state", () => {
+  const next = {
+    ...first,
+    id: 2,
+    verifiedAt: new Date("2026-11-25T15:00:00Z"),
+  };
+
+  expect(describeRoundStatusTransitions([first, next], getRoundStatus)).toEqual([]);
 });

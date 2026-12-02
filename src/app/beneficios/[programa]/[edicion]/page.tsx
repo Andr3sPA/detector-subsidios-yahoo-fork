@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
-import { findProgramRound } from "../../../../repositories/program-rounds";
+import { findProgramRound, getRoundStatus } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
@@ -9,7 +9,7 @@ import { listProgramRoundRequirementHistory } from "../../../../repositories/pro
 import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
-import { describeRoundHistory } from "../../../../services/round-history";
+import { describeRoundHistory, describeRoundStatusTransitions } from "../../../../services/round-history";
 import { describeCoverageHistory } from "../../../../services/coverage-history";
 import { describeFinancingHistory } from "../../../../services/financing-history";
 import { describeRequirementHistory } from "../../../../services/requirement-history";
@@ -51,6 +51,9 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   }
   const facts = findRoundFacts(round.programSlug, round.edition);
   const historyEntries = history ? describeRoundHistory(history) : [];
+  const statusTransitions = history
+    ? describeRoundStatusTransitions(history, getRoundStatus)
+    : [];
   const coverageHistoryEntries = coverageHistory ? describeCoverageHistory(coverageHistory) : [];
   const financingHistoryEntries = financingHistory ? describeFinancingHistory(financingHistory) : [];
   const requirementHistoryEntries = requirementHistory ? describeRequirementHistory(requirementHistory) : [];
@@ -131,6 +134,31 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             })}
           </ol>
           : <p className="mt-3">Aún no hay versiones verificadas de esta edición.</p>}
+      </section>
+      <section className="directory-notice mt-8" aria-labelledby="status-history-heading">
+        <h2 id="status-history-heading" className="font-bold">Transiciones de estado derivadas</h2>
+        <p>Los estados se calculan con las fechas guardadas en cada versión, evaluadas a su hora de verificación. Solo se comparan versiones consecutivas con hora registrada; no se reconstruyen estados anteriores ni pasos no observados.</p>
+        {statusTransitions.length
+          ? <ol className="mt-4 grid gap-4">
+            {statusTransitions.map(({ previousVersion, previousStatus, version, status }) => {
+              const previousEvidenceUrl = officialLink(previousVersion.sourceUrl);
+              const evidenceUrl = officialLink(version.sourceUrl);
+              return (
+                <li key={`${previousVersion.id}-${version.id}`} className="border-l-2 border-[var(--green)] pl-4">
+                  <p className="font-semibold">{directoryStatusLabels[previousStatus]} → {directoryStatusLabels[status]}</p>
+                  <p>Estado anterior derivado al verificar {localDateTime(previousVersion.verifiedAt)} (hora de Colombia).</p>
+                  <p>Estado actual derivado al verificar {localDateTime(version.verifiedAt)} (hora de Colombia).</p>
+                  {previousEvidenceUrl
+                    ? <a href={previousEvidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial del estado anterior</a>
+                    : <p className="mt-2">Fuente oficial anterior no disponible.</p>}
+                  {evidenceUrl
+                    ? <a href={evidenceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Evidencia oficial del estado actual</a>
+                    : <p className="mt-2">Fuente oficial actual no disponible.</p>}
+                </li>
+              );
+            })}
+          </ol>
+          : <p className="mt-3">No hay transiciones derivables entre versiones consecutivas con hora de verificación registrada.</p>}
       </section>
       <section className="directory-notice mt-8" aria-labelledby="coverage-history-heading">
         <h2 id="coverage-history-heading" className="font-bold">Historial público de cobertura</h2>

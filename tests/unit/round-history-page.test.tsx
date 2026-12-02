@@ -51,7 +51,7 @@ it("publishes version differences with the evidence link on the edition page", a
     },
     {
       id: 2,
-      verifiedAt: new Date("2026-11-19T15:00:00Z"),
+      verifiedAt: new Date("2026-11-28T15:00:00Z"),
       opensOn: "2026-11-13",
       opensAt: null,
       closesAt: new Date("2026-11-27T17:00:00Z"),
@@ -114,6 +114,10 @@ it("publishes version differences with the evidence link on the edition page", a
   expect(html).toContain("27 de noviembre de 2026");
   expect(html).toContain("https://example.org/evidence-first");
   expect(html).toContain("https://example.org/evidence-second");
+  expect(html).toContain("Transiciones de estado derivadas");
+  expect(html).toContain("Inscripciones abiertas → Cerrada");
+  expect(html).toContain("Evidencia oficial del estado anterior");
+  expect(html).toContain("Evidencia oficial del estado actual");
   expect(html).toContain("Historial público de cobertura");
   expect(html).toContain("Cobertura añadida: Huila");
   expect(html).toContain("Cobertura retirada: San Agustín, Huila");

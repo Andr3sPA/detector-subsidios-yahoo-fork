@@ -349,3 +349,10 @@
 - El trabajo sigue siendo parcial: no pagina automáticamente el dataset completo, no programa tareas ni ingiere otras fuentes. No se conectó a Neon ni se desplegó.
 - Validación: las dos pruebas PGlite de MinVivienda pasaron; un chequeo TypeScript focal sobre esquema, repositorios, servicios, script y pruebas pasó. En la ejecución de Vitest completa pasaron 53 pruebas, pero dos suites que importan componentes de Next no cargaron porque la instalación dejó incompleto `node_modules/next` (`dist/client/resolve-href` ausente).
 - `npm ci --no-audit --no-fund` no terminó tras una espera prolongada y se detuvo; no se repitió la instalación. ESLint, `next typegen` y build tampoco pudieron iniciar por módulos faltantes de Next (`next/dist/compiled/babel-packages` y `next/dist/server/require-hook`). Playwright quedó bloqueado porque su servidor depende del build. No se ejecutó migración remota ni despliegue.
+
+## F5.1 · Transiciones derivadas de estado (incremento parcial)
+
+- La ficha deriva transiciones comparando estados calculados en dos versiones consecutivas con hora de verificación registrada, reutilizando la lógica vigente del directorio y enlazando ambas fuentes oficiales.
+- Las líneas base sin hora no generan un estado anterior y no se reconstruyen transiciones intermedias no observadas. No se añadió persistencia ni se ejecutaron migraciones remotas.
+- F5.1 sigue EN PROGRESO: faltan altas automáticas y captura continua de estados y otros requisitos del criterio de aceptación.
+- Validación de este incremento bloqueada: los ejecutables locales de Vitest, ESLint y Next no están instalados. `npm ci` y una restauración offline se detuvieron tras largas esperas sin completar; no se repitieron. No se observó una respuesta 402 ni se consultó Neon o secretos.
