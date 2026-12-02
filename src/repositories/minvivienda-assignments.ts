@@ -74,42 +74,92 @@ export async function upsertMinviviendaHousingAssignments(
     throw new Error("La fecha de verificación de MinVivienda no es válida.");
   }
   const values = input.assignments.map((assignment) => sql`(
-    ${input.sourceId},
+    ${input.sourceId}::integer,
     ${assignment.rowId},
     ${assignment.municipality},
     ${assignment.municipalityCode},
     ${assignment.department},
     ${assignment.departmentCode},
-    ${assignment.assignedYear},
+    ${assignment.assignedYear}::integer,
     ${assignment.providerStatus},
     ${assignment.program},
-    ${assignment.households},
-    ${assignment.assignedValue},
+    ${assignment.households}::bigint,
+    ${assignment.assignedValue}::bigint,
     ${input.verifiedAt.toISOString()}::timestamptz
   )`);
   if (values.length > 0) {
-    const query = sql`
-      insert into minvivienda_assignment_records (
+    await db.execute(sql`
+      with incoming (
         source_id, external_id, municipality, municipality_code, department,
         department_code, assigned_year, provider_status, program, households,
         assigned_value, verified_at
-      ) values ${sql.join(values, sql`, `)}
-      on conflict (source_id, external_id) do update set
-        municipality = excluded.municipality,
-        municipality_code = excluded.municipality_code,
-        department = excluded.department,
-        department_code = excluded.department_code,
-        assigned_year = excluded.assigned_year,
-        provider_status = excluded.provider_status,
-        program = excluded.program,
-        households = excluded.households,
-        assigned_value = excluded.assigned_value,
-        verified_at = greatest(
-          minvivienda_assignment_records.verified_at,
-          excluded.verified_at
+      ) as (values ${sql.join(values, sql`, `)}),
+      changes as (
+        select incoming.*,
+          case when existing.external_id is null then 'new' else 'changed' end as change_type
+        from incoming
+        left join minvivienda_assignment_records existing
+          on existing.source_id = incoming.source_id
+          and existing.external_id = incoming.external_id
+        where existing.external_id is null
+          or existing.municipality is distinct from incoming.municipality
+          or existing.municipality_code is distinct from incoming.municipality_code
+          or existing.department is distinct from incoming.department
+          or existing.department_code is distinct from incoming.department_code
+          or existing.assigned_year is distinct from incoming.assigned_year
+          or existing.provider_status is distinct from incoming.provider_status
+          or existing.program is distinct from incoming.program
+          or existing.households is distinct from incoming.households
+          or existing.assigned_value is distinct from incoming.assigned_value
+      ),
+      logged_changes as (
+        insert into source_record_versions (
+          source_id, external_id, change_type, verified_at, snapshot
         )
-    `;
-    await db.execute(query);
+        select source_id, external_id, change_type, verified_at,
+          jsonb_build_object(
+            'municipality', municipality,
+            'municipalityCode', municipality_code,
+            'department', department,
+            'departmentCode', department_code,
+            'assignedYear', assigned_year,
+            'providerStatus', provider_status,
+            'program', program,
+            'households', households,
+            'assignedValue', assigned_value
+          )
+        from changes
+        on conflict (source_id, external_id, verified_at) do nothing
+        returning id
+      ),
+      upserted as (
+        insert into minvivienda_assignment_records (
+          source_id, external_id, municipality, municipality_code, department,
+          department_code, assigned_year, provider_status, program, households,
+          assigned_value, verified_at
+        )
+        select source_id, external_id, municipality, municipality_code, department,
+          department_code, assigned_year, provider_status, program, households,
+          assigned_value, verified_at
+        from incoming
+        on conflict (source_id, external_id) do update set
+          municipality = excluded.municipality,
+          municipality_code = excluded.municipality_code,
+          department = excluded.department,
+          department_code = excluded.department_code,
+          assigned_year = excluded.assigned_year,
+          provider_status = excluded.provider_status,
+          program = excluded.program,
+          households = excluded.households,
+          assigned_value = excluded.assigned_value,
+          verified_at = greatest(
+            minvivienda_assignment_records.verified_at,
+            excluded.verified_at
+          )
+        returning external_id
+      )
+      select count(*) from logged_changes
+    `);
   }
   const updatedSource = await db.execute(sql`
     update data_sources

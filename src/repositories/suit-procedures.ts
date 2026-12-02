@@ -67,7 +67,7 @@ export async function upsertSuitProcedureRecords(
     throw new Error("La fecha de verificación de SUIT no es válida.");
   }
   const values = input.procedures.map((procedure) => sql`(
-    ${input.sourceId},
+    ${input.sourceId}::integer,
     ${procedure.procedureNumber},
     ${procedure.rowId},
     ${procedure.title},
@@ -77,19 +77,57 @@ export async function upsertSuitProcedureRecords(
   )`);
   if (values.length > 0) {
     await db.execute(sql`
-      insert into suit_procedure_records (
-        source_id, procedure_number, external_id, title, entity,
-        source_updated_at, verified_at
-      ) values ${sql.join(values, sql`, `)}
-      on conflict (source_id, procedure_number) do update set
-        external_id = excluded.external_id,
-        title = excluded.title,
-        entity = excluded.entity,
-        source_updated_at = excluded.source_updated_at,
-        verified_at = greatest(
-          suit_procedure_records.verified_at,
-          excluded.verified_at
+      with incoming (
+        source_id, procedure_number, external_id, title, entity, source_updated_at, verified_at
+      ) as (values ${sql.join(values, sql`, `)}),
+      changes as (
+        select incoming.*,
+          case when existing.procedure_number is null then 'new' else 'changed' end as change_type
+        from incoming
+        left join suit_procedure_records existing
+          on existing.source_id = incoming.source_id
+          and existing.procedure_number = incoming.procedure_number
+        where existing.procedure_number is null
+          or existing.external_id is distinct from incoming.external_id
+          or existing.title is distinct from incoming.title
+          or existing.entity is distinct from incoming.entity
+          or existing.source_updated_at is distinct from incoming.source_updated_at
+      ),
+      logged_changes as (
+        insert into source_record_versions (
+          source_id, external_id, change_type, verified_at, snapshot
         )
+        select source_id, procedure_number, change_type, verified_at,
+          jsonb_build_object(
+            'procedureNumber', procedure_number,
+            'externalId', external_id,
+            'title', title,
+            'entity', entity,
+            'sourceUpdatedAt', source_updated_at
+          )
+        from changes
+        on conflict (source_id, external_id, verified_at) do nothing
+        returning id
+      ),
+      upserted as (
+        insert into suit_procedure_records (
+          source_id, procedure_number, external_id, title, entity,
+          source_updated_at, verified_at
+        )
+        select source_id, procedure_number, external_id, title, entity, source_updated_at, verified_at
+        from incoming
+        on conflict (source_id, procedure_number) do update set
+          external_id = excluded.external_id,
+          title = excluded.title,
+          entity = excluded.entity,
+          source_updated_at = excluded.source_updated_at,
+          verified_at = greatest(
+            suit_procedure_records.verified_at,
+            excluded.verified_at
+          )
+        returning procedure_number
+      )
+      select count(*) from logged_changes
     `);
   }
   const updatedSource = await db.execute(sql`

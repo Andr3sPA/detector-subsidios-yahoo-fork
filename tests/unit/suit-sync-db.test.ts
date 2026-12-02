@@ -3,7 +3,10 @@ import { expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { getSourceSyncResumeOffset } from "../../src/repositories/source-sync";
-import { registerSuitSource } from "../../src/repositories/suit-procedures";
+import {
+  registerSuitSource,
+  upsertSuitProcedureRecords,
+} from "../../src/repositories/suit-procedures";
 import { runSuitSyncPage } from "../../src/services/suit-sync";
 
 const procedure = (procedureNumber: string) => ({
@@ -74,6 +77,11 @@ it("replays an uncheckpointed SUIT page without duplicating a procedure", async 
       external_id: "soda-row-SUIT-001",
       title: "Inscripción en el registro",
     }]);
+    const versions = await postgres.query<{ count: string }>(
+      "SELECT count(*)::text AS count FROM source_record_versions WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(versions.rows).toEqual([{ count: "1" }]);
     expect(await getSourceSyncResumeOffset(db, sourceId)).toBe(1);
   } finally {
     await postgres.close();
@@ -171,6 +179,66 @@ it("does not persist or checkpoint pages with rejected procedure records", async
         (SELECT count(*)::text FROM suit_procedure_records WHERE source_id = $1) AS records
     `, [sourceId]);
     expect(results.rows).toEqual([{ checkpoints: "0", records: "0" }]);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);
+
+it("versions new and changed SUIT records once while ignoring unchanged rechecks", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    const first = {
+      rowId: "soda-row-SUIT-001",
+      procedureNumber: "SUIT-001",
+      title: "Inscripción en el registro",
+      entity: "Entidad de prueba",
+      sourceUpdatedAt: "2026-11-30T12:00:00.000",
+    };
+    const at = (day: number) => new Date(`2026-12-${String(day).padStart(2, "0")}T22:00:00.000Z`);
+    const upsert = (procedure: typeof first, day: number) =>
+      upsertSuitProcedureRecords(db, {
+        sourceId,
+        procedures: [procedure],
+        verifiedAt: at(day),
+      });
+
+    await upsert(first, 1);
+    await upsert(first, 2);
+    const changed = { ...first, title: "Actualización oficial del trámite" };
+    await upsert(changed, 3);
+    await upsert(changed, 4);
+
+    const versions = await postgres.query<{
+      change_type: string;
+      snapshot: { procedureNumber: string; title: string };
+    }>(`
+      SELECT change_type, snapshot
+      FROM source_record_versions
+      WHERE source_id = $1
+      ORDER BY id
+    `, [sourceId]);
+    expect(versions.rows).toEqual([
+      {
+        change_type: "new",
+        snapshot: {
+          procedureNumber: "SUIT-001",
+          externalId: "soda-row-SUIT-001",
+          title: "Inscripción en el registro",
+          entity: "Entidad de prueba",
+          sourceUpdatedAt: "2026-11-30T12:00:00.000",
+        },
+      },
+      {
+        change_type: "changed",
+        snapshot: {
+          procedureNumber: "SUIT-001",
+          externalId: "soda-row-SUIT-001",
+          title: "Actualización oficial del trámite",
+          entity: "Entidad de prueba",
+          sourceUpdatedAt: "2026-11-30T12:00:00.000",
+        },
+      },
+    ]);
   } finally {
     await postgres.close();
   }

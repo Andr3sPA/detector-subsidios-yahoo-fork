@@ -3,7 +3,10 @@ import { expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { getSourceSyncResumeOffset } from "../../src/repositories/source-sync";
-import { registerMinviviendaHousingSource } from "../../src/repositories/minvivienda-assignments";
+import {
+  registerMinviviendaHousingSource,
+  upsertMinviviendaHousingAssignments,
+} from "../../src/repositories/minvivienda-assignments";
 import {
   runMinviviendaHousingSyncPage,
   runMinviviendaHousingSyncPages,
@@ -177,6 +180,11 @@ it("replays an uncheckpointed page without duplicates and resumes at its confirm
       { external_id: "soda-row-0" },
       { external_id: "soda-row-1" },
     ]);
+    const versions = await postgres.query<{ count: string }>(
+      "SELECT count(*)::text AS count FROM source_record_versions WHERE source_id = $1",
+      [sourceId],
+    );
+    expect(versions.rows).toEqual([{ count: "2" }]);
     const jobs = await postgres.query<{ status: string; count: string }>(
       "SELECT status, count(*)::text AS count FROM sync_jobs GROUP BY status ORDER BY status",
     );
@@ -275,6 +283,83 @@ it("does not advance the checkpoint when the MinVivienda page cannot be persiste
     expect(checkpointCount.rows).toEqual([{ count: "0" }]);
     expect(recordCount.rows).toEqual([{ count: "0" }]);
     expect(jobs.rows).toEqual([{ status: "failed", error_code: "PAGE_PERSIST_FAILED" }]);
+  } finally {
+    await postgres.close();
+  }
+}, 120_000);
+
+it("versions new and changed historical assignments without creating benefit editions", async () => {
+  const { postgres, db, sourceId } = await createDatabase();
+  try {
+    const first = {
+      rowId: "soda-assignment-001",
+      municipality: "POPAYÁN",
+      municipalityCode: "19001",
+      department: "CAUCA",
+      departmentCode: "19",
+      assignedYear: 2020,
+      providerStatus: "Asignados",
+      program: "MI CASA YA",
+      households: 4,
+      assignedValue: 87780300,
+    };
+    const at = (day: number) => new Date(`2026-12-${String(day).padStart(2, "0")}T22:00:00.000Z`);
+    const upsert = (record: typeof first, day: number) =>
+      upsertMinviviendaHousingAssignments(db, {
+        sourceId,
+        assignments: [record],
+        verifiedAt: at(day),
+      });
+
+    await upsert(first, 1);
+    await upsert(first, 2);
+    const changed = { ...first, households: 5, assignedValue: 109725375 };
+    await upsert(changed, 3);
+    await upsert(changed, 4);
+
+    const versions = await postgres.query<{
+      change_type: string;
+      snapshot: { assignedYear: number; households: number; assignedValue: number };
+    }>(`
+      SELECT change_type, snapshot
+      FROM source_record_versions
+      WHERE source_id = $1
+      ORDER BY id
+    `, [sourceId]);
+    expect(versions.rows).toEqual([
+      {
+        change_type: "new",
+        snapshot: {
+          municipality: "POPAYÁN",
+          municipalityCode: "19001",
+          department: "CAUCA",
+          departmentCode: "19",
+          assignedYear: 2020,
+          providerStatus: "Asignados",
+          program: "MI CASA YA",
+          households: 4,
+          assignedValue: 87780300,
+        },
+      },
+      {
+        change_type: "changed",
+        snapshot: {
+          municipality: "POPAYÁN",
+          municipalityCode: "19001",
+          department: "CAUCA",
+          departmentCode: "19",
+          assignedYear: 2020,
+          providerStatus: "Asignados",
+          program: "MI CASA YA",
+          households: 5,
+          assignedValue: 109725375,
+        },
+      },
+    ]);
+    const benefitRounds = await postgres.query<{ count: string }>(
+      "SELECT count(*)::text AS count FROM program_rounds",
+    );
+    expect(benefitRounds.rows).toEqual([{ count: "0" }]);
   } finally {
     await postgres.close();
   }

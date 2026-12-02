@@ -165,6 +165,22 @@ export const syncCheckpoints = pgTable("sync_checkpoints", {
   check("sync_checkpoints_completion", sql`${table.isComplete} = (${table.nextOffset} is null)`),
 ]);
 
+export const sourceRecordVersions = pgTable("source_record_versions", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  sourceId: integer("source_id").notNull().references(() => dataSources.id),
+  externalId: text("external_id").notNull(),
+  changeType: text("change_type").$type<"new" | "changed">().notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+  snapshot: jsonb("snapshot").$type<Record<string, string | number | null>>().notNull(),
+}, (table) => [
+  uniqueIndex("source_record_versions_once_per_verification_idx")
+    .on(table.sourceId, table.externalId, table.verifiedAt),
+  index("source_record_versions_history_idx").on(table.sourceId, table.externalId, table.id),
+  check("source_record_versions_change_type", sql`${table.changeType} in ('new', 'changed')`),
+  check("source_record_versions_identity", sql`length(trim(${table.externalId})) > 0`),
+  check("source_record_versions_snapshot", sql`jsonb_typeof(${table.snapshot}) = 'object'`),
+]);
+
 export const suitProcedureRecords = pgTable("suit_procedure_records", {
   sourceId: integer("source_id").notNull().references(() => dataSources.id),
   procedureNumber: text("procedure_number").notNull(),
