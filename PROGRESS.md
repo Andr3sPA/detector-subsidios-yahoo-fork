@@ -1,5 +1,12 @@
 # Progreso
 
+## Estado actual · 2 de diciembre de 2026
+
+- F2.2 está COMPLETADO dentro del alcance estricto de SUIT y MinVivienda S08; las fuentes S02-S07 no se incorporan. La observación de INDER está programada como historial de actividad separado, no como oferta del catálogo de beneficios.
+- Sapiencia fue evaluada, pero no se halló permiso/licencia para extracción, almacenamiento/versionado y redistribución; no se habilita scraping ni sincronización.
+- F5.1 sigue EN PROGRESO porque ninguna fuente admitida reúne ID estable de edición, licencia/permisos y evidencia oficial de apertura. F6.1 sigue PENDIENTE: los códigos DIVIPOLA y decisiones territoriales están documentados, pero depende de completar F5.1 y no se materializan códigos sin licencia verificable.
+- F7.2 está COMPLETADO: los 12 destinos públicos registrados fueron verificados y no se siguen redirecciones.
+
 ## 25 de noviembre de 2026 · Fase 0
 
 - Punto de partida: rama main limpia, commit inicial `866d600`, un archivo versionado (`.gitattributes`), sin `.env`, manifiesto npm ni remoto configurado.
@@ -22,19 +29,19 @@
 - La instalación limpia y las verificaciones pasaron desde el repositorio: `npm ci`, `npm run test` (3 pruebas), `npm run lint`, `npm run typecheck`, `npm run build` y `npm run test:e2e` (4 pruebas en escritorio y móvil).
 - Estado: F1 completada. Próxima tarea F2.1, registro y adaptadores de fuentes oficiales. Push F0.5 pendiente de la URL del remoto. El despliegue queda sujeto a confirmar el entorno de producción.
 
-## Fase 2 · Primera fuente
+## Fase 2 · Primera fuente (estado al momento del incremento)
 
-- F2.1 en progreso. El adaptador SUIT consulta el detalle oficial 48fq-mxnm, pagina y valida registros de trámites. Su procedencia y licencia están en [DATA_SOURCES.md](docs/DATA_SOURCES.md).
-- El alcance de este cambio es la lectura. Siguen pendientes las fuentes nacionales de programas y el flujo de persistencia de F2.2.
+- En ese momento F2.1 estaba en progreso. El adaptador SUIT consultaba el detalle oficial 48fq-mxnm, paginaba y validaba registros de trámites. Su procedencia y licencia están en [DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- El alcance de ese incremento fue la lectura. Entonces seguían pendientes las fuentes nacionales de programas y el flujo de persistencia de F2.2.
 - Pasaron las seis pruebas unitarias, ESLint, tipos, build y cuatro pruebas E2E. El adaptador funciona con consulta anónima y admite el token opcional ya documentado.
 
 - La página Fuentes oficiales ofrece enlaces públicos de Renta Ciudadana, Renta Joven y Fondo Emprender. `npm run sources:verify` confirmó HTTP 200 en los tres destinos. Pasaron ocho pruebas unitarias, ESLint, tipos, build y seis pruebas E2E.
-- F2.1 continúa. La siguiente tarea es verificar condiciones de reutilización y evidencias de apertura de fuentes nacionales antes de estructurar sus convocatorias. La persistencia de los programas queda en F2.2.
+- En ese momento F2.1 continuaba. La siguiente tarea era verificar condiciones de reutilización y evidencias de apertura de fuentes nacionales antes de estructurar sus convocatorias. La persistencia de los programas quedaba en F2.2.
 
-## Fase 2 · Piloto de oferta deportiva
+## Fase 2 · Piloto inicial de oferta deportiva
 
 - Se agregó el adaptador del INDER de Medellín y se compartió el transporte Socrata con SUIT. La prueba en vivo devolvió cuatro ofertas válidas y una posición para continuar. Los campos conservan fechas de actividad, no fechas de inscripción.
-- F2.1 permanece en progreso. El piloto territorial aporta una fuente con licencia explícita mientras se buscan fuentes nacionales con datos de inscripción y términos verificables.
+- En ese momento F2.1 permanecía en progreso. El piloto territorial aportaba una fuente con licencia explícita mientras se buscaban fuentes nacionales con datos de inscripción y términos verificables.
 - GitHub ya está configurado como origin. El intento de push y la lectura directa del remoto requirieron autenticación. Pendiente iniciar sesión con Git Credential Manager y comparar el SHA remoto con HEAD.
 - Validación del piloto: 10 pruebas unitarias, ESLint, tipos y build pasaron. Una prueba E2E de escritorio agotó el tiempo de espera inicialmente. Al repetir la suite completa pasaron las 6 pruebas sin cambios.
 
