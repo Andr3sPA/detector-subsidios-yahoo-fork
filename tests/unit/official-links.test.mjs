@@ -101,7 +101,7 @@ it("admite únicamente los hosts oficiales registrados de forma exacta", async (
   for (const url of rejected) {
     await expect(verifySourceLink({ name: "Destino rechazado", url }, request)).rejects.toThrow();
   }
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(admitted.length);
 });
 
 it("rechaza respuestas que no sean HTML y reconoce el tipo sin distinguir mayusculas", async () => {
