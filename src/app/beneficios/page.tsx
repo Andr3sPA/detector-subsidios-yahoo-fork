@@ -35,6 +35,11 @@ export default async function Page({ searchParams }: {
         <p>Busca por tema, cobertura o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-[var(--green)]">
           <a href="#resultados" className="underline underline-offset-4">Ir a los resultados</a>
+          {!filters.status && (
+            <Link href={`${directoryHref({ ...filters, status: "accepting" }, 1)}#resultados`} prefetch={false} className="underline underline-offset-4">
+              Ver abiertas o con cierre hoy
+            </Link>
+          )}
           <Link href={calendarHref(undefined, filters)} prefetch={false} className="underline underline-offset-4">
             {filters.topic || filters.territory ? "Ver fechas por tema y cobertura" : "Ver calendario de oportunidades"}
           </Link>
