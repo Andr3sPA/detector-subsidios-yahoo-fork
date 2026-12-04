@@ -480,3 +480,8 @@
 
 - Al enviar el formulario, el navegador lleva al inicio de los resultados. El formulario sigue enviando los filtros por GET y reinicia la paginación.
 - El salto usa un fragmento de URL, sin añadir JavaScript ni consultas.
+
+## Directorio · Filtros aplicados junto a los resultados
+
+- Los resultados muestran los filtros vigentes, incluso cuando la búsqueda queda vacía. Cada enlace retira un filtro y vuelve a la primera página conservando los demás.
+- Los enlaces se generan en el servidor con los filtros existentes y tienen la precarga desactivada.
