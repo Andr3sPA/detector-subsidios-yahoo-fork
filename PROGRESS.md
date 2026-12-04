@@ -449,3 +449,8 @@
 - La ficha carga la edición y sus cuatro historiales en un lote Neon HTTP. Las cinco consultas conservan filtros y orden, con una sola petición de red por ficha. Se conserva el 404 de ediciones inexistentes y el aviso cuando falla la lectura.
 - El cambio usa la conexión y las dependencias existentes.
 - Una prueba con el transporte Neon HTTP simulado comprobó una sola solicitud con cinco sentencias y la respuesta 404 para una edición inexistente.
+
+## Directorio · Acceso directo a resultados
+
+- El enlace Ir a los resultados permite saltar los filtros con teclado o toque. La sección tiene un encabezado propio y presenta las convocatorias debajo de él.
+- El resumen muestra el rango de la página usando las filas ya cargadas. La paginación consulta la página de destino al pulsarla. No se agregó una consulta para contar filas, JavaScript de cliente, migraciones ni variables nuevas.
