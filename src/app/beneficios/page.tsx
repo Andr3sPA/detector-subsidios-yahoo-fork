@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: {
         </div>
       </header>
       <div className="directory-grid">
-      <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="directory-filters" aria-label="Filtros del directorio">
+      <form key={JSON.stringify(filters)} action="/beneficios#resultados" method="get" className="directory-filters" aria-label="Filtros del directorio">
         <h2>Filtra tu búsqueda</h2>
         <label className="flex min-w-48 flex-1 flex-col gap-1 font-medium">
           Programa, entidad, edición o población
