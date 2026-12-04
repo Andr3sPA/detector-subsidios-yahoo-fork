@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lt, lte, or, sql, type SQLWrapper } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, or, sql, type SQLWrapper } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { directoryPageSize, type DirectoryFilters, type DirectoryStatus, type RoundScope } from "../services/directory-filters";
 import { colombianDay } from "../services/round-display";
@@ -96,7 +96,6 @@ export async function listProgramRounds(
   end`;
   const scope = roundScope(filters);
   if (scope === null) return [];
-  const closeDay = sql`coalesce((${programRounds.closesAt} at time zone 'America/Bogota')::date, ${programRounds.closesOn})`;
   const dateRange = filters?.dateFrom || filters?.dateTo
     ? or(
       and(
@@ -104,8 +103,13 @@ export async function listProgramRounds(
         filters.dateTo ? lte(programRounds.opensOn, sql`${filters.dateTo}::date`) : undefined,
       ),
       and(
-        filters.dateFrom ? gte(closeDay, sql`${filters.dateFrom}::date`) : undefined,
-        filters.dateTo ? lte(closeDay, sql`${filters.dateTo}::date`) : undefined,
+        isNull(programRounds.closesAt),
+        filters.dateFrom ? gte(programRounds.closesOn, filters.dateFrom) : undefined,
+        filters.dateTo ? lte(programRounds.closesOn, filters.dateTo) : undefined,
+      ),
+      and(
+        filters.dateFrom ? gte(programRounds.closesAt, sql`(${filters.dateFrom}::date::timestamp at time zone 'America/Bogota')`) : undefined,
+        filters.dateTo ? lt(programRounds.closesAt, sql`((${filters.dateTo}::date + 1)::timestamp at time zone 'America/Bogota')`) : undefined,
       ),
     )
     : undefined;
