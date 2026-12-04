@@ -189,8 +189,8 @@ test("el directorio acepta y conserva un rango de fechas", async ({ page }) => {
   await page.getByLabel("Hasta").fill("2026-12-31");
   await page.getByRole("button", { name: "Buscar" }).click();
   await expect(page).toHaveURL(/fecha_desde=2026-11-01&fecha_hasta=2026-12-31#resultados$/);
-  await expect(page.getByLabel("Desde")).toHaveValue("2026-11-01");
-  await expect(page.getByLabel("Hasta")).toHaveValue("2026-12-31");
+  await expect(page.getByLabel("Desde", { exact: true })).toHaveValue("2026-11-01");
+  await expect(page.getByLabel("Hasta", { exact: true })).toHaveValue("2026-12-31");
 });
 
 test("el directorio conserva el orden seleccionado en la URL", async ({ page }) => {
