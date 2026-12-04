@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
 import { directoryHref, readRoundScope } from "../../services/directory-filters";
-import { calendarDate, localDateTime } from "../../services/round-display";
-import { calendarHref, calendarMonthLabel, loadCalendar, readCalendarMonth, shiftCalendarMonth, type CalendarFilters } from "../../services/opportunity-calendar";
+import { calendarDate } from "../../services/round-display";
+import { calendarHref, calendarMonthLabel, groupCalendarDays, loadCalendar, readCalendarMonth, shiftCalendarMonth, type CalendarFilters } from "../../services/opportunity-calendar";
 import { calendarDownload } from "../../services/calendar-download";
 
 export const metadata = { title: "Calendario de oportunidades" };
+const calendarTime = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", timeStyle: "short" });
 
 export default async function Page({ searchParams }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -65,21 +66,28 @@ export default async function Page({ searchParams }: {
       {calendar.kind === "ready" && (calendar.events.length === 0 ? (
         <p className="directory-notice">{filtered ? "No hay fechas para estos filtros en este mes." : "Aún no hay fechas verificadas para este mes."}</p>
       ) : (
-        <ul className="round-list">
-          {calendar.events.map((event) => {
-            const { round, kind, day, time } = event;
-            const attachment = calendarDownload(event, now);
-            return (
-              <li key={`${round.programSlug}:${round.edition}:${kind}`} className="round-card">
-                <span className="state-label">{kind === "opening" ? "Apertura" : "Cierre"}</span>
-                <h3 className="my-2 text-lg font-bold"><Link href={roundHref(round.programSlug, round.edition)} className="underline underline-offset-4">{round.programName} · {round.edition}</Link></h3>
-                <p>{time ? localDateTime(time) + " (hora de Colombia)" : day && calendarDate(day) + " · hora sin confirmar"}</p>
-                <p className="round-meta">{round.entityName}</p>
-                {attachment && <a href={attachment.href} download={attachment.filename} aria-label={`Descargar fecha: ${attachment.summary}`} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Descargar fecha (.ics)</a>}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="grid gap-6">
+          {groupCalendarDays(calendar.events).map(([day, events]) => (
+            <section key={day} aria-labelledby={`dia-${day}`}>
+              <h3 id={`dia-${day}`} className="mb-2 text-lg font-bold"><time dateTime={day}>{calendarDate(day)}</time></h3>
+              <ul className="round-list">
+                {events.map((event) => {
+                  const { round, kind, time } = event;
+                  const attachment = calendarDownload(event, now);
+                  return (
+                    <li key={`${round.programSlug}:${round.edition}:${kind}`} className="round-card">
+                      <span className="state-label">{kind === "opening" ? "Apertura" : "Cierre"}</span>
+                      <h4 className="my-2 text-lg font-bold"><Link href={roundHref(round.programSlug, round.edition)} prefetch={false} className="underline underline-offset-4">{round.programName} · {round.edition}</Link></h4>
+                      <p>{time ? <time dateTime={time.toISOString()}>{calendarTime.format(time)} (hora de Colombia)</time> : "Hora sin confirmar"}</p>
+                      <p className="round-meta">{round.entityName}</p>
+                      {attachment && <a href={attachment.href} download={attachment.filename} aria-label={`Descargar fecha: ${attachment.summary}`} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">Descargar fecha (.ics)</a>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       ))}
     </>
   );

@@ -460,3 +460,8 @@
 
 - Dentro de cada día de Colombia, las aperturas y cierres con hora confirmada aparecen en orden cronológico. Los eventos sin hora quedan al final del día con su aviso habitual.
 - El orden se calcula con los datos ya cargados. No requiere consultas adicionales, migraciones ni variables nuevas.
+
+## Calendario · Agenda por día
+
+- Cada día con fechas verificadas tiene un encabezado compartido. Las tarjetas muestran la hora de Colombia o el aviso de hora sin confirmar y conservan la descarga .ics.
+- La agenda agrupa los resultados ya ordenados y pospone la navegación a las fichas hasta que se pulse el enlace. No añade consultas, código de cliente ni variables.

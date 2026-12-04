@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { calendarEvents, calendarHref, readCalendarMonth, shiftCalendarMonth } from "../../src/services/opportunity-calendar";
+import { calendarEvents, calendarHref, groupCalendarDays, readCalendarMonth, shiftCalendarMonth } from "../../src/services/opportunity-calendar";
 import { calendarDownload } from "../../src/services/calendar-download";
 
 const base = {
@@ -38,10 +38,10 @@ it("ordena las horas confirmadas antes de las fechas sin hora y mantiene el día
   const early = { ...base, edition: "cierre", opensOn: "2026-05-01", closesAt: new Date("2026-05-31T13:00:00Z") };
   const late = { ...base, edition: "apertura", opensAt: new Date("2026-06-01T01:00:00Z"), closesAt: null, closesOn: "2026-06-10" };
   const dateOnly = { ...base, edition: "fecha", closesAt: null, closesOn: "2026-06-11" };
-  expect(calendarEvents([dateOnly, late, early], "2026-05")
-    .filter(({ day }) => day === "2026-05-31")
-    .map(({ round, kind }) => [round.edition, kind])).toEqual([
-    ["cierre", "closing"], ["apertura", "opening"], ["fecha", "opening"],
+  const groups = groupCalendarDays(calendarEvents([dateOnly, late, early], "2026-05"));
+  expect(groups.map(([day, events]) => [day, events.map(({ round, kind }) => [round.edition, kind])])).toEqual([
+    ["2026-05-01", [["cierre", "opening"]]],
+    ["2026-05-31", [["cierre", "closing"], ["apertura", "opening"], ["fecha", "opening"]]],
   ]);
 });
 

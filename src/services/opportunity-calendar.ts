@@ -66,6 +66,17 @@ function queryCalendarMonth(month: string, now: Date, filters?: RoundScope) {
   return listCalendarRounds(connectDatabase(), now, `${month}-01`, `${shiftCalendarMonth(month, 1)}-01`, filters);
 }
 
+export function groupCalendarDays(events: ReturnType<typeof calendarEvents>) {
+  const days = new Map<string, typeof events>();
+  for (const event of events) {
+    if (!event.day) continue;
+    const group = days.get(event.day);
+    if (group) group.push(event);
+    else days.set(event.day, [event]);
+  }
+  return Array.from(days);
+}
+
 const loadCurrentCalendarMonth = unstable_cache(async (day: string) => {
   const rounds = await queryCalendarMonth(day.slice(0, 7), new Date(`${day}T00:00:00-05:00`));
   return rounds.map((round) => ({
