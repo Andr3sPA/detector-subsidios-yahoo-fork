@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { connectDatabase } from "../db";
 import { listCalendarRounds } from "../repositories/program-rounds";
 import type { RoundScope } from "./directory-filters";
@@ -56,12 +57,33 @@ export function calendarEvents(rounds: readonly Round[], month: string, kind?: C
       a.round.programName.localeCompare(b.round.programName, "es-CO"));
 }
 
+function queryCalendarMonth(month: string, now: Date, filters?: RoundScope) {
+  return listCalendarRounds(connectDatabase(), now, `${month}-01`, `${shiftCalendarMonth(month, 1)}-01`, filters);
+}
+
+const loadCurrentCalendarMonth = unstable_cache(async (day: string) => {
+  const rounds = await queryCalendarMonth(day.slice(0, 7), new Date(`${day}T00:00:00-05:00`));
+  return rounds.map((round) => ({
+    ...round,
+    opensAt: round.opensAt?.toISOString() ?? null,
+    closesAt: round.closesAt?.toISOString() ?? null,
+    lastVerifiedAt: round.lastVerifiedAt?.toISOString() ?? null,
+  }));
+}, ["public-calendar-current-month"], { revalidate: 120 });
+
 export async function loadCalendar(month: string, now: Date, filters?: CalendarFilters) {
   if (!process.env.DATABASE_URL?.trim()) return { kind: "ready", events: [] } as const;
   try {
-    const rounds = await listCalendarRounds(
-      connectDatabase(), now, `${month}-01`, `${shiftCalendarMonth(month, 1)}-01`, filters,
-    );
+    const day = colombianDay(now);
+    const cached = month === day.slice(0, 7) && !filters?.topic && !filters?.territory;
+    const rounds = cached
+      ? (await loadCurrentCalendarMonth(day)).map((round) => ({
+        ...round,
+        opensAt: round.opensAt ? new Date(round.opensAt) : null,
+        closesAt: round.closesAt ? new Date(round.closesAt) : null,
+        lastVerifiedAt: round.lastVerifiedAt ? new Date(round.lastVerifiedAt) : null,
+      }))
+      : await queryCalendarMonth(month, now, filters);
     return { kind: "ready", events: calendarEvents(rounds, month, filters?.kind) } as const;
   } catch {
     return { kind: "unavailable" } as const;

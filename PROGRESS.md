@@ -450,7 +450,8 @@
 - El cambio usa la conexión y las dependencias existentes.
 - Una prueba con el transporte Neon HTTP simulado comprobó una sola solicitud con cinco sentencias y la respuesta 404 para una edición inexistente.
 
-## Directorio · Acceso directo a resultados
+## Calendario · Caché del mes actual
 
-- El enlace Ir a los resultados permite saltar los filtros con teclado o toque. La sección tiene un encabezado propio y presenta las convocatorias debajo de él.
-- El resumen muestra el rango de la página usando las filas ya cargadas. La paginación consulta la página de destino al pulsarla. No se agregó una consulta para contar filas, JavaScript de cliente, migraciones ni variables nuevas.
+- El calendario público del mes actual comparte una lectura durante 120 segundos por día de Colombia. La vista de aperturas o cierres reutiliza esa lectura. Los filtros de tema o cobertura y los demás meses consultan la base directamente.
+- Las horas se recuperan como fechas después de leer el caché para conservar la precisión del calendario y las descargas. El cambio usa DATABASE_URL y las dependencias existentes.
+- El build local con transporte Neon simulado confirmó una petición para tres visitas al mes actual y una petición por visita al filtrar por tema o consultar otro mes.

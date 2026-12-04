@@ -6,7 +6,6 @@ import { calendarHref, calendarMonthLabel, loadCalendar, readCalendarMonth, shif
 import { calendarDownload } from "../../services/calendar-download";
 
 export const metadata = { title: "Calendario de oportunidades" };
-export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
