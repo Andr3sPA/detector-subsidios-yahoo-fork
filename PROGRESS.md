@@ -505,3 +505,8 @@
 
 - El filtro de fechas compara los cierres con hora contra medianoches de Colombia. El límite superior usa la medianoche del día siguiente para incluir completo el día «Hasta».
 - Se conservan las comparaciones por fecha para aperturas y cierres sin hora. La consulta deja de convertir cada cierre con hora a fecha local.
+
+## Directorio · Rangos de fechas invertidos
+
+- Si «Desde» es posterior a «Hasta», el directorio conserva los valores y explica cómo corregirlos. Los campos quedan asociados al mensaje para lectores de pantalla.
+- La página omite la consulta a Neon hasta que se corrija o retire una de las fechas.

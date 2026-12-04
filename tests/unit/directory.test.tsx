@@ -28,6 +28,17 @@ it("muestra el estado vacío con la base sin configurar o sin ediciones", async 
   expect(connectDatabase).toHaveBeenCalledOnce();
 });
 
+it("explica un rango invertido sin consultar la base ni mostrar paginación", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  const html = renderToStaticMarkup(await Page({
+    searchParams: Promise.resolve({ fecha_desde: "2026-12-01", fecha_hasta: "2026-11-30", pagina: "2" }),
+  }));
+  expect(html).toContain("La fecha «Desde» debe ser anterior o igual a «Hasta»");
+  expect(html).toContain('aria-invalid="true" aria-describedby="rango-invalido"');
+  expect(html).not.toContain("Páginas del directorio");
+  expect(connectDatabase).not.toHaveBeenCalled();
+});
+
 it("marca explícitamente los datos opcionales que no están publicados", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue([{
