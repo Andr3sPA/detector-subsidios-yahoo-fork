@@ -13,7 +13,17 @@ export default async function Page({ searchParams }: {
 } = {}) {
   const filters = readDirectoryFilters(await searchParams ?? {});
   const directory = await loadDirectory(filters);
-  const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.sort || filters.topic || filters.territory || filters.dateFrom || filters.dateTo);
+  const activeFilters = [
+    ["query", filters.query && `Búsqueda: ${filters.query}`],
+    ["status", filters.status && directoryStatusFilterLabels[filters.status]],
+    ["benefitType", filters.benefitType && benefitTypeLabels[filters.benefitType]],
+    ["sort", filters.sort && `Orden: ${directorySortLabels[filters.sort]}`],
+    ["topic", filters.topic && topicLabels[filters.topic]],
+    ["territory", filters.territory && territoryLabels[filters.territory]],
+    ["dateFrom", filters.dateFrom && `Desde ${calendarDate(filters.dateFrom)}`],
+    ["dateTo", filters.dateTo && `Hasta ${calendarDate(filters.dateTo)}`],
+  ] as const;
+  const isFiltered = activeFilters.some(([, label]) => Boolean(label));
   const page = filters.page ?? 1;
   const offset = (page - 1) * directoryPageSize;
 
@@ -89,6 +99,23 @@ export default async function Page({ searchParams }: {
       </form>
       <section id="resultados" tabIndex={-1} aria-labelledby="titulo-resultados" className="directory-results scroll-mt-4">
       <h2 id="titulo-resultados" className="mb-2 text-xl font-bold">Resultados</h2>
+      {isFiltered && (
+        <ul aria-label="Filtros aplicados" className="mb-4 flex flex-wrap gap-2">
+          {activeFilters.map(([field, label]) => label && (
+            <li key={field} className="max-w-full">
+              <Link
+                href={`${directoryHref({ ...filters, [field]: field === "query" ? "" : undefined }, 1)}#resultados`}
+                prefetch={false}
+                aria-label={`Quitar filtro: ${label}`}
+                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-1 text-sm font-semibold text-[var(--green)]"
+              >
+                <span className="break-all">{label}</span>
+                <span aria-hidden="true">×</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {directory.kind === "unavailable" && (
         <p className="directory-notice">El directorio no está disponible en este momento. Intenta de nuevo más tarde.</p>
       )}
