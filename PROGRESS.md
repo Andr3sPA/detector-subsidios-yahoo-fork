@@ -455,3 +455,8 @@
 - El calendario público del mes actual comparte una lectura durante 120 segundos por día de Colombia. La vista de aperturas o cierres reutiliza esa lectura. Los filtros de tema o cobertura y los demás meses consultan la base directamente.
 - Las horas se recuperan como fechas después de leer el caché para conservar la precisión del calendario y las descargas. El cambio usa DATABASE_URL y las dependencias existentes.
 - El build local con transporte Neon simulado confirmó una petición para tres visitas al mes actual y una petición por visita al filtrar por tema o consultar otro mes.
+
+## Calendario · Orden por hora oficial
+
+- Dentro de cada día de Colombia, las aperturas y cierres con hora confirmada aparecen en orden cronológico. Los eventos sin hora quedan al final del día con su aviso habitual.
+- El orden se calcula con los datos ya cargados. No requiere consultas adicionales, migraciones ni variables nuevas.
