@@ -475,3 +475,8 @@
 
 - Los enlaces de paginación conservan los filtros y llevan al inicio de los resultados. Así se puede cambiar de página sin volver a recorrer el formulario, especialmente en móvil.
 - Se conserva la navegación sin precarga y la consulta de la página solicitada.
+
+## Directorio · Llegada a los resultados al buscar
+
+- Al enviar el formulario, el navegador lleva al inicio de los resultados. El formulario sigue enviando los filtros por GET y reinicia la paginación.
+- El salto usa un fragmento de URL, sin añadir JavaScript ni consultas.
