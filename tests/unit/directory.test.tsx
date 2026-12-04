@@ -47,6 +47,7 @@ it("marca explícitamente los datos opcionales que no están publicados", async 
   }]);
   const html = renderToStaticMarkup(await Page());
   expect(html).toContain("Tipo de beneficio no publicado");
+  expect(html).toContain("Mostrando 1 convocatoria en esta página.");
   expect(html).toContain("Cierre ");
   expect(html).toContain("No publicada");
 });
@@ -175,6 +176,8 @@ it("conserva el tipo, la búsqueda y el filtro de inscripciones abiertas al pagi
     query: "SENA", status: "accepting", benefitType: "financing", page: 2,
   });
   expect(html).toContain("q=SENA&amp;estado=accepting&amp;tipo=financing&amp;pagina=3");
+  expect(html).toContain("Mostrando las convocatorias 26 a 50.");
+  expect(listProgramRounds).toHaveBeenCalledOnce();
   expect(html).toContain(">Anterior<");
   expect(html.match(/<li /g)).toHaveLength(25);
 });

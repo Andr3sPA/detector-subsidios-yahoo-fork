@@ -6,6 +6,11 @@ test("el directorio indica que aún no hay programas verificados", async ({ page
   await page.getByRole("link", { name: "Ver directorio" }).click();
   await expect(page).toHaveURL(/\/beneficios$/, { timeout: 15000 });
   await expect(page.getByRole("heading", { name: "Directorio de beneficios" })).toBeVisible();
+  const skip = page.getByRole("link", { name: "Ir a los resultados" });
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/beneficios#resultados$/);
+  await expect(page.getByRole("region", { name: "Resultados" })).toBeFocused();
   await expect(page.getByText("Aún no hay programas verificados")).toBeVisible();
 });
 

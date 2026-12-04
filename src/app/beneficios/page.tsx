@@ -3,7 +3,7 @@ import { coverageLabel, findRoundFacts, roundHref, territoryLabels, topicLabels 
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
 import { calendarHref } from "../../services/opportunity-calendar";
-import { benefitTypeLabels, directoryHref, directorySortLabels, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
+import { benefitTypeLabels, directoryHref, directoryPageSize, directorySortLabels, directoryStatusFilterLabels, directoryStatusLabels, readDirectoryFilters } from "../../services/directory-filters";
 import { OfficialSourceLink } from "../../components/official-source-link";
 
 export const metadata = { title: "Directorio de beneficios" };
@@ -15,6 +15,7 @@ export default async function Page({ searchParams }: {
   const directory = await loadDirectory(filters);
   const isFiltered = Boolean(filters.query || filters.status || filters.benefitType || filters.sort || filters.topic || filters.territory || filters.dateFrom || filters.dateTo);
   const page = filters.page ?? 1;
+  const offset = (page - 1) * directoryPageSize;
 
   return (
     <>
@@ -22,9 +23,12 @@ export default async function Page({ searchParams }: {
         <p className="eyebrow">Convocatorias y programas en Colombia</p>
         <h1 className="display-title">{metadata.title}</h1>
         <p>Busca por tema, cobertura o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
-        <Link href={calendarHref(undefined, filters)} prefetch={false} className="mt-3 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
-          {filters.topic || filters.territory ? "Ver fechas por tema y cobertura" : "Ver calendario de oportunidades"}
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-[var(--green)]">
+          <a href="#resultados" className="underline underline-offset-4">Ir a los resultados</a>
+          <Link href={calendarHref(undefined, filters)} prefetch={false} className="underline underline-offset-4">
+            {filters.topic || filters.territory ? "Ver fechas por tema y cobertura" : "Ver calendario de oportunidades"}
+          </Link>
+        </div>
       </header>
       <div className="directory-grid">
       <form key={JSON.stringify(filters)} action="/beneficios" method="get" className="directory-filters" aria-label="Filtros del directorio">
@@ -81,9 +85,10 @@ export default async function Page({ searchParams }: {
           </label>
         </fieldset>
         <button className="filter-submit">Buscar</button>
-        {isFiltered && <Link href="/beneficios" className="px-2 py-2 underline">Limpiar filtros</Link>}
+        {isFiltered && <Link href="/beneficios" prefetch={false} className="px-2 py-2 underline">Limpiar filtros</Link>}
       </form>
-      <div className="directory-results">
+      <section id="resultados" tabIndex={-1} aria-labelledby="titulo-resultados" className="directory-results scroll-mt-4">
+      <h2 id="titulo-resultados" className="mb-2 text-xl font-bold">Resultados</h2>
       {directory.kind === "unavailable" && (
         <p className="directory-notice">El directorio no está disponible en este momento. Intenta de nuevo más tarde.</p>
       )}
@@ -91,6 +96,12 @@ export default async function Page({ searchParams }: {
         <p className="directory-notice">{page > 1 ? "No hay resultados en esta página." : isFiltered ? "No hay resultados para estos filtros." : "Aún no hay programas verificados. El directorio mostrará oportunidades cuando termine la primera importación de fuentes oficiales."}</p>
       )}
       {directory.kind === "ready" && (
+        <>
+        <p className="mb-3 text-sm text-[var(--muted)]">
+          {directory.rounds.length === 1
+            ? "Mostrando 1 convocatoria en esta página."
+            : `Mostrando las convocatorias ${offset + 1} a ${offset + directory.rounds.length}.`}
+        </p>
         <ul className="round-list">
           {directory.rounds.map((round) => {
             const url = officialLink(round.sourceUrl);
@@ -99,7 +110,7 @@ export default async function Page({ searchParams }: {
             return (
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
                 <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
-                <h2><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h2>
+                <h3 className="directory-round-title"><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h3>
                 <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
                 <p>{round.benefitType ? benefitTypeLabels[round.benefitType] : "Tipo de beneficio no publicado"}</p>
@@ -118,16 +129,17 @@ export default async function Page({ searchParams }: {
             );
           })}
         </ul>
+        </>
       )}
       {directory.kind !== "unavailable" && (page > 1 || (directory.kind === "ready" && directory.hasNext)) && (
         <nav aria-label="Páginas del directorio" className="mt-6 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-4 text-base">
-          {page > 1 && <Link href={directoryHref(filters, page - 1)} className="underline">Anterior</Link>}
+          {page > 1 && <Link href={directoryHref(filters, page - 1)} prefetch={false} className="underline">Anterior</Link>}
           <span>Página {page}</span>
-          {page > 2 && directory.kind === "empty" && <Link href={directoryHref(filters, 1)} className="underline">Primera página</Link>}
-          {directory.kind === "ready" && directory.hasNext && <Link href={directoryHref(filters, page + 1)} className="underline">Siguiente</Link>}
+          {page > 2 && directory.kind === "empty" && <Link href={directoryHref(filters, 1)} prefetch={false} className="underline">Primera página</Link>}
+          {directory.kind === "ready" && directory.hasNext && <Link href={directoryHref(filters, page + 1)} prefetch={false} className="underline">Siguiente</Link>}
         </nav>
       )}
-      </div>
+      </section>
       </div>
     </>
   );

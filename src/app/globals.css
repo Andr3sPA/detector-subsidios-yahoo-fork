@@ -55,8 +55,8 @@ body { background: var(--canvas); color: var(--ink); font-family: system-ui, san
 .directory-results { min-width: 0; }
 .round-list { display: grid; gap: .8rem; }
 .round-card { background: #fffdf8; border: 1px solid var(--line); border-left: 4px solid #71947a; border-radius: .6rem; padding: 1.15rem 1.2rem; }
-.round-card h2 { margin: .4rem 0; font-family: Georgia, serif; font-size: clamp(1.25rem, 2.5vw, 1.7rem); font-weight: 700; }
-.round-card h2 a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.directory-round-title { margin: .4rem 0; font-family: Georgia, serif; font-size: clamp(1.25rem, 2.5vw, 1.7rem); font-weight: 700; }
+.directory-round-title a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .round-card .round-meta { color: var(--muted); font-size: .93rem; }
 .state-label { display: inline-block; border-radius: .3rem; padding: .24rem .5rem; background: #e8eee3; color: #214b35; font-size: .83rem; font-weight: 750; }
 .state-label[data-state="closed"] { background: #efe9df; color: #614b35; }
