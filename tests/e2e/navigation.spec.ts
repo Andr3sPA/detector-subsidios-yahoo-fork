@@ -25,6 +25,15 @@ test("la paginación del directorio conserva los filtros y lleva a resultados", 
   await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
 });
 
+test("el directorio permite ver abiertas o con cierre hoy con los filtros actuales", async ({ page }) => {
+  await page.goto("/beneficios?tema=vivienda&territorio=meta&pagina=3");
+  const shortcut = page.getByRole("link", { name: "Ver abiertas o con cierre hoy" });
+  await shortcut.click();
+  await expect(page).toHaveURL(/\/beneficios\?estado=accepting&tema=vivienda&territorio=meta#resultados$/);
+  await expect(page.getByRole("combobox", { name: "Estado", exact: true })).toHaveValue("accepting");
+  await expect(shortcut).toHaveCount(0);
+});
+
 test("la navegación pública abre el asistente y el calendario", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Asistente", exact: true }).click();

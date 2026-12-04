@@ -485,3 +485,8 @@
 
 - Los resultados muestran los filtros vigentes, incluso cuando la búsqueda queda vacía. Cada enlace retira un filtro y vuelve a la primera página conservando los demás.
 - Los enlaces se generan en el servidor con los filtros existentes y tienen la precarga desactivada.
+
+## Directorio · Acceso a convocatorias abiertas o con cierre hoy
+
+- Cuando no se ha seleccionado un estado, el directorio ofrece un enlace al filtro existente de convocatorias abiertas o con cierre hoy. Conserva la búsqueda y los demás filtros y vuelve a la primera página de resultados.
+- El enlace tiene la precarga desactivada y reutiliza la consulta del directorio.
