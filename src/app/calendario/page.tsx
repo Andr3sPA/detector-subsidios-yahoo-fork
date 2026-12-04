@@ -19,6 +19,7 @@ export default async function Page({ searchParams }: {
   const filtered = Boolean(filters.topic || filters.territory || filters.kind);
   const currentMonth = readCalendarMonth(undefined, now);
   const calendar = await loadCalendar(month, now, filters);
+  const days = calendar.kind === "ready" ? groupCalendarDays(calendar.events) : [];
 
   return (
     <>
@@ -63,11 +64,25 @@ export default async function Page({ searchParams }: {
         </div>
       </form>
       {calendar.kind === "unavailable" && <p className="directory-notice">El calendario no está disponible en este momento.</p>}
-      {calendar.kind === "ready" && (calendar.events.length === 0 ? (
+      {calendar.kind === "ready" && (days.length === 0 ? (
         <p className="directory-notice">{filtered ? "No hay fechas para estos filtros en este mes." : "Aún no hay fechas verificadas para este mes."}</p>
       ) : (
         <div className="grid gap-6">
-          {groupCalendarDays(calendar.events).map(([day, events]) => (
+          {days.length > 1 && (
+            <nav aria-label="Días con fechas verificadas" className="directory-notice">
+              <p className="mb-2 font-bold">Ir a un día</p>
+              <ul className="flex flex-wrap gap-2">
+                {days.map(([day]) => (
+                  <li key={day}>
+                    <a href={`#dia-${day}`} aria-label={calendarDate(day)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-current font-semibold text-[var(--green)] underline">
+                      <time dateTime={day}>{Number(day.slice(-2))}</time>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {days.map(([day, events]) => (
             <section key={day} aria-labelledby={`dia-${day}`}>
               <h3 id={`dia-${day}`} className="mb-2 text-lg font-bold"><time dateTime={day}>{calendarDate(day)}</time></h3>
               <ul className="round-list">
