@@ -465,3 +465,8 @@
 
 - Cada día con fechas verificadas tiene un encabezado compartido. Las tarjetas muestran la hora de Colombia o el aviso de hora sin confirmar y conservan la descarga .ics.
 - La agenda agrupa los resultados ya ordenados y pospone la navegación a las fichas hasta que se pulse el enlace. No añade consultas, código de cliente ni variables.
+
+## Calendario · Acceso directo por día
+
+- Si los filtros dejan más de un día con fechas, la agenda muestra accesos a esos días. Cada enlace identifica la fecha completa para lectores de pantalla.
+- Los accesos usan anclas de HTML con los resultados ya cargados. Los saltos conservan el mes y los filtros de la URL sin consultar de nuevo el servidor.
