@@ -7,6 +7,7 @@ import { colombianDay } from "./round-display";
 const monthName = new Intl.DateTimeFormat("es-CO", {
   month: "long", year: "numeric", timeZone: "UTC",
 });
+const calendarNameOrder = new Intl.Collator("es-CO");
 
 export type CalendarEventKind = "opening" | "closing";
 export type CalendarFilters = RoundScope & { kind?: CalendarEventKind };
@@ -53,8 +54,12 @@ export function calendarEvents(rounds: readonly Round[], month: string, kind?: C
     { round, kind: "opening" as const, day: round.opensOn, time: round.opensAt },
     calendarClosingEvent(round),
   ]).filter((event) => event.day?.slice(0, 7) === month && (!kind || event.kind === kind))
-    .sort((a, b) => (a.day ?? "").localeCompare(b.day ?? "") || b.kind.localeCompare(a.kind) ||
-      a.round.programName.localeCompare(b.round.programName, "es-CO"));
+    .sort((a, b) => (a.day ?? "").localeCompare(b.day ?? "")
+      || (a.time?.getTime() ?? Number.MAX_SAFE_INTEGER) - (b.time?.getTime() ?? Number.MAX_SAFE_INTEGER)
+      || b.kind.localeCompare(a.kind)
+      || calendarNameOrder.compare(a.round.programName, b.round.programName)
+      || a.round.programSlug.localeCompare(b.round.programSlug)
+      || a.round.edition.localeCompare(b.round.edition));
 }
 
 function queryCalendarMonth(month: string, now: Date, filters?: RoundScope) {

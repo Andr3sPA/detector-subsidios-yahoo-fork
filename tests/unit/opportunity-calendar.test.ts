@@ -28,10 +28,21 @@ it("ordena las fechas y conserva la precisión de cierres", () => {
     { ...base, edition: "2", closesAt: null, closesOn: "2026-06-11" },
   ], "2026-05");
   expect(events.map(({ kind, day }) => [kind, day])).toEqual([
-    ["opening", "2026-05-31"], ["opening", "2026-05-31"], ["closing", "2026-05-31"],
+    ["closing", "2026-05-31"], ["opening", "2026-05-31"], ["opening", "2026-05-31"],
   ]);
   expect(calendarEvents([{ ...base, closesAt: null, closesOn: "2026-06-11" }], "2026-06")[0])
     .toMatchObject({ kind: "closing", day: "2026-06-11", time: null });
+});
+
+it("ordena las horas confirmadas antes de las fechas sin hora y mantiene el día de Colombia", () => {
+  const early = { ...base, edition: "cierre", opensOn: "2026-05-01", closesAt: new Date("2026-05-31T13:00:00Z") };
+  const late = { ...base, edition: "apertura", opensAt: new Date("2026-06-01T01:00:00Z"), closesAt: null, closesOn: "2026-06-10" };
+  const dateOnly = { ...base, edition: "fecha", closesAt: null, closesOn: "2026-06-11" };
+  expect(calendarEvents([dateOnly, late, early], "2026-05")
+    .filter(({ day }) => day === "2026-05-31")
+    .map(({ round, kind }) => [round.edition, kind])).toEqual([
+    ["cierre", "closing"], ["apertura", "opening"], ["fecha", "opening"],
+  ]);
 });
 
 it("filtra el tipo de fecha incluso cuando la apertura y el cierre caen el mismo día", () => {
