@@ -141,14 +141,15 @@ export async function listCalendarRounds(
 ) {
   const scope = roundScope(filters);
   if (scope === null) return [];
-  const exactCloseDay = sql`(${programRounds.closesAt} at time zone 'America/Bogota')::date`;
+  const closingStart = sql`(${start}::date::timestamp at time zone 'America/Bogota')`;
+  const closingEnd = sql`(${end}::date::timestamp at time zone 'America/Bogota')`;
   return selectRounds(db).where(and(
     lte(programRounds.publishedOn, colombianDay(asOf)),
     scope,
     or(
       and(gte(programRounds.opensOn, start), lt(programRounds.opensOn, end)),
       and(gte(programRounds.closesOn, start), lt(programRounds.closesOn, end)),
-      and(gte(exactCloseDay, start), lt(exactCloseDay, end)),
+      and(gte(programRounds.closesAt, closingStart), lt(programRounds.closesAt, closingEnd)),
     ),
   ));
 }

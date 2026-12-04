@@ -179,5 +179,5 @@ it("conserva el tipo, la búsqueda y el filtro de inscripciones abiertas al pagi
   expect(html).toContain("Mostrando las convocatorias 26 a 50.");
   expect(listProgramRounds).toHaveBeenCalledOnce();
   expect(html).toContain(">Anterior<");
-  expect(html.match(/<li /g)).toHaveLength(25);
+  expect(html.match(/<li[^>]*class="round-card"/g)).toHaveLength(25);
 });
