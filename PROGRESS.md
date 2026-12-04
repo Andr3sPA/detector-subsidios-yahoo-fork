@@ -495,3 +495,8 @@
 
 - El filtro se identifica como «Abiertas o con cierre hoy» en el selector, los filtros aplicados y el acceso de la portada. Así describe ambos estados incluso cuando la persona elige otro orden.
 - El acceso de la portada lleva directamente a los resultados del directorio y conserva la precarga desactivada.
+
+## Calendario · Comparación directa de cierres con hora
+
+- La consulta convierte los límites del mes desde la hora de Colombia y los compara directamente con los cierres con hora oficial. PostgreSQL puede usar el rango sobre la columna sin calcular la fecha local para cada cierre.
+- El inicio sigue incluido y el comienzo del mes siguiente sigue excluido. Las aperturas y los cierres sin hora conservan sus filtros por fecha.
