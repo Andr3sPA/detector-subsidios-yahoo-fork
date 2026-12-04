@@ -31,7 +31,12 @@ test("el directorio permite ver abiertas o con cierre hoy con los filtros actual
   await shortcut.click();
   await expect(page).toHaveURL(/\/beneficios\?estado=accepting&tema=vivienda&territorio=meta#resultados$/);
   await expect(page.getByRole("combobox", { name: "Estado", exact: true })).toHaveValue("accepting");
+  await expect(page.getByRole("link", { name: "Quitar filtro: Abiertas o con cierre hoy" })).toBeVisible();
   await expect(shortcut).toHaveCount(0);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Ver abiertas o con cierre hoy" }).click();
+  await expect(page).toHaveURL(/\/beneficios\?estado=accepting#resultados$/);
+  await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeInViewport();
 });
 
 test("la navegación pública abre el asistente y el calendario", async ({ page }) => {

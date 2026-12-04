@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: {
           <a href="#resultados" className="underline underline-offset-4">Ir a los resultados</a>
           {!filters.status && (
             <Link href={`${directoryHref({ ...filters, status: "accepting" }, 1)}#resultados`} prefetch={false} className="underline underline-offset-4">
-              Ver abiertas o con cierre hoy
+              Ver {directoryStatusFilterLabels.accepting.toLocaleLowerCase("es-CO")}
             </Link>
           )}
           <Link href={calendarHref(undefined, filters)} prefetch={false} className="underline underline-offset-4">

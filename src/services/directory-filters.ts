@@ -16,7 +16,7 @@ export const directoryStatusLabels: Record<DirectoryStatus, string> = {
 
 const directoryStatusFilter = z.enum([...directoryStatus.options, "accepting"]);
 export const directoryStatusFilterLabels = {
-  accepting: "Abiertas · primero las que cierran antes",
+  accepting: "Abiertas o con cierre hoy",
   ...directoryStatusLabels,
 };
 
