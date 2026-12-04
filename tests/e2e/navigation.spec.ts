@@ -14,6 +14,17 @@ test("el directorio indica que aún no hay programas verificados", async ({ page
   await expect(page.getByText("Aún no hay programas verificados")).toBeVisible();
 });
 
+test("la paginación del directorio conserva los filtros y lleva a resultados", async ({ page }) => {
+  await page.goto("/beneficios?tema=vivienda&territorio=meta&pagina=3");
+  const pagination = page.getByRole("navigation", { name: "Páginas del directorio" });
+  await pagination.getByRole("link", { name: "Anterior" }).click();
+  await expect(page).toHaveURL(/tema=vivienda&territorio=meta&pagina=2#resultados$/);
+  await expect(page.getByRole("heading", { name: "Resultados" })).toBeInViewport();
+  await pagination.getByRole("link", { name: "Anterior" }).click();
+  await expect(page).toHaveURL(/tema=vivienda&territorio=meta#resultados$/);
+  await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
+});
+
 test("la navegación pública abre el asistente y el calendario", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Asistente", exact: true }).click();

@@ -470,3 +470,8 @@
 
 - Si los filtros dejan más de un día con fechas, la agenda muestra accesos a esos días. Cada enlace identifica la fecha completa para lectores de pantalla.
 - Los accesos usan anclas de HTML con los resultados ya cargados. Los saltos conservan el mes y los filtros de la URL sin consultar de nuevo el servidor.
+
+## Directorio · Paginación centrada en los resultados
+
+- Los enlaces de paginación conservan los filtros y llevan al inicio de los resultados. Así se puede cambiar de página sin volver a recorrer el formulario, especialmente en móvil.
+- Se conserva la navegación sin precarga y la consulta de la página solicitada.
