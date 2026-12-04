@@ -66,8 +66,10 @@ function queryCalendarMonth(month: string, now: Date, filters?: RoundScope) {
   return listCalendarRounds(connectDatabase(), now, `${month}-01`, `${shiftCalendarMonth(month, 1)}-01`, filters);
 }
 
-export function groupCalendarDays(events: ReturnType<typeof calendarEvents>) {
-  const days = new Map<string, typeof events>();
+type CalendarEvent = ReturnType<typeof calendarEvents>[number];
+
+export function groupCalendarDays(events: readonly CalendarEvent[]) {
+  const days = new Map<string, CalendarEvent[]>();
   for (const event of events) {
     if (!event.day) continue;
     const group = days.get(event.day);
