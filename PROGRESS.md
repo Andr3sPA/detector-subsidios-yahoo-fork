@@ -443,3 +443,9 @@
 - No hacen falta herramientas ni dependencias nuevas; Node/TypeScript del proyecto hacen la petición y parseo. Browser/Playwright no requieren API key, pero Playwright exige Chromium para E2E; no se usa el navegador en este piloto.
 - Para automatizar lecturas periódicas, almacenar URL en cola o redistribuir contenido se requiere permiso escrito o licencia aplicable que delimite extracción, retención, frecuencia, campos y atribución. No se leyó ni modificó `.env`, no se consultaron ni guardaron filas de beneficiarios, no se hicieron migraciones remotas ni despliegues.
 - Validación: comprobaciones focalizadas con Node 22 y fixture sintético pasaron (allowlist, datos mínimos, etiqueta cautelosa, una solicitud y HTTP 403 sin reintento); una lectura bajo demanda del feed produjo 10 enlaces oficiales y cero omitidos. `git diff --check` pasó. Vitest/ESLint/TypeScript no se ejecutaron porque `node_modules` no está presente; no se instalaron dependencias.
+
+## F5.1 · Lectura agrupada de la ficha · 3 de diciembre de 2026
+
+- La ficha carga la edición y sus cuatro historiales en un lote Neon HTTP. Las cinco consultas conservan filtros y orden, con una sola petición de red por ficha. Se conserva el 404 de ediciones inexistentes y el aviso cuando falla la lectura.
+- El cambio usa la conexión y las dependencias existentes.
+- Una prueba con el transporte Neon HTTP simulado comprobó una sola solicitud con cinco sentencias y la respuesta 404 para una edición inexistente.

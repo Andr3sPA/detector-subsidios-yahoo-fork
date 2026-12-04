@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
-import { findProgramRound, getRoundStatus } from "../../../../repositories/program-rounds";
+import { selectProgramRound, getRoundStatus } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
@@ -25,39 +25,28 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const { programa, edicion } = await params;
   const edition = roundFacts.find((item) => item.programSlug === programa && item.routeKey === edicion)?.edition ?? edicion;
   const now = new Date();
-  let round: Awaited<ReturnType<typeof findProgramRound>> | undefined;
-  let history: Awaited<ReturnType<typeof listProgramRoundHistory>> | undefined;
-  let coverageHistory: Awaited<ReturnType<typeof listProgramRoundCoverageHistory>> | undefined;
-  let financingHistory: Awaited<ReturnType<typeof listProgramRoundFinancingHistory>> | undefined;
-  let requirementHistory: Awaited<ReturnType<typeof listProgramRoundRequirementHistory>> | undefined;
-  try {
+  const result = await Promise.resolve().then(() => {
     const db = connectDatabase();
-    [round, history, coverageHistory, financingHistory, requirementHistory] = await Promise.all([
-      findProgramRound(db, programa, edition, now),
+    return db.batch([
+      selectProgramRound(db, programa, edition, now),
       listProgramRoundHistory(db, programa, edition),
       listProgramRoundCoverageHistory(db, programa, edition),
       listProgramRoundFinancingHistory(db, programa, edition),
       listProgramRoundRequirementHistory(db, programa, edition),
     ]);
-  } catch {
-    round = undefined;
-    history = undefined;
-    coverageHistory = undefined;
-    financingHistory = undefined;
-    requirementHistory = undefined;
-  }
-  if (round === null) notFound();
-  if (!round) {
+  }).catch(() => undefined);
+  if (!result) {
     return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;
   }
+  const [[record], history, coverageHistory, financingHistory, requirementHistory] = result;
+  if (!record) notFound();
+  const round = { ...record, status: getRoundStatus(record, now) };
   const facts = findRoundFacts(round.programSlug, round.edition);
-  const historyEntries = history ? describeRoundHistory(history) : [];
-  const statusTransitions = history
-    ? describeRoundStatusTransitions(history, getRoundStatus)
-    : [];
-  const coverageHistoryEntries = coverageHistory ? describeCoverageHistory(coverageHistory) : [];
-  const financingHistoryEntries = financingHistory ? describeFinancingHistory(financingHistory) : [];
-  const requirementHistoryEntries = requirementHistory ? describeRequirementHistory(requirementHistory) : [];
+  const historyEntries = describeRoundHistory(history);
+  const statusTransitions = describeRoundStatusTransitions(history, getRoundStatus);
+  const coverageHistoryEntries = describeCoverageHistory(coverageHistory);
+  const financingHistoryEntries = describeFinancingHistory(financingHistory);
+  const requirementHistoryEntries = describeRequirementHistory(requirementHistory);
   const url = officialLink(round.sourceUrl);
   const assistant = round.status !== "closed" ? compatibilityHref(round.programSlug, round.edition) : null;
   const deadline = round.status === "closed" ? null : calendarDownload(calendarClosingEvent(round), now);

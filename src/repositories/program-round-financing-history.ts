@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { dataSources, programRoundFinancingVersions, programs } from "../db/schema";
 
-export async function listProgramRoundFinancingHistory(
+export function listProgramRoundFinancingHistory(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   programSlug: string,
   edition: string,

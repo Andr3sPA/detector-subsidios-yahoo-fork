@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Page from "../../src/app/beneficios/[programa]/[edicion]/page";
 import { connectDatabase } from "../../src/db";
-import { findProgramRound } from "../../src/repositories/program-rounds";
+import { selectProgramRound } from "../../src/repositories/program-rounds";
 import { listProgramRoundCoverageHistory } from "../../src/repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../src/repositories/program-round-financing-history";
 import { listProgramRoundRequirementHistory } from "../../src/repositories/program-round-requirement-history";
@@ -11,12 +11,18 @@ import { listProgramRoundHistory } from "../../src/repositories/program-round-hi
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("../../src/repositories/program-rounds", async (importOriginal) => ({
   ...await importOriginal(),
-  findProgramRound: vi.fn(),
+  selectProgramRound: vi.fn(),
 }));
 vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listProgramRoundCoverageHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-financing-history", () => ({ listProgramRoundFinancingHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-requirement-history", () => ({ listProgramRoundRequirementHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-history", () => ({ listProgramRoundHistory: vi.fn() }));
+
+const batch = vi.fn((queries: PromiseLike<unknown>[]) => Promise.all(queries));
+beforeEach(() => {
+  batch.mockImplementation((queries) => Promise.all(queries));
+  vi.mocked(connectDatabase).mockReturnValue({ batch } as unknown as ReturnType<typeof connectDatabase>);
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -25,7 +31,7 @@ afterEach(() => {
 
 it("publishes version differences with the evidence link on the edition page", async () => {
   vi.stubEnv("DATABASE_URL", "test-database");
-  vi.mocked(findProgramRound).mockResolvedValue({
+  vi.mocked(selectProgramRound).mockResolvedValue([{
     programSlug: "fondo-emprender-sena",
     programName: "Fondo Emprender",
     entityName: "SENA",
@@ -38,8 +44,7 @@ it("publishes version differences with the evidence link on the edition page", a
     benefitType: "financing",
     sourceUrl: "https://example.org/current",
     lastVerifiedAt: null,
-    status: "closed",
-  });
+  }]);
   vi.mocked(listProgramRoundHistory).mockResolvedValue([
     {
       id: 1,
@@ -135,11 +140,13 @@ it("publishes version differences with the evidence link on the edition page", a
   expect(html).toContain("https://example.org/requirements-first");
   expect(html).toContain("https://example.org/requirements-second");
   expect(connectDatabase).toHaveBeenCalledOnce();
+  expect(batch).toHaveBeenCalledOnce();
+  expect(batch.mock.calls[0][0]).toHaveLength(5);
 });
 
 it("shows an explicit empty history state without fabricating past changes", async () => {
   vi.stubEnv("DATABASE_URL", "test-database");
-  vi.mocked(findProgramRound).mockResolvedValue({
+  vi.mocked(selectProgramRound).mockResolvedValue([{
     programSlug: "fondo-emprender-sena",
     programName: "Fondo Emprender",
     entityName: "SENA",
@@ -152,8 +159,7 @@ it("shows an explicit empty history state without fabricating past changes", asy
     benefitType: "financing",
     sourceUrl: "https://example.org/current",
     lastVerifiedAt: null,
-    status: "closed",
-  });
+  }]);
   vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
   vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
   vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
