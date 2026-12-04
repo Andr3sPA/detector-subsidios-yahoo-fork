@@ -500,3 +500,8 @@
 
 - La consulta convierte los límites del mes desde la hora de Colombia y los compara directamente con los cierres con hora oficial. PostgreSQL puede usar el rango sobre la columna sin calcular la fecha local para cada cierre.
 - El inicio sigue incluido y el comienzo del mes siguiente sigue excluido. Las aperturas y los cierres sin hora conservan sus filtros por fecha.
+
+## Directorio · Comparación de cierres en rangos de fechas
+
+- El filtro de fechas compara los cierres con hora contra medianoches de Colombia. El límite superior usa la medianoche del día siguiente para incluir completo el día «Hasta».
+- Se conservan las comparaciones por fecha para aperturas y cierres sin hora. La consulta deja de convertir cada cierre con hora a fecha local.
