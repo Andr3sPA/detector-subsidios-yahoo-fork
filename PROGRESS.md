@@ -490,3 +490,8 @@
 
 - Cuando no se ha seleccionado un estado, el directorio ofrece un enlace al filtro existente de convocatorias abiertas o con cierre hoy. Conserva la búsqueda y los demás filtros y vuelve a la primera página de resultados.
 - El enlace tiene la precarga desactivada y reutiliza la consulta del directorio.
+
+## Directorio · Etiqueta de vigencia y acceso desde el inicio
+
+- El filtro se identifica como «Abiertas o con cierre hoy» en el selector, los filtros aplicados y el acceso de la portada. Así describe ambos estados incluso cuando la persona elige otro orden.
+- El acceso de la portada lleva directamente a los resultados del directorio y conserva la precarga desactivada.
