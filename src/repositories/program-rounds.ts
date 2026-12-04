@@ -40,18 +40,17 @@ function selectRounds(db: Pick<ReturnType<typeof connectDatabase>, "select">) {
     .innerJoin(dataSources, eq(dataSources.id, programRounds.sourceId));
 }
 
-export async function findProgramRound(
+export function selectProgramRound(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   programSlug: string,
   edition: string,
   asOf: Date,
 ) {
-  const [round] = await selectRounds(db).where(and(
+  return selectRounds(db).where(and(
     eq(programs.slug, programSlug),
     eq(programRounds.edition, edition),
     lte(programRounds.publishedOn, colombianDay(asOf)),
   )).limit(1);
-  return round ? { ...round, status: getRoundStatus(round, asOf) } : null;
 }
 
 function spanishSearchKey(value: SQLWrapper | string) {
