@@ -133,10 +133,10 @@ export default async function Page({ searchParams }: {
       )}
       {directory.kind !== "unavailable" && (page > 1 || (directory.kind === "ready" && directory.hasNext)) && (
         <nav aria-label="Páginas del directorio" className="mt-6 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-4 text-base">
-          {page > 1 && <Link href={directoryHref(filters, page - 1)} prefetch={false} className="underline">Anterior</Link>}
+          {page > 1 && <Link href={`${directoryHref(filters, page - 1)}#resultados`} prefetch={false} className="underline">Anterior</Link>}
           <span>Página {page}</span>
-          {page > 2 && directory.kind === "empty" && <Link href={directoryHref(filters, 1)} prefetch={false} className="underline">Primera página</Link>}
-          {directory.kind === "ready" && directory.hasNext && <Link href={directoryHref(filters, page + 1)} prefetch={false} className="underline">Siguiente</Link>}
+          {page > 2 && directory.kind === "empty" && <Link href={`${directoryHref(filters, 1)}#resultados`} prefetch={false} className="underline">Primera página</Link>}
+          {directory.kind === "ready" && directory.hasNext && <Link href={`${directoryHref(filters, page + 1)}#resultados`} prefetch={false} className="underline">Siguiente</Link>}
         </nav>
       )}
       </section>
