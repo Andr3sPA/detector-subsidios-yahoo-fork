@@ -518,3 +518,8 @@
 ## Ficha · Explorar convocatorias del mismo tema
 
 - Las fichas con tema registrado enlazan a los resultados del directorio para ese tema. El enlace reutiliza los datos de la ficha y se carga al pulsarlo.
+
+## Ficha · Lectura con historial temporalmente indisponible
+
+- Si PostgreSQL indica que falta una tabla durante la lectura agrupada, la ficha intenta leer solo los datos de la edición y muestra un aviso sobre el historial.
+- Con el esquema completo se conserva una sola petición a Neon. Las migraciones existentes de historial siguen siendo necesarias para mostrar las versiones.

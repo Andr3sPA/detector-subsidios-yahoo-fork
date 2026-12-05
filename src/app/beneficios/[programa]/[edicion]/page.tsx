@@ -25,20 +25,29 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const { programa, edicion } = await params;
   const edition = roundFacts.find((item) => item.programSlug === programa && item.routeKey === edicion)?.edition ?? edicion;
   const now = new Date();
-  const result = await Promise.resolve().then(() => {
+  const result = await Promise.resolve().then(async () => {
     const db = connectDatabase();
-    return db.batch([
-      selectProgramRound(db, programa, edition, now),
-      listProgramRoundHistory(db, programa, edition),
-      listProgramRoundCoverageHistory(db, programa, edition),
-      listProgramRoundFinancingHistory(db, programa, edition),
-      listProgramRoundRequirementHistory(db, programa, edition),
-    ]);
+    const editionQuery = selectProgramRound(db, programa, edition, now);
+    try {
+      const data = await db.batch([
+        editionQuery,
+        listProgramRoundHistory(db, programa, edition),
+        listProgramRoundCoverageHistory(db, programa, edition),
+        listProgramRoundFinancingHistory(db, programa, edition),
+        listProgramRoundRequirementHistory(db, programa, edition),
+      ]);
+      return { data, historyAvailable: true } as const;
+    } catch (error) {
+      const cause = error instanceof Error ? error.cause : undefined;
+      const databaseError = cause && typeof cause === "object" && "code" in cause ? cause : error;
+      if (!databaseError || typeof databaseError !== "object" || !("code" in databaseError) || databaseError.code !== "42P01") throw error;
+      return { data: [await editionQuery, [], [], [], []], historyAvailable: false } as const;
+    }
   }).catch(() => undefined);
   if (!result) {
     return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;
   }
-  const [[record], history, coverageHistory, financingHistory, requirementHistory] = result;
+  const { data: [[record], history, coverageHistory, financingHistory, requirementHistory], historyAvailable } = result;
   if (!record) notFound();
   const round = { ...record, status: getRoundStatus(record, now) };
   const facts = findRoundFacts(round.programSlug, round.edition);
@@ -112,6 +121,9 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             : <p>Fuente oficial no enlazada: el destino no cumple las condiciones de seguridad.</p>}
         </div>
       </div>
+      {!historyAvailable ? (
+        <p className="directory-notice mt-8">El historial de cambios de esta convocatoria no está disponible en este momento.</p>
+      ) : <>
       <section className="directory-notice mt-8" aria-labelledby="round-history-heading">
         <h2 id="round-history-heading" className="font-bold">Historial público de cambios verificados</h2>
         <p>Compara las fechas y el tipo de beneficio guardados para esta edición. Cada versión enlaza la evidencia oficial usada.</p>
@@ -262,6 +274,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           </ol>
           : <p className="mt-3">No hay requisitos oficiales versionados para esta edición.</p>}
       </section>
+      </>}
     </article>
   );
 }

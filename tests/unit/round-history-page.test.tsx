@@ -29,6 +29,33 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+it("muestra la ficha base cuando faltan las tablas de historial", async () => {
+  batch.mockRejectedValueOnce(Object.assign(new Error("Undefined table"), { code: "42P01" }));
+  vi.mocked(selectProgramRound).mockResolvedValue([{
+    programSlug: "fondos-sapiencia-pregrados",
+    programName: "Fondos Sapiencia",
+    entityName: "Sapiencia",
+    edition: "2027-1",
+    opensOn: "2026-10-29",
+    opensAt: null,
+    closesAt: null,
+    closesOn: "2026-11-19",
+    publishedOn: "2026-10-29",
+    benefitType: "forgivable_credit",
+    sourceUrl: "https://example.org/current",
+    lastVerifiedAt: null,
+  }]);
+
+  const html = renderToStaticMarkup(await Page({
+    params: Promise.resolve({ programa: "fondos-sapiencia-pregrados", edicion: "2027-1" }),
+  }));
+  expect(html).toContain("Fondos Sapiencia");
+  expect(html).toContain("Explorar convocatorias de educación");
+  expect(html).toContain("El historial de cambios de esta convocatoria no está disponible");
+  expect(html).not.toContain("Historial público de cambios verificados");
+  expect(batch).toHaveBeenCalledOnce();
+});
+
 it("publishes version differences with the evidence link on the edition page", async () => {
   vi.stubEnv("DATABASE_URL", "test-database");
   vi.mocked(selectProgramRound).mockResolvedValue([{
