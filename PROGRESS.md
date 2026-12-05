@@ -523,3 +523,7 @@
 
 - Si PostgreSQL indica que falta una tabla durante la lectura agrupada, la ficha intenta leer solo los datos de la edición y muestra un aviso sobre el historial.
 - Con el esquema completo se conserva una sola petición a Neon. Las migraciones existentes de historial siguen siendo necesarias para mostrar las versiones.
+
+## Operación · Comprobación del historial antes de desplegar
+
+- `npm run db:check:history` comprueba las cuatro tablas de historial y su permiso de lectura en una solicitud a la base configurada para la aplicación. El resultado identifica cada tabla por su migración.
