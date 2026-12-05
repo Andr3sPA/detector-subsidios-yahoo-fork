@@ -562,3 +562,4 @@
 ## Operación · Comprobación HTTP de rutas públicas
 
 - `npm run app:check -- <origen>` comprueba cuatro rutas públicas tras arrancar o desplegar la aplicación. Usa solicitudes GET con tiempo límite y señala respuestas inesperadas o avisos de datos indisponibles.
+- La comprobación abre además la primera ficha enlazada por el directorio, dentro del mismo origen. Detecta tanto el aviso de ficha indisponible como la ausencia de fichas para comprobar.

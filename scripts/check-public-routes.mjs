@@ -33,6 +33,15 @@ if (!origin) {
         throw new Error("título inesperado");
       }
       if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
+      if (path === "/beneficios") {
+        const detail = html.match(/href="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/i)?.[1];
+        if (detail && new URL(detail, origin).pathname === detail) {
+          routes.push([detail, "Ficha de convocatoria", "Ficha no disponible"]);
+        } else {
+          console.error("/beneficios · el directorio no enlaza ninguna ficha para comprobar");
+          process.exitCode = 1;
+        }
+      }
       console.log(`${path} · disponible`);
     } catch (error) {
       console.error(`${path} · ${error instanceof Error ? error.message : "comprobación fallida"}`);
