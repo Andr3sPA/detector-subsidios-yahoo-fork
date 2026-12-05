@@ -188,6 +188,9 @@ test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }
   await expect(page.getByRole("heading", { name: "Resultados", exact: true })).toBeInViewport();
   await expect(page.getByText("No hay resultados para estos filtros.")).toBeVisible();
   const activeFilters = page.getByRole("list", { name: "Filtros aplicados" });
+  await page.getByRole("link", { name: "Ajustar filtros" }).click();
+  await expect(page).toHaveURL(/fecha_hasta=#filtros$/);
+  await expect(page.getByRole("form", { name: "Filtros del directorio" })).toBeFocused();
   await activeFilters.getByRole("link", { name: "Quitar filtro: Búsqueda: SENA" }).click();
   await expect(page).toHaveURL(/\/beneficios\?estado=closed&tipo=financing&tema=emprendimiento&territorio=el-penol#resultados$/);
   await expect(activeFilters.getByRole("link", { name: "Quitar filtro: Búsqueda: SENA" })).toHaveCount(0);
