@@ -15,7 +15,7 @@ Para una prueba pública, revisa que la portada, el filtro de inscripciones abie
 3. Si el registro indica migraciones pendientes, aplica `npm run db:migrate` a la base elegida y repite la comprobación. Si indica una ausencia anterior a la última migración registrada, revisa esa discrepancia antes de migrar.
 4. Ejecuta `npm run build` y prueba el directorio, una ficha y el calendario con el entorno del despliegue.
 
-El comando de verificación es de solo lectura. Puedes ejecutar `npm run db:check:history` por separado para diagnosticar las tablas aunque el registro de migraciones todavía tenga pendientes.
+El comando de verificación es de solo lectura. Puedes ejecutar `npm run db:check:history -- --include-catalog` por separado para diagnosticar las tablas, columnas y permisos del catálogo público y su historial aunque el registro de migraciones todavía tenga pendientes.
 
 ## Cuotas y operación prevista
 
