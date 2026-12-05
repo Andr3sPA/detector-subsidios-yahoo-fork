@@ -205,6 +205,12 @@ test("el directorio acepta y conserva un rango de fechas", async ({ page }) => {
   await expect(page).toHaveURL(/fecha_desde=2026-11-01&fecha_hasta=2026-12-31#resultados$/);
   await expect(page.getByLabel("Desde", { exact: true })).toHaveValue("2026-11-01");
   await expect(page.getByLabel("Hasta", { exact: true })).toHaveValue("2026-12-31");
+  await page.getByLabel("Desde", { exact: true }).fill("2027-01-01");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page.getByText("La fecha «Desde» debe ser anterior o igual a «Hasta».")).toBeVisible();
+  await page.getByRole("link", { name: "Quitar filtro: Desde 1 de enero de 2027" }).click();
+  await expect(page.getByLabel("Hasta", { exact: true })).toHaveValue("2026-12-31");
+  await expect(page.getByText("La fecha «Desde» debe ser anterior o igual a «Hasta».")).toHaveCount(0);
 });
 
 test("el directorio conserva el orden seleccionado en la URL", async ({ page }) => {

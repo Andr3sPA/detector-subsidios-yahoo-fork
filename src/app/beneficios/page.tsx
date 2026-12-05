@@ -12,7 +12,8 @@ export default async function Page({ searchParams }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 } = {}) {
   const filters = readDirectoryFilters(await searchParams ?? {});
-  const directory = await loadDirectory(filters);
+  const invalidRange = filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo;
+  const directory = invalidRange ? { kind: "invalid-range" } as const : await loadDirectory(filters);
   const activeFilters = [
     ["query", filters.query && `Búsqueda: ${filters.query}`],
     ["status", filters.status && directoryStatusFilterLabels[filters.status]],
@@ -92,11 +93,11 @@ export default async function Page({ searchParams }: {
           <legend className="font-semibold">Fechas de apertura o cierre</legend>
           <label>
             Desde
-            <input type="date" name="fecha_desde" defaultValue={filters.dateFrom} />
+            <input type="date" name="fecha_desde" defaultValue={filters.dateFrom} aria-invalid={invalidRange || undefined} aria-describedby={invalidRange ? "rango-invalido" : undefined} />
           </label>
           <label>
             Hasta
-            <input type="date" name="fecha_hasta" defaultValue={filters.dateTo} />
+            <input type="date" name="fecha_hasta" defaultValue={filters.dateTo} aria-invalid={invalidRange || undefined} aria-describedby={invalidRange ? "rango-invalido" : undefined} />
           </label>
         </fieldset>
         <button className="filter-submit">Buscar</button>
@@ -120,6 +121,9 @@ export default async function Page({ searchParams }: {
             </li>
           ))}
         </ul>
+      )}
+      {directory.kind === "invalid-range" && (
+        <p id="rango-invalido" className="directory-notice">La fecha «Desde» debe ser anterior o igual a «Hasta». Corrige las fechas o quita uno de los filtros de fecha.</p>
       )}
       {directory.kind === "unavailable" && (
         <p className="directory-notice">El directorio no está disponible en este momento. Intenta de nuevo más tarde.</p>
@@ -163,7 +167,7 @@ export default async function Page({ searchParams }: {
         </ul>
         </>
       )}
-      {directory.kind !== "unavailable" && (page > 1 || (directory.kind === "ready" && directory.hasNext)) && (
+      {(directory.kind === "ready" || directory.kind === "empty") && (page > 1 || (directory.kind === "ready" && directory.hasNext)) && (
         <nav aria-label="Páginas del directorio" className="mt-6 flex flex-wrap items-center gap-4 border-t border-[var(--line)] pt-4 text-base">
           {page > 1 && <Link href={`${directoryHref(filters, page - 1)}#resultados`} prefetch={false} className="underline">Anterior</Link>}
           <span>Página {page}</span>
