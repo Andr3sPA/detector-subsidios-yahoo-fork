@@ -514,3 +514,7 @@
 ## Directorio · Volver a los filtros desde los resultados
 
 - Las búsquedas filtradas vacías y los rangos invertidos ofrecen un acceso al formulario. El salto conserva la búsqueda y enfoca el formulario sin recargar la página.
+
+## Ficha · Explorar convocatorias del mismo tema
+
+- Las fichas con tema registrado enlazan a los resultados del directorio para ese tema. El enlace reutiliza los datos de la ficha y se carga al pulsarlo.

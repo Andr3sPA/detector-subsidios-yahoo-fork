@@ -117,6 +117,8 @@ it("publishes version differences with the evidence link on the edition page", a
   const html = renderToStaticMarkup(await Page({
     params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "329-san-agustin-huila" }),
   }));
+  expect(html).toContain('href="/beneficios?tema=emprendimiento#resultados"');
+  expect(html).toContain("Explorar convocatorias de emprendimiento");
   expect(html).toContain("Historial público de cambios verificados");
   expect(html).toContain("Cierre:");
   expect(html).toContain("27 de noviembre de 2026");

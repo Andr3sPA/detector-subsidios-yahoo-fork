@@ -6,7 +6,7 @@ import { listProgramRoundHistory } from "../../../../repositories/program-round-
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
 import { listProgramRoundRequirementHistory } from "../../../../repositories/program-round-requirement-history";
-import { benefitTypeLabels, directoryStatusLabels } from "../../../../services/directory-filters";
+import { benefitTypeLabels, directoryHref, directoryStatusLabels } from "../../../../services/directory-filters";
 import { coverageLabel, findRoundFacts, roundFacts, topicLabels } from "../../../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../../../services/round-display";
 import { describeRoundHistory, describeRoundStatusTransitions } from "../../../../services/round-history";
@@ -81,7 +81,15 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           </dl>
         </aside>
         <div className="directory-notice grid gap-5">
-          {facts && <p className="eyebrow">{topicLabels[facts.topic]}</p>}
+          {facts && (
+            <Link
+              href={`${directoryHref({ query: "", topic: facts.topic }, 1)}#resultados`}
+              prefetch={false}
+              className="w-fit font-semibold text-[var(--green)] underline underline-offset-4"
+            >
+              Explorar convocatorias de {topicLabels[facts.topic].toLocaleLowerCase("es-CO")}
+            </Link>
+          )}
           <section>
             <h2 className="font-bold">A quién se dirige</h2>
             <p>{facts?.audience ?? "No publicada en la evidencia revisada."}</p>
