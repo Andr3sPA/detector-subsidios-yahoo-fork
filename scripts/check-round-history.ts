@@ -1,5 +1,5 @@
 import { loadEnvConfig } from "@next/env";
-import { getTableColumns, getTableName, sql } from "drizzle-orm";
+import { getTableColumns, getTableName, lte, sql } from "drizzle-orm";
 import { connectDatabase } from "../src/db";
 import {
   dataSources,
@@ -11,6 +11,7 @@ import {
   programRounds,
   programs,
 } from "../src/db/schema";
+import { colombianDay } from "../src/services/round-display";
 
 const catalogTables = [
   ["0000", governmentEntities],
@@ -28,12 +29,14 @@ const historyTables = [
 
 async function main() {
   loadEnvConfig(process.cwd());
-  const selectedTables = process.argv.includes("--include-catalog") ? [...catalogTables, ...historyTables] : historyTables;
+  const includeCatalog = process.argv.includes("--include-catalog");
+  const selectedTables = includeCatalog ? [...catalogTables, ...historyTables] : historyTables;
   const tables = selectedTables.map(([migration, table]) => {
     const columns = Object.values(getTableColumns(table)).map(({ name }) => sql`${name}`);
     return sql`(${migration}::text, ${getTableName(table)}::text, ARRAY[${sql.join(columns, sql`, `)}]::text[])`;
   });
-  const { rows } = await connectDatabase().execute<{
+  const db = connectDatabase();
+  const { rows } = await db.execute<{
     migration: string;
     relation_name: string;
     readable: boolean | null;
@@ -60,6 +63,22 @@ async function main() {
   }
 
   if (rows.some(({ readable, missing_columns }) => readable !== true || missing_columns)) process.exitCode = 1;
+
+  const catalogReady = includeCatalog && catalogTables.every(([, table]) => rows.some(
+    ({ relation_name, readable, missing_columns }) =>
+      relation_name === getTableName(table) && readable === true && !missing_columns,
+  ));
+  if (catalogReady) {
+    const [published] = await db.select({ edition: programRounds.edition }).from(programRounds)
+      .where(lte(programRounds.publishedOn, colombianDay(new Date())))
+      .limit(1);
+    if (published) {
+      console.log("Catálogo · hay convocatorias publicadas.");
+    } else {
+      console.error("Catálogo · aún no hay convocatorias con fecha de publicación hasta hoy en Colombia.");
+      process.exitCode = 1;
+    }
+  }
 }
 
 main().catch(() => {

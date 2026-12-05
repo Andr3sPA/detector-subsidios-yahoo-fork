@@ -549,3 +549,7 @@
 ## Operación · Esquema del catálogo público antes de desplegar
 
 - La comprobación de despliegue incluye las cuatro tablas que usan el directorio, el calendario y las fichas. Comprueba sus columnas y permisos junto con los del historial, en la misma consulta.
+
+## Operación · Comprobación de convocatorias publicadas
+
+- Si el esquema del catálogo está listo, el diagnóstico busca como máximo una convocatoria con fecha de publicación hasta hoy en Colombia. Un catálogo vacío o con publicaciones solo futuras produce un diagnóstico distinto.
