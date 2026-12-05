@@ -24,9 +24,11 @@ CREATE TABLE inder_offer_records (
     OR activity_ends_on >= activity_starts_on
   )
 );
+--> statement-breakpoint
 
 CREATE UNIQUE INDEX inder_offer_records_socrata_row_idx
   ON inder_offer_records (source_id, socrata_row_id);
+--> statement-breakpoint
 
 CREATE TABLE inder_offer_versions (
   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -39,9 +41,11 @@ CREATE TABLE inder_offer_versions (
   CONSTRAINT inder_offer_versions_identity CHECK (length(trim(offer_id)) > 0),
   CONSTRAINT inder_offer_versions_snapshot CHECK (jsonb_typeof(snapshot) = 'object')
 );
+--> statement-breakpoint
 
 CREATE UNIQUE INDEX inder_offer_versions_once_per_verification_idx
   ON inder_offer_versions (source_id, offer_id, verified_at);
+--> statement-breakpoint
 
 CREATE INDEX inder_offer_versions_history_idx
   ON inder_offer_versions (source_id, offer_id, id);

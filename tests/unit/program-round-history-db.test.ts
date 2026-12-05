@@ -1,7 +1,11 @@
-import { readFile, readdir } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import journal from "../../drizzle/meta/_journal.json";
 import {
   programRoundCoverageVersions,
   programRoundFinancingVersions,
@@ -10,15 +14,21 @@ import {
 } from "../../src/db/schema";
 import { saveOfficialRound } from "../../src/repositories/official-round";
 
-it("migrates an isolated PostgreSQL catalog and records only verified round changes", async () => {
+it("upgrades a catalog at migration 0006 and records only verified round changes", async () => {
+  const tempRoot = resolve(tmpdir());
+  const baselineFolder = await mkdtemp(join(tempRoot, "subsidios-migrations-"));
   const postgres = new PGlite();
   try {
-    const migrations = (await readdir("drizzle"))
-      .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-      .sort();
-    for (const migration of migrations) {
-      if (migration === "0008_round_coverage_history.sql") {
-        await postgres.exec(`
+    const db = drizzle(postgres);
+    const baselineEntries = journal.entries.filter(({ idx }) => idx <= 6);
+    await mkdir(join(baselineFolder, "meta"));
+    await writeFile(join(baselineFolder, "meta", "_journal.json"), JSON.stringify({ ...journal, entries: baselineEntries }));
+    for (const { tag } of baselineEntries) {
+      await copyFile(join("drizzle", `${tag}.sql`), join(baselineFolder, `${tag}.sql`));
+    }
+    await migrate(db, { migrationsFolder: baselineFolder });
+
+    await postgres.exec(`
           INSERT INTO government_entities (name, slug, official_url)
           VALUES ('SENA', 'sena', 'https://www.sena.gov.co/');
           INSERT INTO data_sources (entity_id, canonical_url, format)
@@ -33,12 +43,19 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
           FROM programs CROSS JOIN data_sources
           WHERE programs.slug = 'fondo-emprender-sena'
             AND data_sources.canonical_url = 'https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx';
-        `);
-      }
-      await postgres.exec(await readFile(`drizzle/${migration}`, "utf8"));
-    }
+    `);
 
-    const db = drizzle(postgres);
+    await migrate(db, { migrationsFolder: "drizzle" });
+    await migrate(db, { migrationsFolder: "drizzle" });
+    const registry = await postgres.query("SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations");
+    expect(registry.rows).toEqual([{ count: journal.entries.length }]);
+    const baselineVersions = await db.select().from(programRoundVersions);
+    expect(baselineVersions).toHaveLength(1);
+    expect(baselineVersions[0]).toMatchObject({
+      edition: "168 · Volver a Crecer",
+      verifiedAt: null,
+      closesOn: "2026-12-30",
+    });
     const coverageBaseline = await db.select().from(programRoundCoverageVersions);
     expect(coverageBaseline).toHaveLength(1);
     expect(coverageBaseline[0]).toMatchObject({
@@ -90,7 +107,7 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
 
     await saveOfficialRound(db, verifiedAt, round);
     await saveOfficialRound(db, new Date("2026-11-26T15:00:00Z"), round);
-    expect(await db.select().from(programRoundVersions)).toHaveLength(1);
+    expect(await db.select().from(programRoundVersions)).toHaveLength(2);
     expect(await db.select().from(programRoundCoverageVersions)).toHaveLength(2);
     expect((await db.select().from(programRoundFinancingVersions)).filter(({ edition }) => edition === "2026-1")).toHaveLength(1);
     expect((await db.select().from(programRoundRequirementVersions)).filter(({ edition }) => edition === "2026-1")).toHaveLength(1);
@@ -99,7 +116,7 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
       ...round,
       closesAt: "2026-12-08T22:00:00Z",
     });
-    const versions = await db.select().from(programRoundVersions);
+    const versions = (await db.select().from(programRoundVersions)).filter(({ edition }) => edition === "2026-1");
     expect(versions).toHaveLength(2);
     expect(versions.map(({ closesAt }) => closesAt)).toEqual([
       new Date("2026-12-01T22:00:00Z"),
@@ -190,5 +207,6 @@ it("migrates an isolated PostgreSQL catalog and records only verified round chan
     })).rejects.toThrow("La cobertura debe contener territorios únicos.");
   } finally {
     await postgres.close();
+    if (dirname(resolve(baselineFolder)) === tempRoot) await rm(baselineFolder, { recursive: true });
   }
 }, 60_000);
