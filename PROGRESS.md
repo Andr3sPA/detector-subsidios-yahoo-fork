@@ -531,3 +531,7 @@
 ## Operación · Estado de las migraciones de Drizzle
 
 - `npm run db:check:migrations` compara el diario del repositorio con las migraciones registradas en la conexión que usa `db:migrate`. Distingue las pendientes de las ausencias anteriores a la última marca registrada.
+
+## Operación · Ensayo de actualización desde la migración 0006
+
+- La prueba de PostgreSQL aislado usa el migrador de Drizzle para partir de `0006` con una convocatoria previa, aplicar las migraciones pendientes y repetir el comando. Comprueba el registro, la línea base del historial y la ausencia de duplicados.
