@@ -17,7 +17,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:check:history": "tsx scripts/check-round-history.ts",
     "db:check:migrations": "tsx scripts/check-migrations.ts",
-    "db:check:deploy": "npm run db:check:migrations -- --check-target && npm run db:check:history -- --include-catalog",
+    "db:check:deploy": "tsx scripts/check-migrations.ts --check-deploy",
     "db:seed": "tsx scripts/seed-catalog.ts",
     "sources:sync:minvivienda": "tsx scripts/sync-minvivienda.ts",
     "sources:sync:inder": "tsx scripts/sync-inder.ts",

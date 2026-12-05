@@ -11,7 +11,7 @@ Para una prueba pública, revisa que la portada, el filtro de inscripciones abie
 ### Verificación local antes del despliegue
 
 1. Configura `DATABASE_URL` para la base que usará la aplicación. Si usas `DATABASE_URL_UNPOOLED`, comprueba en Neon que corresponde a la misma rama y base.
-2. Ejecuta `npm run db:check:deploy`. Si ambas URL usan dominios de Neon, comprueba que coincidan el endpoint y la base, admitiendo el host con pool y el directo. Luego revisa el registro de Drizzle y comprueba el permiso de lectura del historial con la conexión de la aplicación.
+2. Ejecuta `npm run db:check:deploy`. Si ambas URL usan dominios de Neon, comprueba que coincidan el endpoint y la base, admitiendo el host con pool y el directo. Luego informa del registro de Drizzle y de la lectura del catálogo e historial, incluso si quedan migraciones pendientes. Termina con código 1 si alguna comprobación falla.
 3. Si el registro indica migraciones pendientes, aplica `npm run db:migrate` a la base elegida y repite la comprobación. Si indica una ausencia anterior a la última migración registrada, revisa esa discrepancia antes de migrar.
 4. Ejecuta `npm run build` y prueba el directorio, una ficha y el calendario con el entorno del despliegue.
 
