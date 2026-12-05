@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: {
         </div>
       </header>
       <div className="directory-grid">
-      <form key={JSON.stringify(filters)} action="/beneficios#resultados" method="get" className="directory-filters" aria-label="Filtros del directorio">
+      <form key={JSON.stringify(filters)} id="filtros" tabIndex={-1} action="/beneficios#resultados" method="get" className="directory-filters scroll-mt-4" aria-label="Filtros del directorio">
         <h2>Filtra tu búsqueda</h2>
         <label className="flex min-w-48 flex-1 flex-col gap-1 font-medium">
           Programa, entidad, edición o población
@@ -130,6 +130,9 @@ export default async function Page({ searchParams }: {
       )}
       {directory.kind === "empty" && (
         <p className="directory-notice">{page > 1 ? "No hay resultados en esta página." : isFiltered ? "No hay resultados para estos filtros." : "Aún no hay programas verificados. El directorio mostrará oportunidades cuando termine la primera importación de fuentes oficiales."}</p>
+      )}
+      {(directory.kind === "invalid-range" || (directory.kind === "empty" && page === 1 && isFiltered)) && (
+        <a href="#filtros" className="mt-2 inline-flex min-h-11 items-center font-semibold text-[var(--green)] underline underline-offset-4">Ajustar filtros</a>
       )}
       {directory.kind === "ready" && (
         <>

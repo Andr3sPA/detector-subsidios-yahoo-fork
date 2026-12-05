@@ -510,3 +510,7 @@
 
 - Si «Desde» es posterior a «Hasta», el directorio conserva los valores y explica cómo corregirlos. Los campos quedan asociados al mensaje para lectores de pantalla.
 - La página omite la consulta a Neon hasta que se corrija o retire una de las fechas.
+
+## Directorio · Volver a los filtros desde los resultados
+
+- Las búsquedas filtradas vacías y los rangos invertidos ofrecen un acceso al formulario. El salto conserva la búsqueda y enfoca el formulario sin recargar la página.
