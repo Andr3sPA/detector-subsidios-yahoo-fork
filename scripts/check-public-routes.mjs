@@ -1,0 +1,42 @@
+const routes = [
+  ["/", "Detector de Subsidios Colombia"],
+  ["/beneficios", "Directorio de beneficios", "El directorio no está disponible en este momento."],
+  ["/calendario", "Calendario de oportunidades", "El calendario no está disponible en este momento."],
+  ["/asistente", "Asistente de beneficios"],
+];
+
+function readOrigin(value) {
+  const url = URL.parse(value ?? "");
+  if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password
+    || url.pathname !== "/" || url.search || url.hash) return null;
+  return url.origin;
+}
+
+const origin = readOrigin(process.argv[2]);
+if (!origin) {
+  console.error("Indica el origen de la aplicación. Ejemplo: npm run app:check -- http://localhost:3000");
+  process.exitCode = 1;
+} else {
+  for (const [path, title, unavailable] of routes) {
+    try {
+      const response = await fetch(new URL(path, origin), {
+        redirect: "manual",
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (response.status !== 200 || !response.headers.get("content-type")?.includes("text/html")) {
+        await response.body?.cancel();
+        throw new Error(`HTTP ${response.status} o respuesta no HTML`);
+      }
+
+      const html = await response.text();
+      if (!html.includes(`<title>${title}${path === "/" ? "" : " | Detector de Subsidios Colombia"}</title>`)) {
+        throw new Error("título inesperado");
+      }
+      if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
+      console.log(`${path} · disponible`);
+    } catch (error) {
+      console.error(`${path} · ${error instanceof Error ? error.message : "comprobación fallida"}`);
+      process.exitCode = 1;
+    }
+  }
+}

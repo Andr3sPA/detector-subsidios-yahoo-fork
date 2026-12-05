@@ -558,3 +558,7 @@
 ## Operación · Diagnóstico completo en una ejecución
 
 - La comprobación de despliegue informa del registro de migraciones y de la lectura del catálogo e historial aunque queden migraciones pendientes. Un destino de Neon incompatible detiene la ejecución antes de consultar la base.
+
+## Operación · Comprobación HTTP de rutas públicas
+
+- `npm run app:check -- <origen>` comprueba cuatro rutas públicas tras arrancar o desplegar la aplicación. Usa solicitudes GET con tiempo límite y señala respuestas inesperadas o avisos de datos indisponibles.
