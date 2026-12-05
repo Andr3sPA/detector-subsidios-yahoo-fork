@@ -19,6 +19,8 @@ Para validar, ejecuta `npm run test`, `npm run lint`, `npm run typecheck` y `npm
 
 `npm run db:generate` genera migraciones a partir del esquema. `npm run db:migrate` aplica migraciones a la base configurada. Úsalo solo después de confirmar el destino y la autorización. Ver [entorno](docs/ENVIRONMENT.md).
 
+Antes de desplegar, ejecuta `npm run db:check:history` con la conexión que usará la aplicación. El comando consulta la presencia y el permiso de lectura de las tablas de historial de las migraciones `0007` a `0010` y termina con código 1 si falta alguna tabla o permiso. La comprobación es de solo lectura.
+
 Después de migrar una base Neon nueva, ejecuta `npm run db:seed` para cargar las ediciones verificadas que faltan. El comando se puede reintentar si se interrumpe. Usa la conexión configurada en `DATABASE_URL` y conserva las ediciones existentes.
 
 Ejecuta `npm run sources:verify` para comprobar los destinos registrados en Fuentes oficiales y los enlaces de evidencia pública. El verificador usa hosts exactos, no sigue redirecciones, acepta HTML y solo acepta PDF cuando el registro lo declara. La interfaz muestra el dominio y advierte que no se confirma en tiempo real la disponibilidad ni las redirecciones. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
