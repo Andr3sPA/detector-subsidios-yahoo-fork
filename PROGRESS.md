@@ -545,3 +545,7 @@
 ## Operación · Columnas de historial antes de desplegar
 
 - El diagnóstico contrasta las columnas de historial definidas en Drizzle contra el catálogo de PostgreSQL en la misma consulta que comprueba tablas y permisos.
+
+## Operación · Esquema del catálogo público antes de desplegar
+
+- La comprobación de despliegue incluye las cuatro tablas que usan el directorio, el calendario y las fichas. Comprueba sus columnas y permisos junto con los del historial, en la misma consulta.

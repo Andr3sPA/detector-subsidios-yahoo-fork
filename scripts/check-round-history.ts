@@ -2,11 +2,22 @@ import { loadEnvConfig } from "@next/env";
 import { getTableColumns, getTableName, sql } from "drizzle-orm";
 import { connectDatabase } from "../src/db";
 import {
+  dataSources,
+  governmentEntities,
   programRoundCoverageVersions,
   programRoundFinancingVersions,
   programRoundRequirementVersions,
   programRoundVersions,
+  programRounds,
+  programs,
 } from "../src/db/schema";
+
+const catalogTables = [
+  ["0000", governmentEntities],
+  ["0000", dataSources],
+  ["0000", programs],
+  ["0001", programRounds],
+] as const;
 
 const historyTables = [
   ["0007", programRoundVersions],
@@ -17,7 +28,8 @@ const historyTables = [
 
 async function main() {
   loadEnvConfig(process.cwd());
-  const tables = historyTables.map(([migration, table]) => {
+  const selectedTables = process.argv.includes("--include-catalog") ? [...catalogTables, ...historyTables] : historyTables;
+  const tables = selectedTables.map(([migration, table]) => {
     const columns = Object.values(getTableColumns(table)).map(({ name }) => sql`${name}`);
     return sql`(${migration}::text, ${getTableName(table)}::text, ARRAY[${sql.join(columns, sql`, `)}]::text[])`;
   });
@@ -35,9 +47,9 @@ async function main() {
          WHERE attrelid = relation_id AND attname = expected.column_name
            AND attnum > 0 AND NOT attisdropped
        )) AS missing_columns
-    FROM (VALUES ${sql.join(tables, sql`, `)}) AS history(migration, relation_name, expected_columns)
+    FROM (VALUES ${sql.join(tables, sql`, `)}) AS expected_tables(migration, relation_name, expected_columns)
     CROSS JOIN LATERAL (SELECT to_regclass(relation_name) AS relation_id) AS relation
-    ORDER BY migration
+    ORDER BY migration, relation_name
   `);
 
   for (const { migration, relation_name, readable, missing_columns } of rows) {
@@ -51,6 +63,6 @@ async function main() {
 }
 
 main().catch(() => {
-  console.error("No se pudo comprobar el historial. Revisa DATABASE_URL y la conexión a PostgreSQL.");
+  console.error("No se pudo comprobar el esquema. Revisa DATABASE_URL y la conexión a PostgreSQL.");
   process.exitCode = 1;
 });
