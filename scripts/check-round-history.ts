@@ -1,5 +1,5 @@
 import { loadEnvConfig } from "@next/env";
-import { getTableColumns, getTableName, lte, sql } from "drizzle-orm";
+import { getTableColumns, getTableName, sql } from "drizzle-orm";
 import { connectDatabase } from "../src/db";
 import {
   dataSources,
@@ -11,7 +11,7 @@ import {
   programRounds,
   programs,
 } from "../src/db/schema";
-import { colombianDay } from "../src/services/round-display";
+import { hasPublishedProgramRounds } from "../src/repositories/program-rounds";
 
 const catalogTables = [
   ["0000", governmentEntities],
@@ -69,10 +69,7 @@ async function main() {
       relation_name === getTableName(table) && readable === true && !missing_columns,
   ));
   if (catalogReady) {
-    const [published] = await db.select({ edition: programRounds.edition }).from(programRounds)
-      .where(lte(programRounds.publishedOn, colombianDay(new Date())))
-      .limit(1);
-    if (published) {
+    if (await hasPublishedProgramRounds(db, new Date())) {
       console.log("Catálogo · hay convocatorias publicadas.");
     } else {
       console.error("Catálogo · aún no hay convocatorias con fecha de publicación hasta hoy en Colombia.");

@@ -40,6 +40,16 @@ function selectRounds(db: Pick<ReturnType<typeof connectDatabase>, "select">) {
     .innerJoin(dataSources, eq(dataSources.id, programRounds.sourceId));
 }
 
+export async function hasPublishedProgramRounds(
+  db: Pick<ReturnType<typeof connectDatabase>, "select">,
+  asOf: Date,
+) {
+  const [round] = await selectRounds(db)
+    .where(lte(programRounds.publishedOn, colombianDay(asOf)))
+    .limit(1);
+  return Boolean(round);
+}
+
 export function selectProgramRound(
   db: Pick<ReturnType<typeof connectDatabase>, "select">,
   programSlug: string,
