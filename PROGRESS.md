@@ -540,3 +540,4 @@
 ## Operación · Verificación local antes de desplegar
 
 - `npm run db:check:deploy` revisa primero el registro de Drizzle y, si está al día, verifica la lectura del historial desde la conexión de la aplicación.
+- Cuando las dos URL usan dominios de Neon, el comando detecta destinos distintos antes de consultar la base. Admite el host con pool y el directo del mismo endpoint.

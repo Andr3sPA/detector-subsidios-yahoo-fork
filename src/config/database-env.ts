@@ -17,3 +17,16 @@ export function databaseUrl(env: Record<string, string | undefined>, purpose: "q
   if (!result.success) throw new Error(`Configura ${key} con una URL PostgreSQL válida.`);
   return result.data;
 }
+
+export function assertMatchingNeonTargets(queryUrl: string, migrationUrl: string) {
+  const query = new URL(queryUrl);
+  const migration = new URL(migrationUrl);
+  if (![query, migration].every(({ hostname }) => hostname.endsWith(".neon.tech"))) return;
+
+  const endpoint = (url: URL) => url.hostname.replace(/-pooler\./, ".");
+  if (endpoint(query) !== endpoint(migration)
+    || (query.port || "5432") !== (migration.port || "5432")
+    || decodeURIComponent(query.pathname) !== decodeURIComponent(migration.pathname)) {
+    throw new Error("DATABASE_URL y DATABASE_URL_UNPOOLED apuntan a destinos distintos de Neon.");
+  }
+}

@@ -1,11 +1,23 @@
 import { loadEnvConfig } from "@next/env";
 import { neon } from "@neondatabase/serverless";
 import journal from "../drizzle/meta/_journal.json";
-import { databaseUrl } from "../src/config/database-env";
+import { assertMatchingNeonTargets, databaseUrl } from "../src/config/database-env";
 
 async function main() {
   loadEnvConfig(process.cwd());
-  const query = neon(databaseUrl(process.env, "migration"));
+  const migrationUrl = databaseUrl(process.env, "migration");
+  if (process.argv.includes("--check-target")) {
+    try {
+      assertMatchingNeonTargets(databaseUrl(process.env, "query"), migrationUrl);
+    } catch (error) {
+      console.error(error instanceof Error && !(error instanceof URIError)
+        ? error.message
+        : "Revisa el nombre de la base en las URL de PostgreSQL.");
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const query = neon(migrationUrl);
   const [registry] = await query`
     SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present
   `;
