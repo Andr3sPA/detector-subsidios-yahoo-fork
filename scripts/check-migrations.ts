@@ -2,11 +2,13 @@ import { loadEnvConfig } from "@next/env";
 import { neon } from "@neondatabase/serverless";
 import journal from "../drizzle/meta/_journal.json";
 import { assertMatchingNeonTargets, databaseUrl } from "../src/config/database-env";
+import { checkRoundHistory } from "./round-history-check";
 
 async function main() {
   loadEnvConfig(process.cwd());
   const migrationUrl = databaseUrl(process.env, "migration");
-  if (process.argv.includes("--check-target")) {
+  const checkDeploy = process.argv.includes("--check-deploy");
+  if (checkDeploy || process.argv.includes("--check-target")) {
     try {
       assertMatchingNeonTargets(databaseUrl(process.env, "query"), migrationUrl);
     } catch (error) {
@@ -17,6 +19,19 @@ async function main() {
       return;
     }
   }
+  await checkRegistry(migrationUrl).catch(() => {
+    console.error("No se pudo leer el registro de migraciones. Revisa la conexión y los permisos de lectura.");
+    process.exitCode = 1;
+  });
+  if (checkDeploy) {
+    await checkRoundHistory(true).catch(() => {
+      console.error("No se pudo comprobar el esquema. Revisa DATABASE_URL y la conexión a PostgreSQL.");
+      process.exitCode = 1;
+    });
+  }
+}
+
+async function checkRegistry(migrationUrl: string) {
   const query = neon(migrationUrl);
   const [registry] = await query`
     SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS present
@@ -44,6 +59,6 @@ async function main() {
 }
 
 main().catch(() => {
-  console.error("No se pudo leer el registro de migraciones. Revisa la conexión y los permisos de lectura.");
+  console.error("Revisa la configuración de la conexión de migración.");
   process.exitCode = 1;
 });

@@ -554,3 +554,7 @@
 
 - Si el esquema del catálogo está listo, el diagnóstico busca como máximo una convocatoria con fecha de publicación hasta hoy en Colombia. Un catálogo vacío o con publicaciones solo futuras produce un diagnóstico distinto.
 - La comprobación reutiliza la lectura pública que cruza cada convocatoria con su programa, entidad y fuente. Detecta casos en los que hay filas en la tabla de ediciones pero la conexión de la aplicación no obtiene ninguna al hacer esas uniones.
+
+## Operación · Diagnóstico completo en una ejecución
+
+- La comprobación de despliegue informa del registro de migraciones y de la lectura del catálogo e historial aunque queden migraciones pendientes. Un destino de Neon incompatible detiene la ejecución antes de consultar la base.
