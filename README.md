@@ -21,6 +21,8 @@ Para validar, ejecuta `npm run test`, `npm run lint`, `npm run typecheck` y `npm
 
 Antes de desplegar, ejecuta `npm run db:check:history` con la conexión que usará la aplicación. El comando consulta la presencia y el permiso de lectura de las tablas de historial de las migraciones `0007` a `0010` y termina con código 1 si falta alguna tabla o permiso. La comprobación es de solo lectura.
 
+`npm run db:check:migrations` compara las marcas de tiempo del repositorio con el registro de Drizzle. Usa la misma conexión que `db:migrate` y termina con código 1 si falta el registro o alguna migración local. Si falta una anterior a la última registrada, revisa el esquema antes de migrar: Drizzle avanza desde esa última marca. El diagnóstico consulta el registro sin modificarlo.
+
 Después de migrar una base Neon nueva, ejecuta `npm run db:seed` para cargar las ediciones verificadas que faltan. El comando se puede reintentar si se interrumpe. Usa la conexión configurada en `DATABASE_URL` y conserva las ediciones existentes.
 
 Ejecuta `npm run sources:verify` para comprobar los destinos registrados en Fuentes oficiales y los enlaces de evidencia pública. El verificador usa hosts exactos, no sigue redirecciones, acepta HTML y solo acepta PDF cuando el registro lo declara. La interfaz muestra el dominio y advierte que no se confirma en tiempo real la disponibilidad ni las redirecciones. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.

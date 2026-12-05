@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:check:history": "tsx scripts/check-round-history.ts",
+    "db:check:migrations": "tsx scripts/check-migrations.ts",
     "db:seed": "tsx scripts/seed-catalog.ts",
     "sources:sync:minvivienda": "tsx scripts/sync-minvivienda.ts",
     "sources:sync:inder": "tsx scripts/sync-inder.ts",

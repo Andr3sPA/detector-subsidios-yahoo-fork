@@ -527,3 +527,7 @@
 ## Operación · Comprobación del historial antes de desplegar
 
 - `npm run db:check:history` comprueba las cuatro tablas de historial y su permiso de lectura en una solicitud a la base configurada para la aplicación. El resultado identifica cada tabla por su migración.
+
+## Operación · Estado de las migraciones de Drizzle
+
+- `npm run db:check:migrations` compara el diario del repositorio con las migraciones registradas en la conexión que usa `db:migrate`. Distingue las pendientes de las ausencias anteriores a la última marca registrada.
