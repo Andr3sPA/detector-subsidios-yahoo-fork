@@ -8,6 +8,15 @@ Para preparar una base Neon nueva, configura `DATABASE_URL` localmente, ejecuta 
 
 Para una prueba pública, revisa que la portada, el filtro de inscripciones abiertas, una ficha, el calendario y el asistente carguen correctamente. Usa los paneles de consumo de Vercel y Neon para evaluar la prueba.
 
+### Verificación local antes del despliegue
+
+1. Configura `DATABASE_URL` para la base que usará la aplicación. Si usas `DATABASE_URL_UNPOOLED`, comprueba en Neon que corresponde a la misma rama y base.
+2. Ejecuta `npm run db:check:deploy`. Primero revisa el registro de Drizzle con la conexión de migración. Si pasa, comprueba el permiso de lectura de las cuatro tablas de historial con la conexión de la aplicación.
+3. Si el registro indica migraciones pendientes, aplica `npm run db:migrate` a la base elegida y repite la comprobación. Si indica una ausencia anterior a la última migración registrada, revisa esa discrepancia antes de migrar.
+4. Ejecuta `npm run build` y prueba el directorio, una ficha y el calendario con el entorno del despliegue.
+
+El comando de verificación es de solo lectura. Puedes ejecutar `npm run db:check:history` por separado para diagnosticar las tablas aunque el registro de migraciones todavía tenga pendientes.
+
 ## Cuotas y operación prevista
 
 Valores consultados el 25 de noviembre de 2026. Reconfirmar en la cuenta antes de activar sincronización y despliegue.

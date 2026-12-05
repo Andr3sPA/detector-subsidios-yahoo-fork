@@ -536,3 +536,7 @@
 
 - La prueba de PostgreSQL aislado usa el migrador de Drizzle para partir de `0006` con una convocatoria previa, aplicar las migraciones pendientes y repetir el comando. Comprueba el registro, la línea base del historial y la ausencia de duplicados.
 - El ensayo detectó sentencias agrupadas en `0014` y `0015`. Se añadieron los separadores de Drizzle entre las sentencias existentes.
+
+## Operación · Verificación local antes de desplegar
+
+- `npm run db:check:deploy` revisa primero el registro de Drizzle y, si está al día, verifica la lectura del historial desde la conexión de la aplicación.

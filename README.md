@@ -23,6 +23,8 @@ Antes de desplegar, ejecuta `npm run db:check:history` con la conexión que usar
 
 `npm run db:check:migrations` compara las marcas de tiempo del repositorio con el registro de Drizzle. Usa la misma conexión que `db:migrate` y termina con código 1 si falta el registro o alguna migración local. Si falta una anterior a la última registrada, revisa el esquema antes de migrar: Drizzle avanza desde esa última marca. El diagnóstico consulta el registro sin modificarlo.
 
+`npm run db:check:deploy` reúne ambas comprobaciones en el orden que describe la [guía de despliegue](docs/DEPLOYMENT.md#verificación-local-antes-del-despliegue).
+
 Después de migrar una base Neon nueva, ejecuta `npm run db:seed` para cargar las ediciones verificadas que faltan. El comando se puede reintentar si se interrumpe. Usa la conexión configurada en `DATABASE_URL` y conserva las ediciones existentes.
 
 Ejecuta `npm run sources:verify` para comprobar los destinos registrados en Fuentes oficiales y los enlaces de evidencia pública. El verificador usa hosts exactos, no sigue redirecciones, acepta HTML y solo acepta PDF cuando el registro lo declara. La interfaz muestra el dominio y advierte que no se confirma en tiempo real la disponibilidad ni las redirecciones. Las fechas de inscripción se comprueban con evidencia de cada convocatoria.
