@@ -171,7 +171,7 @@ test("la sección de fuentes dirige a las entidades responsables", async ({ page
   await expect(page.getByRole("link", { name: "Renta Joven" })).toHaveAttribute(
     "href", "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/",
   );
-  await expect(page.getByRole("link", { name: "Fondo Emprender" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Fondo Emprender", exact: true })).toHaveAttribute(
     "href", "https://www.sena.edu.co/empleabilidad/fondo-emprender",
   );
 });

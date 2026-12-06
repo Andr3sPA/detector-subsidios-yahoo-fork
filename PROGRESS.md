@@ -7,7 +7,7 @@
 - ICETEX 2027-1 se incorpora como seis fichas manuales con fechas y estados observados en páginas oficiales; no se ejecutan consultas automáticas ni se infiere cierre anticipado. La revisión de fuentes S05 queda limitada a este snapshot.
 - F5.1 sigue EN PROGRESO: se añadieron ediciones ICETEX verificadas, pero la detección automática de nuevas ediciones y transiciones de estado sigue pendiente. F6.1 continúa PENDIENTE y no se materializan códigos DIVIPOLA sin licencia verificable.
 - F7.2 está COMPLETADO: los 15 destinos públicos registrados respondieron HTTP 200 y no se siguieron redirecciones.
-- Validación del incremento ICETEX: 97 pruebas unitarias, ESLint, TypeScript, build y verificación de fuentes (15/15) pasaron. E2E: 30/32; los dos fallos son las variantes escritorio/móvil de una aserción de Fondo Emprender cuyo nombre parcial coincide con cinco enlaces.
+- Validación del incremento ICETEX: 97 pruebas unitarias, ESLint, TypeScript, build y verificación de fuentes (15/15) pasaron. E2E: 32/32; la aserción de Fondo Emprender usa el nombre accesible exacto para distinguir el enlace institucional de cuatro enlaces a convocatorias.
 
 ## 25 de noviembre de 2026 · Fase 0
 
@@ -578,4 +578,4 @@
 - Se añadieron seis registros separados por línea/plan, todos identificados como edición 2027-1. El calendario oficial actualizado el 4 de diciembre publica apertura el 3 de noviembre; cinco líneas del Plan Flexible cierran el 19 de febrero de 2027 y Formación en Medicina cierra el 20 de noviembre de 2026.
 - La página del Plan Flexible mostraba convocatoria abierta y la del Plan Progresivo informaba que no estaba disponible en la revisión del 6 de diciembre. Las fichas enlazan ambas fuentes, muestran esa observación fechada y advierten que los formularios pueden cerrar antes por disponibilidad; no se infiere un cierre anticipado.
 - La lectura fue manual y autorizada por el usuario; se conservan solo hechos estructurados, nombres de línea y citas. No se programó scraping, no se copiaron imágenes o descripciones extensas y no se migró Neon ni se desplegó. La validez del estado requiere una nueva revisión de la fuente antes de postular.
-- La validación final pasó: 97 pruebas unitarias, ESLint, TypeScript, build y los 15 enlaces públicos (HTTP 200). E2E: 30/32; las dos variantes escritorio/móvil de la aserción de Fondo Emprender fallan porque su nombre parcial coincide con cinco enlaces.
+- La validación final pasó: 97 pruebas unitarias, ESLint, TypeScript, build y los 15 enlaces públicos (HTTP 200). E2E: 32/32 tras ajustar la aserción de Fondo Emprender para seleccionar el enlace institucional por su nombre exacto.
