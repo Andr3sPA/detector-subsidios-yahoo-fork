@@ -1,11 +1,13 @@
 # Progreso
 
-## Estado actual · 2 de diciembre de 2026
+## Estado actual · 6 de diciembre de 2026
 
 - F2.2 está COMPLETADO dentro del alcance estricto de SUIT y MinVivienda S08; las fuentes S02-S07 no se incorporan. La observación de INDER está programada como historial de actividad separado, no como oferta del catálogo de beneficios.
 - Sapiencia fue evaluada, pero no se halló permiso/licencia para extracción, almacenamiento/versionado y redistribución; no se habilita scraping ni sincronización.
-- F5.1 sigue EN PROGRESO porque ninguna fuente admitida reúne ID estable de edición, licencia/permisos y evidencia oficial de apertura. F6.1 sigue PENDIENTE: los códigos DIVIPOLA y decisiones territoriales están documentados, pero depende de completar F5.1 y no se materializan códigos sin licencia verificable.
-- F7.2 está COMPLETADO: los 12 destinos públicos registrados fueron verificados y no se siguen redirecciones.
+- ICETEX 2027-1 se incorpora como seis fichas manuales con fechas y estados observados en páginas oficiales; no se ejecutan consultas automáticas ni se infiere cierre anticipado. La revisión de fuentes S05 queda limitada a este snapshot.
+- F5.1 sigue EN PROGRESO: se añadieron ediciones ICETEX verificadas, pero la detección automática de nuevas ediciones y transiciones de estado sigue pendiente. F6.1 continúa PENDIENTE y no se materializan códigos DIVIPOLA sin licencia verificable.
+- F7.2 está COMPLETADO: los 15 destinos públicos registrados respondieron HTTP 200 y no se siguieron redirecciones.
+- Validación del incremento ICETEX: 97 pruebas unitarias, ESLint, TypeScript, build y verificación de fuentes (15/15) pasaron. E2E: 32/32; la aserción de Fondo Emprender usa el nombre accesible exacto para distinguir el enlace institucional de cuatro enlaces a convocatorias.
 
 ## 25 de noviembre de 2026 · Fase 0
 
@@ -570,3 +572,10 @@
 ## Calendario · Filtros aplicados
 
 - La agenda muestra los filtros activos y permite quitar cada uno conservando el mes y los demás filtros. Los enlaces tienen la precarga desactivada.
+
+## F5.1 · Edición ICETEX de pregrado 2027-1 · 6 de diciembre de 2026
+
+- Se añadieron seis registros separados por línea/plan, todos identificados como edición 2027-1. El calendario oficial actualizado el 4 de diciembre publica apertura el 3 de noviembre; cinco líneas del Plan Flexible cierran el 19 de febrero de 2027 y Formación en Medicina cierra el 20 de noviembre de 2026.
+- La página del Plan Flexible mostraba convocatoria abierta y la del Plan Progresivo informaba que no estaba disponible en la revisión del 6 de diciembre. Las fichas enlazan ambas fuentes, muestran esa observación fechada y advierten que los formularios pueden cerrar antes por disponibilidad; no se infiere un cierre anticipado.
+- La lectura fue manual y autorizada por el usuario; se conservan solo hechos estructurados, nombres de línea y citas. No se programó scraping, no se copiaron imágenes o descripciones extensas y no se migró Neon ni se desplegó. La validez del estado requiere una nueva revisión de la fuente antes de postular.
+- La validación final pasó: 97 pruebas unitarias, ESLint, TypeScript, build y los 15 enlaces públicos (HTTP 200). E2E: 32/32 tras ajustar la aserción de Fondo Emprender para seleccionar el enlace institucional por su nombre exacto.

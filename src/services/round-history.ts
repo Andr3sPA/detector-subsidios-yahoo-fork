@@ -54,7 +54,7 @@ export function describeRoundHistory(versions: readonly RoundVersion[]): RoundHi
     const changes = [
       changed("Apertura", opening(previous), opening(version)),
       changed("Cierre", closing(previous), closing(version)),
-      changed("Fecha de publicación", calendarDate(previous.publishedOn), calendarDate(version.publishedOn)),
+      changed("Publicación o actualización oficial", calendarDate(previous.publishedOn), calendarDate(version.publishedOn)),
       changed("Tipo de beneficio", benefit(previous), benefit(version)),
     ].filter((change): change is VersionChange => change !== null);
     return { version, initial: false, changes };

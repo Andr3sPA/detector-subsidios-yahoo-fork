@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { getRoundStatus } from "../../src/repositories/program-rounds";
+import { icetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
 import { readDirectoryFilters } from "../../src/services/directory-filters";
 import { findRoundFacts, findRoundsByAudience, matchesCoverage } from "../../src/services/round-facts";
 
@@ -72,4 +73,31 @@ it("no inventa una hora para cierres publicados solo con fecha", () => {
   expect(getRoundStatus(daily, new Date("2026-06-11T04:59:59Z"))).toBe("open");
   expect(getRoundStatus(daily, new Date("2026-06-11T05:00:00Z"))).toBe("closing_day");
   expect(getRoundStatus(daily, new Date("2026-06-12T05:00:00Z"))).toBe("closed");
+});
+
+it("registra separadamente las seis líneas ICETEX con fechas publicadas de la edición 2027-1", () => {
+  expect(icetexUndergrad2027Rounds).toHaveLength(6);
+  expect(new Set(icetexUndergrad2027Rounds.map(({ programId }) => programId)).size).toBe(6);
+  expect(icetexUndergrad2027Rounds.every(({ edition }) => edition === "2027-1")).toBe(true);
+
+  const flexibleLines = icetexUndergrad2027Rounds.filter(({ endsOn }) => endsOn === "2027-02-19");
+  expect(flexibleLines).toHaveLength(5);
+  expect(flexibleLines.every(({ startsOn, publishedOn }) =>
+    startsOn === "2026-11-03" && publishedOn === "2026-12-04")).toBe(true);
+
+  const medicine = icetexUndergrad2027Rounds.find(({ line }) => line === "Plan Formación en Medicina");
+  if (!medicine) throw new Error("Falta la edición de Formación en Medicina.");
+  expect(medicine).toMatchObject({ startsOn: "2026-11-03", endsOn: "2026-11-20" });
+  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusNote)
+    .toContain("puede cerrar antes");
+  expect(findRoundFacts("icetex-pregrado-formacion-medicina", "2027-1")?.officialStatusNote)
+    .toContain("no disponible");
+  expect(getRoundStatus(
+    { opensOn: flexibleLines[0].startsOn, closesOn: flexibleLines[0].endsOn, closesAt: null },
+    new Date("2026-12-06T17:00:00Z"),
+  )).toBe("open");
+  expect(getRoundStatus(
+    { opensOn: medicine.startsOn, closesOn: medicine.endsOn, closesAt: null },
+    new Date("2026-12-06T17:00:00Z"),
+  )).toBe("closed");
 });

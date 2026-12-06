@@ -13,6 +13,7 @@ import {
   programRoundVersions,
 } from "../../src/db/schema";
 import { saveOfficialRound } from "../../src/repositories/official-round";
+import { saveIcetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
 
 it("upgrades a catalog at migration 0006 and records only verified round changes", async () => {
   const tempRoot = resolve(tmpdir());
@@ -205,6 +206,28 @@ it("upgrades a catalog at migration 0006 and records only verified round changes
       ...round,
       coverage: ["bogota", "bogota"],
     })).rejects.toThrow("La cobertura debe contener territorios únicos.");
+
+    await saveIcetexUndergrad2027Rounds(db, new Date("2026-12-06T09:08:03-05:00"), "insert");
+    const icetexRounds = await postgres.query<{
+      slug: string;
+      edition: string;
+      opens_on: string;
+      closes_on: string;
+    }>(`
+      SELECT programs.slug, program_rounds.edition, program_rounds.opens_on::text, program_rounds.closes_on::text
+      FROM program_rounds
+      INNER JOIN programs ON programs.id = program_rounds.program_id
+      WHERE programs.slug LIKE 'icetex-pregrado-%'
+      ORDER BY programs.slug
+    `);
+    expect(icetexRounds.rows).toHaveLength(6);
+    expect(icetexRounds.rows).toContainEqual({
+      slug: "icetex-pregrado-formacion-medicina",
+      edition: "2027-1",
+      opens_on: "2026-11-03",
+      closes_on: "2026-11-20",
+    });
+    expect(icetexRounds.rows.filter(({ closes_on }) => closes_on === "2027-02-19")).toHaveLength(5);
   } finally {
     await postgres.close();
     if (dirname(resolve(baselineFolder)) === tempRoot) await rm(baselineFolder, { recursive: true });
