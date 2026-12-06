@@ -18,6 +18,8 @@ Para una prueba pública, revisa que la portada, el filtro de inscripciones abie
 
 Después de aplicar las migraciones de historial, ejecuta `npm run app:check -- http://localhost:3000 --require-history` para exigir también que esa ficha muestre la sección de historial público. Una sección sin versiones supera la comprobación.
 
+El diagnóstico también abre el directorio filtrado por «Abiertas o con cierre hoy». Comprueba que el filtro aparezca aplicado y que el directorio esté disponible, incluso cuando no haya convocatorias abiertas.
+
 El comando de verificación es de solo lectura. Puedes ejecutar `npm run db:check:history -- --include-catalog` por separado aunque el registro de migraciones todavía tenga pendientes. Si las tablas del catálogo son legibles, usa la lectura pública de convocatorias para buscar un resultado publicado hasta hoy en Colombia, con su programa, entidad y fuente.
 
 ## Cuotas y operación prevista
