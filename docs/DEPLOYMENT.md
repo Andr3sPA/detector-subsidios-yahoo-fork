@@ -16,6 +16,8 @@ Para una prueba pública, revisa que la portada, el filtro de inscripciones abie
 4. Ejecuta `npm run build` y prueba el directorio, una ficha y el calendario con el entorno del despliegue.
 5. Con la aplicación en ejecución, usa `npm run app:check -- http://localhost:3000` o pasa el origen público de Vercel. Comprueba el inicio, el directorio, el calendario, el asistente y la primera ficha enlazada por el directorio. El comando informa si el catálogo no ofrece fichas o si alguna ruta devuelve un aviso de datos indisponibles. Comprueba que la ficha muestre el enlace HTTPS a su fuente oficial. Usa la URL final del despliegue para evitar redirecciones.
 
+Después de aplicar las migraciones de historial, ejecuta `npm run app:check -- http://localhost:3000 --require-history` para exigir también que esa ficha muestre la sección de historial público. Una sección sin versiones supera la comprobación.
+
 El comando de verificación es de solo lectura. Puedes ejecutar `npm run db:check:history -- --include-catalog` por separado aunque el registro de migraciones todavía tenga pendientes. Si las tablas del catálogo son legibles, usa la lectura pública de convocatorias para buscar un resultado publicado hasta hoy en Colombia, con su programa, entidad y fuente.
 
 ## Cuotas y operación prevista
