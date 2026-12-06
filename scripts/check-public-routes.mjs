@@ -5,6 +5,12 @@ const routes = [
   ["/asistente", "Asistente de beneficios"],
 ];
 
+function hasOfficialSourceLink(html) {
+  const href = html.match(/<a\b[^>]*\bhref="([^"]+)"[^>]*>Ver fuente oficial<\/a>/)?.[1];
+  const url = URL.parse(href ?? "");
+  return url?.protocol === "https:" && !url.username && !url.password && !url.port;
+}
+
 function readOrigin(value) {
   const url = URL.parse(value ?? "");
   if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password
@@ -33,6 +39,9 @@ if (!origin) {
         throw new Error("título inesperado");
       }
       if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
+      if (title === "Ficha de convocatoria" && !hasOfficialSourceLink(html)) {
+        throw new Error("la ficha no muestra un enlace HTTPS a su fuente oficial");
+      }
       if (path === "/beneficios") {
         const detail = html.match(/href="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/i)?.[1];
         if (detail && new URL(detail, origin).pathname === detail) {
