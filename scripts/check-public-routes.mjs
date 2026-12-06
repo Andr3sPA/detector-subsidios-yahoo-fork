@@ -19,6 +19,7 @@ function readOrigin(value) {
 }
 
 const origin = readOrigin(process.argv[2]);
+const requireHistory = process.argv.slice(3).includes("--require-history");
 if (!origin) {
   console.error("Indica el origen de la aplicación. Ejemplo: npm run app:check -- http://localhost:3000");
   process.exitCode = 1;
@@ -39,8 +40,11 @@ if (!origin) {
         throw new Error("título inesperado");
       }
       if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
-      if (title === "Ficha de convocatoria" && !hasOfficialSourceLink(html)) {
-        throw new Error("la ficha no muestra un enlace HTTPS a su fuente oficial");
+      if (title === "Ficha de convocatoria") {
+        if (!hasOfficialSourceLink(html)) throw new Error("la ficha no muestra un enlace HTTPS a su fuente oficial");
+        if (requireHistory && !html.includes('id="round-history-heading"')) {
+          throw new Error("la ficha no muestra la sección de historial público");
+        }
       }
       if (path === "/beneficios") {
         const detail = html.match(/href="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/i)?.[1];
