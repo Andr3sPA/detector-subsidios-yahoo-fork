@@ -10,6 +10,7 @@ const officialHosts = new Set([
   "www.fondoemprender.com",
   "devx.meta.gov.co",
   "sapiencia.gov.co",
+  "web.icetex.gov.co",
 ]);
 const fallbackHosts = new Set(["vivienda.meta.gov.co", "devx.meta.gov.co"]);
 const allowedContentTypes = new Set(["text/html", "application/pdf"]);

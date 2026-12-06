@@ -30,11 +30,12 @@ it("mantiene cada enlace publicado en Fuentes dentro del allowlist del verificad
     "../../src/repositories/sena-pilot.ts",
     "../../src/repositories/meta-housing.ts",
     "../../src/repositories/sapiencia-pilot.ts",
+    "../../src/repositories/icetex-pilot.ts",
     "../../src/services/round-facts.ts",
   ];
   for (const file of publicLinkFiles) {
     const sourceText = await readFile(new URL(file, import.meta.url), "utf8");
-    for (const [, url] of sourceText.matchAll(/\b(?:sourceUrl|applicationUrl):\s*"([^"]+)"/g)) {
+    for (const [, url] of sourceText.matchAll(/\b(?:sourceUrl|applicationUrl|officialStatusSourceUrl):\s*"([^"]+)"/g)) {
       expect(registryUrls.has(url), `Missing UI destination from registry: ${url}`).toBe(true);
     }
   }
@@ -83,6 +84,9 @@ it("admite únicamente los hosts oficiales registrados de forma exacta", async (
     "https://www.fondoemprender.com/SitePages/convocatoria.aspx",
     "https://devx.meta.gov.co/media/resolucion.pdf",
     "https://sapiencia.gov.co/convocatoria/",
+    "https://web.icetex.gov.co/calendario-de-pregrado",
+    "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+    "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40",
   ];
 
   for (const url of admitted) {

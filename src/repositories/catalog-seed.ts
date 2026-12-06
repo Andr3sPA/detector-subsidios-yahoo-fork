@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { connectDatabase } from "../db";
 import { programRounds, programs } from "../db/schema";
 import { saveAteneaTrainingRound } from "./atenea-pilot";
+import { icetexUndergrad2027Rounds, saveIcetexUndergrad2027Rounds } from "./icetex-pilot";
 import { saveMetaHousingRound } from "./meta-housing";
 import { saveSapienciaPilot } from "./sapiencia-pilot";
 import {
@@ -22,6 +23,9 @@ export async function seedCatalog(db: Pick<ReturnType<typeof connectDatabase>, "
     ["fondo-emprender-sena", "168 · Volver a Crecer", () => saveSenaVolverACrecerRound(db, new Date("2026-11-27T19:35:47-05:00"), "insert")],
     ["talento-capital-formacion", "10.1", () => saveAteneaTrainingRound(db, new Date("2026-11-28T00:31:34-05:00"), "insert")],
     ["mi-casa-segura-meta", "2026-2", () => saveMetaHousingRound(db, new Date("2026-11-28T09:00:39-05:00"), "insert")],
+    ...icetexUndergrad2027Rounds.map((round) => [round.programId, round.edition, () => saveIcetexUndergrad2027Rounds(
+      db, new Date("2026-12-06T09:08:03-05:00"), "insert", round.programId,
+    )] as const),
   ] as const;
 
   let attempted = 0;

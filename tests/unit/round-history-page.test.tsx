@@ -202,3 +202,36 @@ it("shows an explicit empty history state without fabricating past changes", asy
   expect(html).toContain("No hay montos ni recursos verificados versionados para esta edición.");
   expect(html).toContain("No hay requisitos oficiales versionados para esta edición.");
 });
+
+it("shows the official ICETEX status note without linking to an unavailable assistant", async () => {
+  vi.stubEnv("DATABASE_URL", "test-database");
+  vi.mocked(selectProgramRound).mockResolvedValue([{
+    programSlug: "icetex-pregrado-talento-stem",
+    programName: "Crédito educativo de pregrado · Plan Talento STEM",
+    entityName: "ICETEX",
+    edition: "2027-1",
+    opensOn: "2026-11-03",
+    opensAt: null,
+    closesAt: null,
+    closesOn: "2027-02-19",
+    publishedOn: "2026-12-04",
+    benefitType: "financing",
+    sourceUrl: "https://web.icetex.gov.co/calendario-de-pregrado",
+    lastVerifiedAt: new Date("2026-12-06T14:08:03Z"),
+  }]);
+  vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundRequirementHistory).mockResolvedValue([]);
+
+  const html = renderToStaticMarkup(await Page({
+    params: Promise.resolve({
+      programa: "icetex-pregrado-talento-stem",
+      edicion: "2027-1",
+    }),
+  }));
+  expect(html).toContain("Estado informado por la entidad");
+  expect(html).toContain("https://web.icetex.gov.co/es/-/tu-pagas-el-30");
+  expect(html).toContain("Publicación o actualización oficial");
+  expect(html).not.toContain("Revisar requisitos en el asistente");
+});

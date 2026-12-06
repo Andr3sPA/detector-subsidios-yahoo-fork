@@ -31,6 +31,8 @@ type RoundFacts = {
   financing?: string;
   applicationUrl?: string;
   steps?: readonly string[];
+  officialStatusNote?: string;
+  officialStatusSourceUrl?: string;
 };
 
 export type OfficialRequirement = {
@@ -166,6 +168,54 @@ export const roundFacts: readonly RoundFacts[] = [
       "Completar la orientación y estructurar el proyecto con el acompañamiento señalado por el SENA.",
       "Consultar en las bases oficiales las condiciones de acreditación y postulación de la modalidad correspondiente.",
     ],
+  },
+  ...[
+    {
+      programSlug: "icetex-pregrado-talento-stem",
+      edition: "2027-1",
+      summary: "Crédito educativo de pregrado 2027-1 del Plan Flexible 30%.",
+      audience: "Programas de pregrado en ingeniería, arquitectura, urbanismo, matemáticas o ciencias naturales.",
+    },
+    {
+      programSlug: "icetex-pregrado-ciencias-salud",
+      edition: "2027-1",
+      summary: "Crédito educativo de pregrado 2027-1 del Plan Flexible 30%.",
+      audience: "Programas de pregrado asociados con ciencias de la salud; medicina está excluida.",
+    },
+    {
+      programSlug: "icetex-pregrado-impulso-desarrollo",
+      edition: "2027-1",
+      summary: "Crédito educativo de pregrado 2027-1 del Plan Flexible 30%.",
+      audience: "Programas de pregrado en agronomía, veterinaria, economía, administración o contaduría.",
+    },
+    {
+      programSlug: "icetex-pregrado-ciencias-sociales-educacion",
+      edition: "2027-1",
+      summary: "Crédito educativo de pregrado 2027-1 del Plan Flexible 30%.",
+      audience: "Programas de pregrado en Bellas Artes, Ciencias de la Educación, Ciencias Sociales o Humanas.",
+    },
+    {
+      programSlug: "icetex-pregrado-ies-publicas",
+      edition: "2027-1",
+      summary: "Crédito educativo de pregrado 2027-1 del Plan Flexible 30%.",
+      audience: "Sostenimiento para estudiantes de instituciones públicas; la fuente publica un límite de 5 SMLMV.",
+    },
+  ].map((round) => ({
+    ...round,
+    topic: "educacion" as const,
+    territories: ["nacional"] as const,
+    officialStatusNote: "El Plan Flexible figuraba como convocatoria abierta en la consulta del 6 de diciembre de 2026. El ICETEX advierte que el formulario puede cerrar antes por disponibilidad de recursos; verifica el estado oficial antes de postular.",
+    officialStatusSourceUrl: "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+  })),
+  {
+    programSlug: "icetex-pregrado-formacion-medicina",
+    edition: "2027-1",
+    topic: "educacion",
+    territories: ["nacional"],
+    summary: "Crédito educativo de pregrado 2027-1 para Formación en Medicina, modalidad de sostenimiento.",
+    audience: "Programas de pregrado en Medicina en Colombia, modalidad de sostenimiento.",
+    officialStatusNote: "El calendario fija el cierre de formularios para el 20 de noviembre de 2026 y limita esta línea a sostenimiento. La página del Plan Progresivo la indicaba como no disponible en la consulta del 6 de diciembre de 2026.",
+    officialStatusSourceUrl: "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40",
   },
 ];
 
