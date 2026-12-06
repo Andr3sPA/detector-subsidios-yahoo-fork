@@ -1,6 +1,11 @@
+const directoryTitle = "Directorio de beneficios";
+const directoryUnavailable = "El directorio no está disponible en este momento.";
+const acceptingPath = "/beneficios?estado=accepting";
+
 const routes = [
   ["/", "Detector de Subsidios Colombia"],
-  ["/beneficios", "Directorio de beneficios", "El directorio no está disponible en este momento."],
+  ["/beneficios", directoryTitle, directoryUnavailable],
+  [acceptingPath, directoryTitle, directoryUnavailable],
   ["/calendario", "Calendario de oportunidades", "El calendario no está disponible en este momento."],
   ["/asistente", "Asistente de beneficios"],
 ];
@@ -40,6 +45,9 @@ if (!origin) {
         throw new Error("título inesperado");
       }
       if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
+      if (path === acceptingPath && !html.includes('aria-label="Quitar filtro: Abiertas o con cierre hoy"')) {
+        throw new Error("el directorio no muestra el filtro de inscripciones aplicado");
+      }
       if (title === "Ficha de convocatoria") {
         if (!hasOfficialSourceLink(html)) throw new Error("la ficha no muestra un enlace HTTPS a su fuente oficial");
         if (requireHistory && !html.includes('id="round-history-heading"')) {

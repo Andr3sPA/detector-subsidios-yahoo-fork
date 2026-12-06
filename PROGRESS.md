@@ -565,3 +565,4 @@
 - La comprobación abre además la primera ficha enlazada por el directorio, dentro del mismo origen. Detecta tanto el aviso de ficha indisponible como la ausencia de fichas para comprobar.
 - El diagnóstico comprueba que la ficha muestre un enlace HTTPS a su fuente oficial. Solo lee el HTML de la aplicación.
 - La opción `--require-history` exige que la ficha muestre la sección de historial. Sirve para verificar el despliegue una vez migrada la base.
+- Se comprueba el filtro público de inscripciones. El diagnóstico admite una lista vacía si el filtro aparece aplicado y el directorio responde correctamente.
