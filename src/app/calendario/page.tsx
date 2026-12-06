@@ -16,7 +16,12 @@ export default async function Page({ searchParams }: {
   const month = readCalendarMonth(params.mes, now);
   const kind = params.evento === "opening" || params.evento === "closing" ? params.evento : undefined;
   const filters: CalendarFilters = { ...readRoundScope(params), kind };
-  const filtered = Boolean(filters.topic || filters.territory || filters.kind);
+  const activeFilters = [
+    ["topic", filters.topic && topicLabels[filters.topic]],
+    ["territory", filters.territory && territoryLabels[filters.territory]],
+    ["kind", kind && (kind === "opening" ? "Aperturas" : "Cierres")],
+  ] as const;
+  const filtered = activeFilters.some(([, label]) => Boolean(label));
   const currentMonth = readCalendarMonth(undefined, now);
   const calendar = await loadCalendar(month, now, filters);
   const days = calendar.kind === "ready" ? groupCalendarDays(calendar.events) : [];
@@ -63,6 +68,22 @@ export default async function Page({ searchParams }: {
           {filtered && <Link href={calendarHref(month)} prefetch={false} className="underline">Limpiar filtros</Link>}
         </div>
       </form>
+      {filtered && (
+        <ul aria-label="Filtros aplicados" className="mb-4 flex flex-wrap gap-2">
+          {activeFilters.map(([field, label]) => label && (
+            <li key={field}>
+              <Link
+                href={calendarHref(month, { ...filters, [field]: undefined })}
+                prefetch={false}
+                aria-label={`Quitar filtro: ${label}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-1 text-sm font-semibold text-[var(--green)]"
+              >
+                {label} <span aria-hidden="true">×</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {calendar.kind === "unavailable" && <p className="directory-notice">El calendario no está disponible en este momento.</p>}
       {calendar.kind === "ready" && (days.length === 0 ? (
         <p className="directory-notice">{filtered ? "No hay fechas para estos filtros en este mes." : "Aún no hay fechas verificadas para este mes."}</p>

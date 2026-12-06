@@ -566,3 +566,7 @@
 - El diagnóstico comprueba que la ficha muestre un enlace HTTPS a su fuente oficial. Solo lee el HTML de la aplicación.
 - La opción `--require-history` exige que la ficha muestre la sección de historial. Sirve para verificar el despliegue una vez migrada la base.
 - Se comprueba el filtro público de inscripciones. El diagnóstico admite una lista vacía si el filtro aparece aplicado y el directorio responde correctamente.
+
+## Calendario · Filtros aplicados
+
+- La agenda muestra los filtros activos y permite quitar cada uno conservando el mes y los demás filtros. Los enlaces tienen la precarga desactivada.
