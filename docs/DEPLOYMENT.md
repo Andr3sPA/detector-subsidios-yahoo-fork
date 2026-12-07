@@ -4,7 +4,7 @@
 
 La versión pública actual usa `DATABASE_URL` como única variable de aplicación obligatoria para mostrar las convocatorias. Configúrala en el entorno de Vercel que vayas a probar. La portada y el asistente se generan durante la compilación. El directorio, las fichas y el calendario consultan Neon durante la navegación.
 
-Para preparar una base Neon nueva, configura `DATABASE_URL` localmente, ejecuta `npm run db:migrate` y luego `npm run db:seed`. Si usas la base que ya contiene el catálogo, verifica primero su estado. La carga inicial agrega las ediciones faltantes, guarda las observaciones manuales oficiales si la migración 0017 está aplicada y deja las ediciones y observaciones existentes como están. Las fechas de verificación corresponden a la revisión registrada de cada fuente.
+Para preparar una base Neon nueva, configura `DATABASE_URL` localmente, ejecuta `npm run db:migrate` y luego `npm run db:seed`. Si usas la base que ya contiene el catálogo, verifica primero su estado. La carga inicial agrega las ediciones faltantes, guarda las observaciones manuales oficiales si la migración 0017 está aplicada y deja las ediciones y observaciones existentes como están. Las fechas de verificación corresponden a la revisión registrada de cada fuente. El workflow restringido de revisión manual requiere además las migraciones 0016 y 0018; esta tarea no las aplica en Neon ni ejecuta el workflow.
 
 Para una prueba pública, revisa que la portada, el filtro de inscripciones abiertas, una ficha, el calendario y el asistente carguen correctamente. Usa los paneles de consumo de Vercel y Neon para evaluar la prueba.
 

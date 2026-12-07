@@ -36,6 +36,7 @@ export default async function Page() {
           {queue.reviews.map((review) => (
             <li key={review.sourceKey} className="grid gap-2 py-4">
               <h2 className="text-xl font-semibold">{review.name}</h2>
+              <p className="font-mono text-sm">ID de dataset: {review.sourceKey}</p>
               <p>
                 Última consulta: {localDateTime(review.observedAt)}
                 {" · "}HTTP {review.httpStatus ?? "sin respuesta"}
@@ -50,6 +51,14 @@ export default async function Page() {
       )}
       <p className="mt-4 text-base">
         Esta página no permite cerrar señales ni modificar el catálogo. Verifica los metadatos en el dataset original antes de proponer cualquier cambio.
+        {" "}Para registrar una decisión con el permiso de escritura del repositorio, usa el{" "}
+        <a
+          href="https://github.com/Andr3sPA/detector_subsidios/actions/workflows/source-sync.yml"
+          className="font-semibold text-[var(--green)] underline underline-offset-4"
+        >
+          workflow restringido de revisión en GitHub Actions
+        </a>
+        .
       </p>
     </SectionPage>
   );

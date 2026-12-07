@@ -161,3 +161,94 @@ export async function listPendingSourceMonitorReviews(
 
   return { kind: "ready", reviews };
 }
+
+export type SourceMonitorReviewDecision = "no_catalog_change" | "follow_up_required";
+
+export async function recordSourceMonitorReview(
+  db: SqlExecutor,
+  input: {
+    sourceKey: string;
+    decision: string;
+    note: string;
+    reviewedBy: string;
+    workflowRunId: string;
+  },
+): Promise<{
+  id: number;
+  sourceKey: string;
+  decision: SourceMonitorReviewDecision;
+  alreadyRecorded: boolean;
+}> {
+  const target = sourceMonitorTargets.find(({ sourceKey }) => sourceKey === input.sourceKey);
+  if (!target) throw new Error("La fuente no pertenece a la lista aprobada para revisión.");
+  if (input.decision !== "no_catalog_change" && input.decision !== "follow_up_required") {
+    throw new Error("La decisión de revisión no es válida.");
+  }
+  const note = input.note.trim();
+  if (!note || note.length > 500 || /[\r\n]/.test(note)) {
+    throw new Error("La nota de revisión debe ser una línea de entre 1 y 500 caracteres.");
+  }
+  if (!/^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(input.reviewedBy)) {
+    throw new Error("La identidad del revisor no es válida.");
+  }
+  if (!/^\d{1,20}$/.test(input.workflowRunId)) {
+    throw new Error("El identificador de ejecución no es válido.");
+  }
+
+  const [relations] = resultRows(await db.execute(sql`
+    select
+      to_regclass('public.source_monitor_state') as state_relation,
+      to_regclass('public.source_monitor_reviews') as reviews_relation
+  `));
+  if (!relations || relations.state_relation === null || relations.state_relation === undefined) {
+    throw new Error("Aplica la migración 0016 antes de revisar señales técnicas.");
+  }
+  if (relations.reviews_relation === null || relations.reviews_relation === undefined) {
+    throw new Error("Aplica la migración 0018 antes de registrar decisiones de revisión.");
+  }
+
+  const rows = resultRows(await db.execute(sql`
+    with previous_review as (
+      select id, source_key, decision, note, reviewed_by
+      from source_monitor_reviews
+      where workflow_run_id = ${input.workflowRunId}
+    ), pending as (
+      update source_monitor_state
+      set needs_review = ${input.decision === "follow_up_required"}
+      where source_key = ${target.sourceKey}
+        and needs_review = true
+        and not exists (select 1 from previous_review)
+      returning source_key
+    ), recorded as (
+      insert into source_monitor_reviews (
+        source_key, decision, note, reviewed_by, workflow_run_id
+      )
+      select pending.source_key, ${input.decision}, ${note},
+        ${input.reviewedBy}, ${input.workflowRunId}
+      from pending
+      on conflict (workflow_run_id) do nothing
+      returning id, source_key, decision, note, reviewed_by
+    )
+    select id, source_key, decision, note, reviewed_by, false as already_recorded
+    from recorded
+    union all
+    select id, source_key, decision, note, reviewed_by, true as already_recorded
+    from previous_review
+  `));
+  const [row] = rows;
+  if (!row) throw new Error("No existe una señal pendiente para registrar esta revisión.");
+  if (
+    row.source_key !== target.sourceKey
+    || row.decision !== input.decision
+    || row.note !== note
+    || row.reviewed_by !== input.reviewedBy
+  ) {
+    throw new Error("La ejecución ya contiene una revisión distinta.");
+  }
+  return {
+    id: Number(row.id),
+    sourceKey: target.sourceKey,
+    decision: input.decision,
+    alreadyRecorded: row.already_recorded === true,
+  };
+}

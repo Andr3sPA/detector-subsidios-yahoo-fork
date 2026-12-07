@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: Fuente que se sincronizará
+        description: Acción manual de fuente
         required: true
         type: choice
         options:
@@ -18,7 +18,28 @@ on:
           - suit
           - inder
           - monitor
+          - review
         default: both
+      review_source_key:
+        description: ID del dataset pendiente (visible en la cola de revisión)
+        required: false
+        type: choice
+        options:
+          - 48fq-mxnm
+          - h2yr-zfb2
+          - kvs2-zsr7
+      review_decision:
+        description: Resultado de la revisión
+        required: false
+        type: choice
+        options:
+          - no_catalog_change
+          - follow_up_required
+      review_note:
+        description: Nota breve de evidencia (no incluyas datos personales)
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -146,3 +167,36 @@ jobs:
         run: npm run sources:monitor
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  source-review:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.source == 'review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: source-monitor-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check database secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Configure DATABASE_URL in GitHub Actions secrets."
+            exit 1
+          fi
+      - name: Record authorized review
+        run: npm run sources:review
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REVIEW_SOURCE_KEY: ${{ inputs.review_source_key }}
+          REVIEW_DECISION: ${{ inputs.review_decision }}
+          REVIEW_NOTE: ${{ inputs.review_note }}

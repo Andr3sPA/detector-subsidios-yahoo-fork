@@ -192,6 +192,8 @@ test("la sección de fuentes ofrece revisión técnica de solo lectura", async (
   await expect(page.getByText(/Esta vista de solo lectura/)).toBeVisible();
   await expect(page.getByText(/La cola no está disponible en este entorno/)).toBeVisible();
   await expect(page.getByText(/Esta página no permite cerrar señales ni modificar el catálogo/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "workflow restringido de revisión en GitHub Actions" }))
+    .toHaveAttribute("href", "https://github.com/Andr3sPA/detector_subsidios/actions/workflows/source-sync.yml");
 });
 
 test("el directorio conserva y limpia los filtros de búsqueda", async ({ page }) => {
