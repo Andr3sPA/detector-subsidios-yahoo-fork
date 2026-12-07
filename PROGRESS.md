@@ -585,3 +585,10 @@
 
 - Se confirmó con Playwright que el enlace global «Saltar al contenido» actualizaba el fragmento, pero no movía el foco al landmark principal. Se hizo enfocable programáticamente el elemento `<main>` con `tabIndex={-1}` y se añadió una prueba E2E de teclado.
 - Validación: 97 pruebas unitarias, ESLint, TypeScript, build y 34 pruebas E2E desktop/móvil pasaron. No se ejecutaron migraciones, consultas a Neon ni despliegues.
+
+## Fondo Emprender · Snapshot manual 168-2026 · 7 de diciembre de 2026
+
+- Se verificó la ficha oficial de la Convocatoria Focalizada No. 168 «Volver a Crecer»: apertura 27 de octubre, cierre 30 de diciembre a las 6:00 p. m. de Colombia, recursos de $34.140.799.482 y cobertura en Caldas, Chocó, Quindío, Risaralda, Valle del Cauca y Tolima, condicionada a acreditar formalización y afectación por terremoto o incendios forestales.
+- El ID estable `168-2026` identifica la ficha; su estado se muestra como «Abierta según fechas publicadas; verificar fuente» y aclara que no confirma operación del formulario ni descarta cierre anticipado. La ficha consultada no mostraba una adenda visible.
+- Registro exclusivamente manual, autorizado para esta consulta. No se descargó el PDF, no se añadió migración ni se habilitó scraping/polling o automatización general de SENA. F5.1 continúa parcial.
+- Validación: 98 pruebas unitarias, ESLint, TypeScript, build y 34 pruebas E2E desktop/móvil pasaron. No se ejecutaron migraciones, consultas a Neon ni despliegues.

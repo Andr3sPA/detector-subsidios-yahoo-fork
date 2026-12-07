@@ -3,6 +3,20 @@ import { findRoundFacts } from "../services/round-facts";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
 
+export const senaVolverACrecerSnapshot = {
+  stableId: "168-2026",
+  edition: "168 · Volver a Crecer",
+  evidence: programEvidenceSchema.parse({
+    kind: "registration",
+    programId: "fondo-emprender-sena",
+    sourceUrl: "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx",
+    publishedOn: "2026-10-27",
+    startsOn: "2026-10-27",
+    endsOn: "2026-12-30",
+  }),
+  closesAt: "2026-12-30T18:00:00-05:00",
+} as const;
+
 const evidence = programEvidenceSchema.parse({
   kind: "registration",
   programId: "fondo-emprender-sena",
@@ -78,22 +92,14 @@ export async function saveSenaVolverACrecerRound(
   verifiedAt: Date,
   mode: RoundWriteMode = "upsert",
 ) {
-  const evidence = programEvidenceSchema.parse({
-    kind: "registration",
-    programId: "fondo-emprender-sena",
-    sourceUrl: "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx",
-    publishedOn: "2026-10-27",
-    startsOn: "2026-10-27",
-    endsOn: "2026-12-30",
-  });
   await saveOfficialRound(db, verifiedAt, {
-    ...evidence, edition: "168 · Volver a Crecer",
+    ...senaVolverACrecerSnapshot.evidence, edition: senaVolverACrecerSnapshot.edition,
     entitySlug: "sena", entityName: "Servicio Nacional de Aprendizaje",
     entityUrl: "https://www.sena.edu.co/", programName: "Fondo Emprender",
     format: "html", benefitType: "financing",
     coverage: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
     requirements: findRoundFacts("fondo-emprender-sena", "168 · Volver a Crecer")?.requirements,
     financingText: "Presupuesto total de $34.140.799.482 COP. Los montos por proyecto y las condiciones de condonación se detallan en los términos oficiales.",
-    closesAt: `${evidence.endsOn}T18:00:00-05:00`, closesOn: null,
+    closesAt: senaVolverACrecerSnapshot.closesAt, closesOn: null,
   }, mode);
 }

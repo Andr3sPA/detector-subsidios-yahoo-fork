@@ -117,7 +117,7 @@ test("el asistente revisa respuestas opcionales en la página y las borra al cam
 
   const program = page.getByRole("combobox", { name: "Convocatoria", exact: true });
   await program.selectOption({ label: "Fondo Emprender 168 · Volver a Crecer" });
-  await expect(page.getByRole("link", { name: "Ver ficha y requisitos oficiales" })).toHaveAttribute("href", "/beneficios/fondo-emprender-sena/168-volver-a-crecer");
+  await expect(page.getByRole("link", { name: "Ver ficha y requisitos oficiales" })).toHaveAttribute("href", "/beneficios/fondo-emprender-sena/168-2026");
   await program.selectOption({ label: "Talento Capital Formación 10.1" });
   await expect(residency).toHaveValue("");
   await expect(page).toHaveURL(/\/asistente$/);

@@ -23,6 +23,7 @@ type RoundFacts = {
   programSlug: string;
   edition: string;
   routeKey?: string;
+  routeAliases?: readonly string[];
   topic: keyof typeof topicLabels;
   territories: readonly Coverage[];
   summary: string;
@@ -31,6 +32,8 @@ type RoundFacts = {
   financing?: string;
   applicationUrl?: string;
   steps?: readonly string[];
+  statusLabel?: string;
+  statusDisclaimer?: string;
   officialStatusNote?: string;
   officialStatusSourceUrl?: string;
 };
@@ -96,10 +99,12 @@ export const roundFacts: readonly RoundFacts[] = [
   },
   {
     programSlug: "fondo-emprender-sena", edition: "168 · Volver a Crecer",
-    routeKey: "168-volver-a-crecer", topic: "emprendimiento",
+    routeKey: "168-2026", routeAliases: ["168-volver-a-crecer"], topic: "emprendimiento",
     territories: ["caldas", "choco", "quindio", "risaralda", "tolima", "valle-del-cauca"],
     summary: "Capital semilla para fortalecer negocios afectados por el terremoto del 10 de agosto de 2026 o por incendios forestales.",
     audience: "Negocios formalmente constituidos en los departamentos indicados, con afectación acreditada según las bases. Admite postulaciones individuales y asociativas.",
+    statusLabel: "Abierta según fechas publicadas; verificar fuente",
+    statusDisclaimer: "La clasificación se deriva del cronograma publicado y no confirma que el formulario siga operando ni descarta un cierre anticipado.",
     requirements: [
       {
         id: "territorio-negocio",
