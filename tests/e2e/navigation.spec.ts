@@ -139,6 +139,11 @@ test("los enlaces directos del asistente abren la convocatoria correspondiente",
   expect((await page.request.get("/asistente/convocatoria-desconocida")).status()).toBe(404);
 });
 
+test("una ficha devuelve HTTP 500 cuando falta la configuración de base", async ({ request }) => {
+  const response = await request.get("/beneficios/edicion-desconocida/edicion-desconocida");
+  expect(response.status()).toBe(500);
+});
+
 test("el asistente revisa los requisitos básicos de Mi Casa Segura sin enviar respuestas", async ({ page }) => {
   await page.goto("/asistente/mi-casa-segura-2026-2");
   const submissions: string[] = [];
