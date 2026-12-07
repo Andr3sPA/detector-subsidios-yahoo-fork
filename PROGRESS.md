@@ -634,3 +634,9 @@
 - Las tarjetas del directorio ahora muestran la observación manual más reciente por edición, su fecha y un enlace directo a evidencia oficial. El texto la identifica como registro puntual, aclara que no confirma operación del formulario y mantiene separado el estado calculado desde las fechas.
 - La vista reutiliza las observaciones ya verificadas del detalle; no añade fuentes, estados, persistencia, automatización ni migraciones. F5.1 sigue EN PROGRESO.
 - Validación: 115/115 pruebas unitarias, ESLint, TypeScript, build de producción y 36 pruebas E2E desktop/móvil pasaron. No se consultaron ni modificaron bases de datos y no se desplegó.
+
+## F5.1 · Persistencia del historial manual de estado · 7 de diciembre de 2026
+
+- La migración local 0017 agrega `program_round_status_observations`, ligada a cada edición y con fecha observada, estado explícito, nota, evidencia oficial y fecha de registro. La carga valida cada edición y enlace; su clave estable hace que repetir `npm run db:seed` no duplique snapshots.
+- La ficha combina el historial de la base con las citas del repositorio y conserva el fallback si aún falta 0017, sin deshabilitar los otros historiales. No se crean estados, transiciones ni sondeos automáticos; `/fuentes/revision` sigue siendo de solo lectura y las acciones administrativas requieren F8.2.
+- Validación: 116/116 pruebas unitarias, ESLint, TypeScript, build de producción y 36 pruebas E2E desktop/móvil pasaron. La prueba PGlite parte de la migración 0006, aplica el esquema hasta 0017 y verifica la persistencia, orden e idempotencia. No se ejecutó `db:migrate` contra Neon, no se corrió `db:seed` en una base remota, no se leyó ni modificó `.env` y no se desplegó.

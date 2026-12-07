@@ -6,6 +6,7 @@ import { icetexUndergrad2027Rounds, saveIcetexUndergrad2027Rounds } from "./icet
 import { saveMetaHousingRound } from "./meta-housing";
 import { saveProsperidadTelasRound } from "./prosperidad-pilot";
 import { saveSapienciaPilot } from "./sapiencia-pilot";
+import { seedOfficialStatusObservations } from "./program-round-status-observations";
 import {
   saveSenaNationalPilot, saveSenaPilot, saveSenaSanAgustinRound, saveSenaVolverACrecerRound,
 } from "./sena-pilot";
@@ -38,5 +39,6 @@ export async function seedCatalog(db: Pick<ReturnType<typeof connectDatabase>, "
     attempted++;
   }
 
-  return { attempted, existing: seeds.length - attempted };
+  const observations = await seedOfficialStatusObservations(db);
+  return { attempted, existing: seeds.length - attempted, observations };
 }

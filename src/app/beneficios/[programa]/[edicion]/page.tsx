@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
 import { selectProgramRound, getRoundStatus } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
+import { listProgramRoundStatusObservations } from "../../../../repositories/program-round-status-observations";
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
 import { listProgramRoundRequirementHistory } from "../../../../repositories/program-round-requirement-history";
@@ -21,6 +22,17 @@ import { OfficialSourceLink } from "../../../../components/official-source-link"
 export const metadata = { title: "Ficha de convocatoria" };
 export const dynamic = "force-dynamic";
 
+function isMissingRelation(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined;
+  const databaseError = cause && typeof cause === "object" && "code" in cause ? cause : error;
+  return Boolean(
+    databaseError
+    && typeof databaseError === "object"
+    && "code" in databaseError
+    && databaseError.code === "42P01",
+  );
+}
+
 export default async function RoundPage({ params }: { params: Promise<{ programa: string; edicion: string }> }) {
   const { programa, edicion } = await params;
   const edition = roundFacts.find((item) => item.programSlug === programa
@@ -37,21 +49,40 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
         listProgramRoundFinancingHistory(db, programa, edition),
         listProgramRoundRequirementHistory(db, programa, edition),
       ]);
-      return { data, historyAvailable: true } as const;
+      let persistedStatusObservations: Awaited<ReturnType<typeof listProgramRoundStatusObservations>> = [];
+      try {
+        persistedStatusObservations = await listProgramRoundStatusObservations(db, programa, edition);
+      } catch (error) {
+        if (!isMissingRelation(error)) throw error;
+      }
+      return { data, historyAvailable: true, persistedStatusObservations } as const;
     } catch (error) {
-      const cause = error instanceof Error ? error.cause : undefined;
-      const databaseError = cause && typeof cause === "object" && "code" in cause ? cause : error;
-      if (!databaseError || typeof databaseError !== "object" || !("code" in databaseError) || databaseError.code !== "42P01") throw error;
-      return { data: [await editionQuery, [], [], [], []], historyAvailable: false } as const;
+      if (!isMissingRelation(error)) throw error;
+      return {
+        data: [await editionQuery, [], [], [], []],
+        historyAvailable: false,
+        persistedStatusObservations: [],
+      } as const;
     }
   }).catch(() => undefined);
   if (!result) {
     return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;
   }
-  const { data: [[record], history, coverageHistory, financingHistory, requirementHistory], historyAvailable } = result;
+  const {
+    data: [[record], history, coverageHistory, financingHistory, requirementHistory],
+    historyAvailable,
+    persistedStatusObservations,
+  } = result;
   if (!record) notFound();
   const round = { ...record, status: getRoundStatus(record, now) };
   const facts = findRoundFacts(round.programSlug, round.edition);
+  const officialStatusObservations = [...new Map(
+    [...(facts?.officialStatusObservations ?? []), ...persistedStatusObservations]
+      .map((observation) => [
+        `${observation.observedOn}:${observation.sourceUrl}:${observation.status}:${observation.note}`,
+        observation,
+      ] as const),
+  ).values()].sort((left, right) => right.observedOn.localeCompare(left.observedOn));
   const historyEntries = describeRoundHistory(history);
   const statusTransitions = describeRoundStatusTransitions(history, getRoundStatus);
   const coverageHistoryEntries = describeCoverageHistory(coverageHistory);
@@ -115,32 +146,30 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             <h2 className="font-bold">Financiación, cupos o recursos anunciados</h2>
             <p>{facts?.financing ?? "No publicados en la evidencia revisada."}</p>
           </section>
-          {facts?.officialStatusObservations?.length ? (
+          {officialStatusObservations.length ? (
             <section>
               <h2 className="font-bold">Historial de observaciones oficiales de estado</h2>
               <p>Estas observaciones reflejan lo que informó la entidad en cada fecha; no reemplazan el cronograma ni confirman que el formulario siga operando.</p>
               <ol className="mt-3 grid gap-4">
-                {[...facts.officialStatusObservations]
-                  .sort((left, right) => right.observedOn.localeCompare(left.observedOn))
-                  .map((observation) => (
-                    <li
-                      key={`${observation.observedOn}:${observation.sourceUrl}:${observation.status}:${observation.note}`}
-                      className="border-l-2 border-[var(--green)] pl-4"
-                    >
-                      <p className="font-semibold">
-                        {observation.status === "open"
-                          ? "Inscripción abierta"
-                          : observation.status === "closed"
-                            ? "Inscripción cerrada"
-                            : "No disponible"}{" "}
-                        según la fuente consultada el {calendarDate(observation.observedOn)}.
-                      </p>
-                      <p>{observation.note}</p>
-                      <OfficialSourceLink href={observation.sourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
-                        Ver evidencia oficial de esta observación
-                      </OfficialSourceLink>
-                    </li>
-                  ))}
+                {officialStatusObservations.map((observation) => (
+                  <li
+                    key={`${observation.observedOn}:${observation.sourceUrl}:${observation.status}:${observation.note}`}
+                    className="border-l-2 border-[var(--green)] pl-4"
+                  >
+                    <p className="font-semibold">
+                      {observation.status === "open"
+                        ? "Inscripción abierta"
+                        : observation.status === "closed"
+                          ? "Inscripción cerrada"
+                          : "No disponible"}{" "}
+                      según la fuente consultada el {calendarDate(observation.observedOn)}.
+                    </p>
+                    <p>{observation.note}</p>
+                    <OfficialSourceLink href={observation.sourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
+                      Ver evidencia oficial de esta observación
+                    </OfficialSourceLink>
+                  </li>
+                ))}
               </ol>
             </section>
           ) : null}
