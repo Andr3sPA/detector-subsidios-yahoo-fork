@@ -258,3 +258,20 @@ export const inderOfferVersions = pgTable("inder_offer_versions", {
   check("inder_offer_versions_identity", sql`length(trim(${table.offerId})) > 0`),
   check("inder_offer_versions_snapshot", sql`jsonb_typeof(${table.snapshot}) = 'object'`),
 ]);
+
+export const sourceMonitorState = pgTable("source_monitor_state", {
+  sourceKey: text("source_key").primaryKey(),
+  canonicalUrl: text("canonical_url").notNull().unique(),
+  httpStatus: integer("http_status"),
+  observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
+  etag: text("etag"),
+  lastModified: text("last_modified"),
+  contentHash: text("content_hash"),
+  needsReview: boolean("needs_review").notNull().default(false),
+  lastChangeAt: timestamp("last_change_at", { withTimezone: true }),
+}, (table) => [
+  check("source_monitor_state_key", sql`${table.sourceKey} ~ '^[a-z0-9]{4}-[a-z0-9]{4}$'`),
+  check("source_monitor_state_http_status", sql`${table.httpStatus} is null or ${table.httpStatus} between 100 and 599`),
+  check("source_monitor_state_hash", sql`${table.contentHash} is null or ${table.contentHash} ~ '^[0-9a-f]{64}$'`),
+  check("source_monitor_state_review_time", sql`not ${table.needsReview} or ${table.lastChangeAt} is not null`),
+]);
