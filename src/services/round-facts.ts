@@ -46,6 +46,21 @@ export type OfficialStatusObservation = {
   sourceUrl: string;
 };
 
+export const officialStatusObservationLabels: Record<OfficialStatusObservation["status"], string> = {
+  open: "Inscripción abierta",
+  closed: "Inscripción cerrada",
+  unavailable: "No disponible",
+};
+
+export function latestOfficialStatusObservation(
+  observations: readonly OfficialStatusObservation[] | undefined,
+) {
+  return observations?.reduce<OfficialStatusObservation | undefined>(
+    (latest, observation) => !latest || observation.observedOn > latest.observedOn ? observation : latest,
+    undefined,
+  );
+}
+
 export type OfficialRequirement = {
   id: string;
   question: string;

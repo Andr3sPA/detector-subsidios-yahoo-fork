@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { coverageLabel, findRoundFacts, roundHref, territoryLabels, topicLabels } from "../../services/round-facts";
+import {
+  coverageLabel,
+  findRoundFacts,
+  latestOfficialStatusObservation,
+  officialStatusObservationLabels,
+  roundHref,
+  territoryLabels,
+  topicLabels,
+} from "../../services/round-facts";
 import { calendarDate, localDateTime, officialLink } from "../../services/round-display";
 import { loadDirectory } from "../../services/directory";
 import { calendarHref } from "../../services/opportunity-calendar";
@@ -145,6 +153,7 @@ export default async function Page({ searchParams }: {
           {directory.rounds.map((round) => {
             const url = officialLink(round.sourceUrl);
             const facts = findRoundFacts(round.programSlug, round.edition);
+            const observation = latestOfficialStatusObservation(facts?.officialStatusObservations);
             const detail = roundHref(round.programSlug, round.edition);
             return (
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
@@ -152,6 +161,16 @@ export default async function Page({ searchParams }: {
                   {round.status === "open" ? facts?.statusLabel ?? directoryStatusLabels[round.status] : directoryStatusLabels[round.status]}
                 </span>
                 {facts?.statusDisclaimer && <p className="text-sm">{facts.statusDisclaimer}</p>}
+                {observation && (
+                  <p className="text-sm">
+                    <strong>Observación oficial registrada:</strong>{" "}
+                    {officialStatusObservationLabels[observation.status]} según consulta del {calendarDate(observation.observedOn)}.
+                    {" "}Es un registro manual puntual: no confirma que el formulario siga operando ni reemplaza el estado calculado por fechas.{" "}
+                    <OfficialSourceLink href={observation.sourceUrl} className="font-semibold text-[var(--green)] underline underline-offset-4">
+                      Ver observación oficial
+                    </OfficialSourceLink>
+                  </p>
+                )}
                 <h3 className="directory-round-title"><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h3>
                 <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
