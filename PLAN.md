@@ -26,7 +26,7 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 | F0.2 | Probar fuentes piloto, revisar reutilización y cuotas | F0.1 | COMPLETADO | Evidencia de acceso, límites y pendientes documentados |
 | F0.3 | Elaborar plan, arquitectura, datos y traspaso | F0.2 | COMPLETADO | Documentos enlazados con criterios y dependencias |
 | F0.4 | Aprobar plan maestro | F0.3 | COMPLETADO | Aprobación explícita del usuario |
-| F0.5 | Publicar documentación | F0.3 | BLOQUEADO | Credenciales de GitHub operativas y SHA verificado en remoto |
+| F0.5 | Publicar documentación | F0.3 | COMPLETADO | Documentación publicada en `Andr3sPA/detector_subsidios`; SHA de `main` verificado: `87ea7fe8b2ae461b52abd55d5510cff99ff79625` |
 | F1.1 | Esqueleto Next.js, TS, Tailwind, lint, Vitest y Playwright | F0.4 | COMPLETADO | Lockfile, scripts, versiones compatibles y arranque reproducible |
 | F1.2 | Configuración Neon/Drizzle y migración inicial | F1.1 | COMPLETADO | Migración en base de prueba y ejemplo de entorno sin secretos |
 | F1.3 | Inicio, navegación y rutas públicas con estados vacíos | F1.1 | COMPLETADO | Esqueleto accesible en móvil, con rutas y E2E de navegación |

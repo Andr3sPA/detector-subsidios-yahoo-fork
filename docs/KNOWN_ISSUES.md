@@ -2,7 +2,7 @@
 
 | Referencia | Estado | Resolución |
 | --- | --- | --- |
-| F0.5 | BLOQUEADO | Origin está configurado. La sesión de Git requiere autenticación de GitHub antes de confirmar el SHA publicado |
+| F0.5 | RESUELTO | El repositorio público `Andr3sPA/detector_subsidios` existe y GitHub confirma `main` en `87ea7fe8b2ae461b52abd55d5510cff99ff79625`; la autenticación y publicación están verificadas |
 | F2.1 / S02-S07 | PENDIENTE · integración automatizada | ICETEX S05 cuenta con seis fichas manuales para 2027-1, pero no con sondeo periódico. Para las demás fuentes, revisar términos, endpoints y límites antes de activar reutilización automatizada |
 | F6.1 | PENDIENTE · depende de F5.1 | Los códigos DIVIPOLA y las decisiones de admisión/exclusión ya están documentados, pero F6.1 no puede cerrarse mientras F5.1 siga EN PROGRESO. También falta una licencia verificable para materializar los códigos; Sapiencia y SENA no tienen autorización explícita de reutilización para automatización. Ver [evaluación territorial](DATA_SOURCES.md#evaluacion-territorial-f61--2-de-diciembre-de-2026) |
 | F2.1 | RESUELTO | Se admitió MinVivienda S08 por API SODA, licencia CC BY-SA 4.0 y datos oficiales mensuales; permanece como evidencia histórica, no como convocatoria activa |
