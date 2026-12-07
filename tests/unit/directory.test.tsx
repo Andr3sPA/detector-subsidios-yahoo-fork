@@ -92,6 +92,35 @@ it("calcula el cierre a la hora oficial sobre la primera página y muestra la ev
   expect(html).toContain("2027-1");
 });
 
+it("muestra la observación manual más reciente sin sustituir el estado calculado", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  vi.mocked(listProgramRounds).mockResolvedValue([{
+    programSlug: "icetex-pregrado-talento-stem",
+    programName: "Crédito educativo de pregrado",
+    entityName: "ICETEX",
+    edition: "2027-1",
+    opensOn: "2026-11-03",
+    opensAt: null,
+    publishedOn: "2026-12-04",
+    benefitType: "financing",
+    closesAt: null,
+    closesOn: "2026-12-06",
+    sourceUrl: "https://web.icetex.gov.co/calendario-de-pregrado",
+    status: "closed",
+    lastVerifiedAt: null,
+  }]);
+
+  const html = renderToStaticMarkup(await Page());
+
+  expect(html).toContain('data-state="closed"');
+  expect(html).toContain("Cerrada");
+  expect(html).toContain("Observación oficial registrada:");
+  expect(html).toContain("Inscripción abierta según consulta del 7 de diciembre de 2026.");
+  expect(html).toContain("no confirma que el formulario siga operando ni reemplaza el estado calculado por fechas");
+  expect(html).toContain('href="https://web.icetex.gov.co/es/-/tu-pagas-el-30"');
+  expect(html).not.toContain("Inscripción abierta según consulta del 6 de diciembre de 2026.");
+});
+
 it("distingue una falla de lectura y omite detalles internos", async () => {
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockRejectedValue(new Error("detalle-privado-de-prueba"));

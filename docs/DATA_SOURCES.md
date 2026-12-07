@@ -44,6 +44,8 @@ La ejecución usa el secreto `DATABASE_URL` ya configurado para sincronización 
 
 La página pública `/fuentes/revision` presenta las filas `needs_review` de esos tres datasets con fecha, código HTTP y enlace de revisión. No expone huellas ni validadores, no almacena notas del visitante y no permite marcar una señal como resuelta ni modificar ediciones. Si la tabla de la migración 0016 no existe, la página informa que la cola aún no está habilitada; los demás errores de base se muestran como fallos, no como una cola vacía. La autorización para resolver señales y aplicar cambios al catálogo queda pendiente de una interfaz administrativa restringida (F8.2).
 
+En las tarjetas del directorio también se muestra la observación manual de estado más reciente cuando existe, junto con su fecha y evidencia oficial. Es un registro puntual separado del estado calculado por el cronograma; no confirma que un formulario siga operando ni se actualiza automáticamente.
+
 ## Evaluación de automatización Sapiencia S06 · 2 de diciembre de 2026
 
 Se revisaron únicamente páginas oficiales de Sapiencia. El listado de [convocatorias](https://sapiencia.gov.co/convocatorias/) está disponible como HTML; sus metadatos marcan última modificación el 19 de noviembre de 2026. La [política institucional y de MIPG](https://sapiencia.gov.co/politicas-institucionales-y-de-mipg/) no documenta en el contenido revisado una licencia ni condiciones suficientes para extraer, guardar versiones o redistribuir campos de sus publicaciones. La relación `api.w.org` del sitio anuncia WordPress REST en `https://sapiencia.gov.co/wp-json/`, pero no se verificó un endpoint de convocatorias con contrato, licencia o límites publicados. Esa relación técnica no es autorización de uso.

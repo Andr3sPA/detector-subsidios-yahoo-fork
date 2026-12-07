@@ -628,3 +628,9 @@
 - El detalle de edición ahora conserva y muestra cada observación oficial manual registrada, de la más reciente a la más antigua, con su fecha, nota y enlace directo a evidencia. ICETEX muestra las consultas del 6 y 7 de diciembre por cada línea; la convocatoria de telas mantiene su observación de cierre del 4 de julio de 2025.
 - Las observaciones repetidas no se etiquetan como transiciones ni reemplazan el estado calculado a partir del cronograma. No se añadieron fuentes, automatización, migraciones, claves ni consultas remotas.
 - Validación: 114/114 pruebas unitarias, ESLint, TypeScript, build y 36 pruebas E2E desktop/móvil pasaron. La prueba de renderizado de ficha verifica el orden de las observaciones y la separación respecto al estado calculado.
+
+## F5.1 · Observación reciente en el directorio · 7 de diciembre de 2026
+
+- Las tarjetas del directorio ahora muestran la observación manual más reciente por edición, su fecha y un enlace directo a evidencia oficial. El texto la identifica como registro puntual, aclara que no confirma operación del formulario y mantiene separado el estado calculado desde las fechas.
+- La vista reutiliza las observaciones ya verificadas del detalle; no añade fuentes, estados, persistencia, automatización ni migraciones. F5.1 sigue EN PROGRESO.
+- Validación: 115/115 pruebas unitarias, ESLint, TypeScript, build de producción y 36 pruebas E2E desktop/móvil pasaron. No se consultaron ni modificaron bases de datos y no se desplegó.
