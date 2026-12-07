@@ -22,8 +22,8 @@ export default async function Page() {
   return (
     <SectionPage title={metadata.title}>
       <p>
-        Esta vista de solo lectura muestra cambios técnicos en fuentes oficiales ya aprobadas.
-        Una señal no confirma que una convocatoria haya cambiado, esté abierta ni tenga cupos.
+        Esta vista de solo lectura muestra señales técnicas pendientes sobre fuentes oficiales ya aprobadas.
+        Pueden reflejar cambios de metadatos o respuestas que requieren revisión; no confirman que una convocatoria haya cambiado, esté abierta ni tenga cupos.
       </p>
       {queue.kind === "unconfigured" ? (
         <p className="directory-notice mt-4">
