@@ -4,16 +4,22 @@ import { z } from "zod";
 export const sourceMonitorTargets = [
   {
     sourceKey: "48fq-mxnm",
+    name: "SUIT · detalle de trámites",
+    datasetUrl: "https://www.datos.gov.co/d/48fq-mxnm",
     canonicalUrl: "https://www.datos.gov.co/api/views/48fq-mxnm.json",
     expectedLicenseId: "CC_40_BY_SA",
   },
   {
     sourceKey: "h2yr-zfb2",
+    name: "MinVivienda · subsidios asignados",
+    datasetUrl: "https://www.datos.gov.co/d/h2yr-zfb2",
     canonicalUrl: "https://www.datos.gov.co/api/views/h2yr-zfb2.json",
     expectedLicenseId: "CC_40_BY_SA",
   },
   {
     sourceKey: "kvs2-zsr7",
+    name: "INDER · oferta institucional",
+    datasetUrl: "https://www.datos.gov.co/d/kvs2-zsr7",
     canonicalUrl: "https://www.datos.gov.co/api/views/kvs2-zsr7.json",
     expectedLicenseId: "CC_40_BY_SA",
   },

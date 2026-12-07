@@ -1,5 +1,9 @@
 import { sql, type SQL } from "drizzle-orm";
-import type { SourceMonitorState, SourceMonitorStore } from "../services/source-monitor";
+import {
+  sourceMonitorTargets,
+  type SourceMonitorState,
+  type SourceMonitorStore,
+} from "../services/source-monitor";
 
 type SqlExecutor = { execute: (query: SQL) => PromiseLike<unknown> };
 type QueryRow = Record<string, unknown>;
@@ -95,4 +99,65 @@ export function createSourceMonitorStore(db: SqlExecutor): SourceMonitorStore {
       }
     },
   };
+}
+
+export type SourceMonitorReview = {
+  sourceKey: string;
+  name: string;
+  datasetUrl: string;
+  httpStatus: number | null;
+  observedAt: Date;
+  lastChangeAt: Date;
+};
+
+export async function listPendingSourceMonitorReviews(
+  db: SqlExecutor,
+): Promise<{ kind: "unconfigured" } | { kind: "ready"; reviews: SourceMonitorReview[] }> {
+  const [relation] = resultRows(await db.execute(sql`
+    select to_regclass('public.source_monitor_state') as relation_name
+  `));
+  if (relation?.relation_name === null || relation?.relation_name === undefined) {
+    return { kind: "unconfigured" };
+  }
+
+  const targets = new Map<string, (typeof sourceMonitorTargets)[number]>(
+    sourceMonitorTargets.map((target) => [target.sourceKey, target]),
+  );
+  const sourceKeys = sourceMonitorTargets.map(({ sourceKey }) => sql`${sourceKey}`);
+  const rows = resultRows(await db.execute(sql`
+    select source_key, canonical_url, http_status, observed_at, last_change_at
+    from source_monitor_state
+    where needs_review = true
+      and source_key in (${sql.join(sourceKeys, sql`, `)})
+    order by last_change_at asc
+  `));
+
+  const reviews = rows.map((row): SourceMonitorReview => {
+    if (typeof row.source_key !== "string") {
+      throw new Error("La identidad guardada en la cola del monitor no es válida.");
+    }
+    const target = targets.get(row.source_key);
+    if (!target || row.canonical_url !== target.canonicalUrl) {
+      throw new Error("La fuente guardada en la cola del monitor no coincide con la lista aprobada.");
+    }
+    const httpStatus = row.http_status === null || row.http_status === undefined
+      ? null
+      : Number(row.http_status);
+    if (httpStatus !== null && (!Number.isInteger(httpStatus) || httpStatus < 100 || httpStatus > 599)) {
+      throw new Error("El estado HTTP guardado en la cola del monitor no es válido.");
+    }
+    if (row.last_change_at === null || row.last_change_at === undefined) {
+      throw new Error("La señal pendiente del monitor no tiene fecha de cambio.");
+    }
+    return {
+      sourceKey: target.sourceKey,
+      name: target.name,
+      datasetUrl: target.datasetUrl,
+      httpStatus,
+      observedAt: dateValue(row.observed_at, "observed_at"),
+      lastChangeAt: dateValue(row.last_change_at, "last_change_at"),
+    };
+  });
+
+  return { kind: "ready", reviews };
 }
