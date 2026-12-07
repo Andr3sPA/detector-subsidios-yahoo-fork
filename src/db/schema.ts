@@ -303,3 +303,24 @@ export const sourceMonitorState = pgTable("source_monitor_state", {
   check("source_monitor_state_hash", sql`${table.contentHash} is null or ${table.contentHash} ~ '^[0-9a-f]{64}$'`),
   check("source_monitor_state_review_time", sql`not ${table.needsReview} or ${table.lastChangeAt} is not null`),
 ]);
+
+export const sourceMonitorReviews = pgTable("source_monitor_reviews", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  sourceKey: text("source_key").notNull(),
+  decision: text("decision").notNull(),
+  note: text("note").notNull(),
+  reviewedBy: text("reviewed_by").notNull(),
+  workflowRunId: text("workflow_run_id").notNull().unique(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  foreignKey({
+    name: "source_monitor_reviews_source_fk",
+    columns: [table.sourceKey],
+    foreignColumns: [sourceMonitorState.sourceKey],
+  }),
+  index("source_monitor_reviews_history_idx").on(table.sourceKey, table.reviewedAt, table.id),
+  check("source_monitor_reviews_decision", sql`${table.decision} in ('no_catalog_change', 'follow_up_required')`),
+  check("source_monitor_reviews_note", sql`length(trim(${table.note})) between 1 and 500`),
+  check("source_monitor_reviews_reviewer", sql`${table.reviewedBy} ~ '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$'`),
+  check("source_monitor_reviews_run_id", sql`${table.workflowRunId} ~ '^[0-9]{1,20}$'`),
+]);

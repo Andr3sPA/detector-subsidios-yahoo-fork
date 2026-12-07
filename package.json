@@ -24,6 +24,7 @@
     "sources:sync:inder": "tsx scripts/sync-inder.ts",
     "sources:sync:suit": "tsx scripts/sync-suit.ts",
     "sources:monitor": "tsx scripts/monitor-sources.ts",
+    "sources:review": "tsx scripts/review-source-monitor.ts",
     "sources:discover:prosperidad": "tsx scripts/discover-prosperidad-rss.ts",
     "sources:verify": "node scripts/verify-source-links.mjs"
   },

@@ -41,6 +41,12 @@ La migración `0017_program_round_status_observations` crea un historial ligado 
 
 `npm run db:seed` inserta únicamente las observaciones manuales explícitas y versionadas en `round-facts.ts`, después de comprobar que cada edición existe en el catálogo; el repositorio no actualiza ni elimina observaciones existentes. No lee páginas, no inventa eventos ni actualiza el estado calculado desde fechas. La ficha combina el historial persistido con esos snapshots para mantener la lectura mientras una base aún no tiene aplicada la migración; la ausencia de esta tabla no deshabilita los demás historiales. En una base autorizada, aplica la migración y vuelve a ejecutar el seed para persistir la línea base. Esta migración no se aplicó remotamente.
 
+## Auditoría de revisión técnica de fuentes
+
+La migración `0018_source_monitor_reviews` guarda cada decisión manual sobre una señal técnica mediante `workflow_dispatch`: fuente aprobada, decisión (`no_catalog_change` o `follow_up_required`), nota de una línea de hasta 500 caracteres, actor de GitHub y un identificador de ejecución único. La operación actualiza `source_monitor_state.needs_review` e inserta el evento de auditoría en una sola sentencia; repetir el mismo workflow run es idempotente. `follow_up_required` mantiene la señal en la cola y `no_catalog_change` la retira. No se guarda ni deriva un estado de convocatoria y la tabla no admite contenido libre de fuentes externas.
+
+El endpoint público no puede escribir en esta tabla. El workflow solo corre desde `main`, para IDs de datasets allowlisted y con el `DATABASE_URL` ya utilizado por la sincronización. En el repositorio, GitHub limita el disparo manual a usuarios con permiso de escritura; se aplican localmente 0016 y 0018 en la base autorizada antes de usarlo. Ninguna migración se aplicó a Neon.
+
 ## Historial de cobertura
 
 `program_round_coverage_versions` guarda el arreglo de territorios de cada versión, el identificador de la edición, su fuente oficial y la hora de verificación. El cargador agrega un snapshot si cambia la cobertura o cambia la fuente asociada; repetir una verificación idéntica no duplica el historial. La migración `0008_round_coverage_history` inicializa snapshots a partir de las coberturas ya publicadas en el catálogo, enlazándolas con la fuente registrada para cada edición. Como el catálogo previo no registraba cuándo se verificó la cobertura, esos snapshots tienen `verified_at` nulo y la ficha lo indica. No se infieren cambios previos a esta línea base.

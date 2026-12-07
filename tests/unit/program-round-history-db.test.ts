@@ -12,6 +12,8 @@ import {
   programRoundRequirementVersions,
   programRoundStatusObservations,
   programRoundVersions,
+  sourceMonitorReviews,
+  sourceMonitorState,
 } from "../../src/db/schema";
 import { saveOfficialRound } from "../../src/repositories/official-round";
 import { saveIcetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
@@ -20,6 +22,8 @@ import {
   listProgramRoundStatusObservations,
   seedOfficialStatusObservations,
 } from "../../src/repositories/program-round-status-observations";
+import { recordSourceMonitorReview } from "../../src/repositories/source-monitor";
+import { sourceMonitorTargets } from "../../src/services/source-monitor";
 
 it("upgrades a catalog at migration 0006 and records only verified round changes", async () => {
   const tempRoot = resolve(tmpdir());
@@ -274,6 +278,75 @@ it("upgrades a catalog at migration 0006 and records only verified round changes
       { observedOn: "2026-12-07", status: "open" },
       { observedOn: "2026-12-06", status: "open" },
     ]);
+
+    const [approvedTarget, followUpTarget] = sourceMonitorTargets;
+    await db.insert(sourceMonitorState).values([
+      {
+        sourceKey: approvedTarget.sourceKey,
+        canonicalUrl: approvedTarget.canonicalUrl,
+        httpStatus: 200,
+        observedAt: new Date("2026-12-07T17:00:00Z"),
+        contentHash: "a".repeat(64),
+        needsReview: true,
+        lastChangeAt: new Date("2026-12-07T16:00:00Z"),
+      },
+      {
+        sourceKey: followUpTarget.sourceKey,
+        canonicalUrl: followUpTarget.canonicalUrl,
+        httpStatus: 200,
+        observedAt: new Date("2026-12-07T17:00:00Z"),
+        contentHash: "b".repeat(64),
+        needsReview: true,
+        lastChangeAt: new Date("2026-12-07T16:00:00Z"),
+      },
+    ]);
+
+    const noChangeReview = {
+      sourceKey: approvedTarget.sourceKey,
+      decision: "no_catalog_change",
+      note: "Metadatos verificados; no requieren cambios en el catálogo.",
+      reviewedBy: "siuuAndres",
+      workflowRunId: "2000000001",
+    };
+    expect(await recordSourceMonitorReview(db, noChangeReview)).toMatchObject({
+      sourceKey: approvedTarget.sourceKey,
+      decision: "no_catalog_change",
+      alreadyRecorded: false,
+    });
+    expect(await recordSourceMonitorReview(db, noChangeReview)).toMatchObject({
+      alreadyRecorded: true,
+    });
+    const savedReviews = await db.select().from(sourceMonitorReviews);
+    expect(savedReviews).toHaveLength(1);
+    expect(savedReviews[0]).toMatchObject({
+      sourceKey: approvedTarget.sourceKey,
+      decision: "no_catalog_change",
+      note: noChangeReview.note,
+      reviewedBy: "siuuAndres",
+      workflowRunId: noChangeReview.workflowRunId,
+    });
+    expect(savedReviews[0].reviewedAt).toBeInstanceOf(Date);
+    expect((await db.select().from(sourceMonitorState))
+      .find(({ sourceKey }) => sourceKey === approvedTarget.sourceKey)?.needsReview).toBe(false);
+    await expect(recordSourceMonitorReview(db, {
+      ...noChangeReview,
+      workflowRunId: "2000000003",
+    })).rejects.toThrow("No existe una señal pendiente para registrar esta revisión.");
+
+    expect(await recordSourceMonitorReview(db, {
+      sourceKey: followUpTarget.sourceKey,
+      decision: "follow_up_required",
+      note: "La fuente requiere una segunda revisión humana.",
+      reviewedBy: "siuuAndres",
+      workflowRunId: "2000000002",
+    })).toMatchObject({
+      sourceKey: followUpTarget.sourceKey,
+      decision: "follow_up_required",
+      alreadyRecorded: false,
+    });
+    expect((await db.select().from(sourceMonitorState))
+      .find(({ sourceKey }) => sourceKey === followUpTarget.sourceKey)?.needsReview).toBe(true);
+    expect(await db.select().from(sourceMonitorReviews)).toHaveLength(2);
   } finally {
     await postgres.close();
     if (dirname(resolve(baselineFolder)) === tempRoot) await rm(baselineFolder, { recursive: true });
