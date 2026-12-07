@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, pgTable, bigint, integer, text, timestamp, primaryKey, index, uniqueIndex, date, pgEnum, foreignKey, jsonb, boolean } from "drizzle-orm/pg-core";
-import type { Coverage, OfficialRequirement } from "../services/round-facts";
+import type { Coverage, OfficialRequirement, OfficialStatusObservation } from "../services/round-facts";
 
 export const governmentEntities = pgTable("government_entities", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -76,6 +76,34 @@ export const programRoundVersions = pgTable("program_round_versions", {
   index("program_round_versions_round_idx").on(table.programId, table.edition, table.id),
   check("program_round_versions_open_day", sql`${table.opensAt} is null or (${table.opensAt} at time zone 'America/Bogota')::date = ${table.opensOn}`),
   check("program_round_versions_close_precision", sql`(${table.closesAt} is null) <> (${table.closesOn} is null)`),
+]);
+
+export const programRoundStatusObservations = pgTable("program_round_status_observations", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  programId: integer("program_id").notNull(),
+  edition: text("edition").notNull(),
+  observedOn: date("observed_on").notNull(),
+  status: text("status").$type<OfficialStatusObservation["status"]>().notNull(),
+  note: text("note").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  foreignKey({
+    name: "program_round_status_observations_round_fk",
+    columns: [table.programId, table.edition],
+    foreignColumns: [programRounds.programId, programRounds.edition],
+  }),
+  uniqueIndex("program_round_status_observations_identity_idx")
+    .on(table.programId, table.edition, table.observedOn, table.sourceUrl),
+  index("program_round_status_observations_history_idx")
+    .on(table.programId, table.edition, table.observedOn, table.id),
+  check("program_round_status_observations_status", sql`${table.status} in ('open', 'closed', 'unavailable')`),
+  check("program_round_status_observations_note", sql`length(trim(${table.note})) > 0`),
+  check("program_round_status_observations_source_url", sql`
+    left(${table.sourceUrl}, 8) = 'https://'
+    and length(split_part(${table.sourceUrl}, '/', 3)) > 0
+    and position('@' in split_part(${table.sourceUrl}, '/', 3)) = 0
+  `),
 ]);
 
 export const programRoundCoverageVersions = pgTable("program_round_coverage_versions", {

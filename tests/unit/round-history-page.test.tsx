@@ -7,6 +7,7 @@ import { listProgramRoundCoverageHistory } from "../../src/repositories/program-
 import { listProgramRoundFinancingHistory } from "../../src/repositories/program-round-financing-history";
 import { listProgramRoundRequirementHistory } from "../../src/repositories/program-round-requirement-history";
 import { listProgramRoundHistory } from "../../src/repositories/program-round-history";
+import { listProgramRoundStatusObservations } from "../../src/repositories/program-round-status-observations";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("../../src/repositories/program-rounds", async (importOriginal) => ({
@@ -17,11 +18,13 @@ vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listPr
 vi.mock("../../src/repositories/program-round-financing-history", () => ({ listProgramRoundFinancingHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-requirement-history", () => ({ listProgramRoundRequirementHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-history", () => ({ listProgramRoundHistory: vi.fn() }));
+vi.mock("../../src/repositories/program-round-status-observations", () => ({ listProgramRoundStatusObservations: vi.fn() }));
 
 const batch = vi.fn((queries: PromiseLike<unknown>[]) => Promise.all(queries));
 beforeEach(() => {
   batch.mockImplementation((queries) => Promise.all(queries));
   vi.mocked(connectDatabase).mockReturnValue({ batch } as unknown as ReturnType<typeof connectDatabase>);
+  vi.mocked(listProgramRoundStatusObservations).mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -275,4 +278,87 @@ it("keeps a date-derived closed label separate from a later official open observ
   expect(html).toContain("Estado calculado según las fechas publicadas");
   expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
   expect(html).toContain("Inscripción abierta según la fuente consultada el 6 de diciembre de 2026");
+});
+
+it("keeps other histories available when only migration 0017 is missing", async () => {
+  vi.stubEnv("DATABASE_URL", "test-database");
+  vi.mocked(selectProgramRound).mockResolvedValue([{
+    programSlug: "icetex-pregrado-talento-stem",
+    programName: "Crédito educativo de pregrado · Plan Talento STEM",
+    entityName: "ICETEX",
+    edition: "2027-1",
+    opensOn: "2026-11-03",
+    opensAt: null,
+    closesAt: null,
+    closesOn: "2027-02-19",
+    publishedOn: "2026-12-04",
+    benefitType: "financing",
+    sourceUrl: "https://web.icetex.gov.co/calendario-de-pregrado",
+    lastVerifiedAt: null,
+  }]);
+  vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundRequirementHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundStatusObservations).mockRejectedValue(
+    Object.assign(new Error("Undefined table"), { code: "42P01" }),
+  );
+
+  const html = renderToStaticMarkup(await Page({
+    params: Promise.resolve({
+      programa: "icetex-pregrado-talento-stem",
+      edicion: "2027-1",
+    }),
+  }));
+  expect(html).toContain("Historial público de cambios verificados");
+  expect(html).toContain("Historial de observaciones oficiales de estado");
+  expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
+  expect(html).not.toContain("El historial de cambios de esta convocatoria no está disponible");
+});
+
+it("adds persisted observations to the dated manual history without duplicating seeded snapshots", async () => {
+  vi.stubEnv("DATABASE_URL", "test-database");
+  vi.mocked(selectProgramRound).mockResolvedValue([{
+    programSlug: "icetex-pregrado-talento-stem",
+    programName: "Crédito educativo de pregrado · Plan Talento STEM",
+    entityName: "ICETEX",
+    edition: "2027-1",
+    opensOn: "2026-11-03",
+    opensAt: null,
+    closesAt: null,
+    closesOn: "2027-02-19",
+    publishedOn: "2026-12-04",
+    benefitType: "financing",
+    sourceUrl: "https://web.icetex.gov.co/calendario-de-pregrado",
+    lastVerifiedAt: null,
+  }]);
+  vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundRequirementHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundStatusObservations).mockResolvedValue([
+    {
+      observedOn: "2026-12-07",
+      status: "open",
+      note: "La página del Plan Flexible informa convocatoria abierta para estas líneas y advierte que los formularios pueden cerrar antes por disponibilidad de recursos.",
+      sourceUrl: "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+    },
+    {
+      observedOn: "2026-12-08",
+      status: "unavailable",
+      note: "Observación persistida por el fixture de prueba.",
+      sourceUrl: "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+    },
+  ]);
+
+  const html = renderToStaticMarkup(await Page({
+    params: Promise.resolve({
+      programa: "icetex-pregrado-talento-stem",
+      edicion: "2027-1",
+    }),
+  }));
+
+  expect(html).toContain("No disponible según la fuente consultada el 8 de diciembre de 2026");
+  expect(html.match(/Inscripción abierta según la fuente consultada el 7 de diciembre de 2026/g)).toHaveLength(1);
+  expect(html).toContain("Observación persistida por el fixture de prueba.");
 });

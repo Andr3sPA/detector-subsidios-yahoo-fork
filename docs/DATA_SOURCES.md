@@ -74,6 +74,8 @@ Por autorización del usuario, se guardan únicamente los nombres de línea y ed
 
 La etiqueta general del directorio y las transiciones históricas se calculan a partir de las fechas guardadas; no son una confirmación del formulario ni un estado comunicado por la entidad. Cuando una página oficial ofrece una señal explícita, la ficha presenta por separado el estado informado, la fecha en que se consultó y el enlace directo de esa edición. ICETEX Plan Flexible aparece como «abierta» en la consulta del 7 de diciembre, con advertencia de posible cierre anticipado; Plan Formación en Medicina conserva la señal «no disponible» de la página del Plan Progresivo. Para la entrega de telas, el informe institucional del 4 de julio de 2025 confirma que la inscripción terminó el 20 de junio, aunque continuara la evaluación de solicitudes.
 
+La migración local `0017_program_round_status_observations.sql` agrega almacenamiento persistente de estas observaciones, separado de `program_rounds` y de sus transiciones calculadas. Después de aplicarla en una base autorizada, `npm run db:seed` guarda las observaciones ya documentadas con su fecha, nota y URL exacta; repetir el seed no duplica una observación. El detalle combina ese historial con las citas del repositorio durante la transición, y no consulta ni vuelve a clasificar fuentes. Esta tarea no aplica la migración a Neon.
+
 Estas observaciones están incorporadas como hechos manuales por edición; no forman una secuencia versionada en la base de datos, no se propagan a otras ediciones y pueden quedar obsoletas. La interfaz mantiene separada la clasificación calculada desde fechas. No se usa un listado general como prueba de vigencia y no se infieren eventos de estado no publicados.
 
 ## SUIT detallado en F2.1

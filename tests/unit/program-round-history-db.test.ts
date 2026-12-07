@@ -10,11 +10,16 @@ import {
   programRoundCoverageVersions,
   programRoundFinancingVersions,
   programRoundRequirementVersions,
+  programRoundStatusObservations,
   programRoundVersions,
 } from "../../src/db/schema";
 import { saveOfficialRound } from "../../src/repositories/official-round";
 import { saveIcetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
 import { saveProsperidadTelasRound } from "../../src/repositories/prosperidad-pilot";
+import {
+  listProgramRoundStatusObservations,
+  seedOfficialStatusObservations,
+} from "../../src/repositories/program-round-status-observations";
 
 it("upgrades a catalog at migration 0006 and records only verified round changes", async () => {
   const tempRoot = resolve(tmpdir());
@@ -252,6 +257,23 @@ it("upgrades a catalog at migration 0006 and records only verified round changes
     expect((await db.select().from(programRoundRequirementVersions))
       .filter(({ edition }) => edition === "2025 · Entrega de telas"))
       .toHaveLength(1);
+
+    expect(await seedOfficialStatusObservations(db)).toBe(13);
+    const persistedObservations = await db.select().from(programRoundStatusObservations);
+    expect(persistedObservations).toHaveLength(13);
+    expect(persistedObservations.every(({ recordedAt, sourceUrl }) =>
+      recordedAt instanceof Date && sourceUrl.startsWith("https://"))).toBe(true);
+    expect(await seedOfficialStatusObservations(db)).toBe(0);
+    expect(await db.select().from(programRoundStatusObservations)).toHaveLength(13);
+    const icetexHistory = await listProgramRoundStatusObservations(
+      db,
+      "icetex-pregrado-talento-stem",
+      "2027-1",
+    );
+    expect(icetexHistory.map(({ observedOn, status }) => ({ observedOn, status }))).toEqual([
+      { observedOn: "2026-12-07", status: "open" },
+      { observedOn: "2026-12-06", status: "open" },
+    ]);
   } finally {
     await postgres.close();
     if (dirname(resolve(baselineFolder)) === tempRoot) await rm(baselineFolder, { recursive: true });
