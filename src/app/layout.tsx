@@ -31,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
           </div>
         </header>
-        <main id="contenido" className="mx-auto min-h-[65vh] max-w-6xl px-5 py-10 sm:px-8 sm:py-16">{children}</main>
+        <main id="contenido" tabIndex={-1} className="mx-auto min-h-[65vh] max-w-6xl px-5 py-10 sm:px-8 sm:py-16">{children}</main>
         <footer className="border-t border-[var(--line)]">
           <nav aria-label="Información del proyecto" className="mx-auto flex max-w-6xl flex-wrap gap-5 px-5 py-6 text-[var(--muted)] sm:px-8">
             <Link href="/fuentes" className="hover:underline">Fuentes</Link>

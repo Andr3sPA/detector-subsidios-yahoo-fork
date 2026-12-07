@@ -14,6 +14,15 @@ test("el directorio indica que aún no hay programas verificados", async ({ page
   await expect(page.getByText("Aún no hay programas verificados")).toBeVisible();
 });
 
+test("el enlace global para saltar al contenido enfoca el área principal", async ({ page }) => {
+  await page.goto("/");
+  const skip = page.getByRole("link", { name: "Saltar al contenido" });
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#contenido$/);
+  await expect(page.getByRole("main")).toBeFocused();
+});
+
 test("la paginación del directorio conserva los filtros y lleva a resultados", async ({ page }) => {
   await page.goto("/beneficios?tema=vivienda&territorio=meta&pagina=3");
   const pagination = page.getByRole("navigation", { name: "Páginas del directorio" });
