@@ -2,12 +2,12 @@
 
 ## Estado actual · 7 de diciembre de 2026
 
-- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público y GitHub confirma `main` en `87ea7fe8b2ae461b52abd55d5510cff99ff79625`.
+- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público. La rama de trabajo para este incremento parte de `origin/main` en `5b290765a168a1aa105166d7c062e09cb6d40580`, que ya incluye la fusión de PR #73.
 - F2.2 está COMPLETADO dentro del alcance estricto de SUIT y MinVivienda S08; las fuentes S02-S07 no se incorporan. La observación de INDER está programada como historial de actividad separado, no como oferta del catálogo de beneficios.
 - Sapiencia fue evaluada, pero no se halló permiso/licencia para extracción, almacenamiento/versionado y redistribución; no se habilita scraping ni sincronización.
 - ICETEX 2027-1 se incorpora como seis fichas manuales con fechas y estados observados en páginas oficiales; no se ejecutan consultas automáticas ni se infiere cierre anticipado. La revisión de fuentes S05 queda limitada a este snapshot.
-- F5.1 sigue EN PROGRESO: se añadieron ediciones ICETEX verificadas, pero la detección automática de nuevas ediciones y transiciones de estado sigue pendiente. F6.1 continúa PENDIENTE y no se materializan códigos DIVIPOLA sin licencia verificable.
-- F7.2 está COMPLETADO: los 15 destinos públicos registrados respondieron HTTP 200 y no se siguieron redirecciones.
+- F5.1 sigue EN PROGRESO: hay fichas manuales ICETEX 2027-1, Fondo Emprender 168-2026 y Prosperidad Social · entrega de telas 2025; la detección automática de nuevas ediciones y transiciones de estado sigue pendiente. F6.1 continúa PENDIENTE y no se materializan códigos DIVIPOLA sin licencia verificable.
+- F7.2 está COMPLETADO: los destinos públicos registrados se verifican sin seguir redirecciones.
 - Validación del incremento ICETEX: 97 pruebas unitarias, ESLint, TypeScript, build y verificación de fuentes (15/15) pasaron. E2E: 32/32; la aserción de Fondo Emprender usa el nombre accesible exacto para distinguir el enlace institucional de cuatro enlaces a convocatorias.
 
 ## 25 de noviembre de 2026 · Fase 0
@@ -592,3 +592,11 @@
 - El ID estable `168-2026` identifica la ficha; su estado se muestra como «Abierta según fechas publicadas; verificar fuente» y aclara que no confirma operación del formulario ni descarta cierre anticipado. La ficha consultada no mostraba una adenda visible.
 - Registro exclusivamente manual, autorizado para esta consulta. No se descargó el PDF, no se añadió migración ni se habilitó scraping/polling o automatización general de SENA. F5.1 continúa parcial.
 - Validación: 98 pruebas unitarias, ESLint, TypeScript, build y 34 pruebas E2E desktop/móvil pasaron. No se ejecutaron migraciones, consultas a Neon ni despliegues.
+
+## Prosperidad Social · Snapshot manual de entrega de telas · 7 de diciembre de 2026
+
+- La lectura manual del RSS encontró diez publicaciones recientes sobre consultas, pagos y alertas, no una convocatoria de postulación. La API WordPress expone posts/pages sin un tipo estructurado para convocatorias.
+- Se identificó una oportunidad histórica en especie: la convocatoria de entrega de telas, con la página CMS estable `wp-page-38990`; el anuncio oficial y el informe de cierre sustentan publicación el 7 de junio de 2025, plazo del 6 al 20 de junio y requisitos estructurados. Se agregó una ficha manual cerrada, sin formulario activo.
+- La invitación FIP publicada el 13 de mayo de 2026 informa cierre el 19 de mayo, pero SECOP devuelve 403 y no permitió verificar términos/requisitos; no se integró. La página de Conocimiento enlaza lineamientos de derechos en SharePoint, no inspeccionados; la ruta de términos devuelve 404. Esto no establece licencia ni permiso general.
+- No se descargaron documentos, PDFs, formularios o imágenes ni se almacenaron datos personales. No se automatizó la API/RSS, no se ejecutaron migraciones remotas, no se leyó ni modificó `.env` y no se desplegó. F5.1 sigue parcial.
+- Validación: 99 pruebas unitarias, ESLint, TypeScript, build, 18/18 enlaces oficiales y 34 pruebas E2E desktop/móvil pasaron.

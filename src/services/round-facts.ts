@@ -1,3 +1,5 @@
+import { prosperidadTelasSnapshot } from "./sources/prosperidad-telas";
+
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento", vivienda: "Vivienda" };
 export const departments = {
   antioquia: "Antioquia", bogota: "Bogotá D. C.", caldas: "Caldas", choco: "Chocó", huila: "Huila",
@@ -147,6 +149,50 @@ export const roundFacts: readonly RoundFacts[] = [
     summary: "Financiación para crear o fortalecer iniciativas productivas de población indígena en Colombia.",
     audience: "Población indígena en todo el país, con postulaciones individuales o asociativas sujetas a las bases.",
     financing: "Fondo Emprender publicó un presupuesto total de $8.000.000.000 COP para la convocatoria.",
+  },
+  {
+    programSlug: prosperidadTelasSnapshot.programSlug,
+    edition: prosperidadTelasSnapshot.edition,
+    routeKey: prosperidadTelasSnapshot.stableId,
+    topic: "emprendimiento",
+    territories: ["nacional"],
+    summary: "Entrega gratuita de telas como insumo y formación asociativa para fortalecer unidades productivas y organizaciones de economía popular.",
+    audience: "Unidades productivas, organizaciones y asociaciones comunitarias de economía popular dedicadas a confección, costura o transformación textil; conformadas por población vulnerable y con mínimo tres meses de funcionamiento comprobable.",
+    requirements: [
+      {
+        id: "poblacion-vulnerable",
+        question: "¿La organización está conformada por personas en condición de vulnerabilidad según los criterios publicados?",
+        explanation: "La publicación menciona Sisbén IV A1-C18, víctimas del conflicto, madres cabeza de hogar, jóvenes y personas con discapacidad.",
+      },
+      {
+        id: "funcionamiento",
+        question: "¿Puede comprobar al menos tres meses de funcionamiento?",
+        explanation: "La publicación exige un mínimo de tres meses de funcionamiento comprobable.",
+      },
+      {
+        id: "constitucion-legal",
+        question: "¿La organización está legalmente constituida?",
+        explanation: "La convocatoria incluye la constitución legal entre sus requisitos habilitantes.",
+      },
+      {
+        id: "actividad-textil",
+        question: "¿Desarrolla actividades de confección, costura, diseño o transformación textil y cuenta con capacidad básica instalada?",
+        explanation: "La publicación pide actividad textil y capacidad instalada básica, como máquinas, lugar de trabajo y talento humano.",
+      },
+      {
+        id: "territorio-nacional",
+        question: "¿Está ubicada en Colombia?",
+        explanation: "La convocatoria admite organizaciones ubicadas en el territorio nacional.",
+      },
+      {
+        id: "formulario-soportes",
+        question: "¿Completó el formulario y adjuntó los soportes requeridos?",
+        explanation: "La inscripción exige completar el formulario oficial y adjuntar los documentos de soporte solicitados.",
+      },
+    ],
+    financing: "Entrega en especie de rollos de tela y formación asociativa. La nota de apertura informó un valor global superior a $100.000 millones para las existencias, sin monto asignado por organización.",
+    officialStatusNote: "El informe oficial de cierre confirma que las postulaciones se recibieron del 6 al 20 de junio de 2025 y que el proceso terminó.",
+    officialStatusSourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
   },
   {
     programSlug: "fondos-sapiencia-pregrados", edition: "2027-1",

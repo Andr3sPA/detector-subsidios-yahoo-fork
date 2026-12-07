@@ -14,6 +14,7 @@ import {
 } from "../../src/db/schema";
 import { saveOfficialRound } from "../../src/repositories/official-round";
 import { saveIcetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
+import { saveProsperidadTelasRound } from "../../src/repositories/prosperidad-pilot";
 
 it("upgrades a catalog at migration 0006 and records only verified round changes", async () => {
   const tempRoot = resolve(tmpdir());
@@ -228,6 +229,29 @@ it("upgrades a catalog at migration 0006 and records only verified round changes
       closes_on: "2026-11-20",
     });
     expect(icetexRounds.rows.filter(({ closes_on }) => closes_on === "2027-02-19")).toHaveLength(5);
+
+    await saveProsperidadTelasRound(db, new Date("2026-12-07T14:46:17Z"), "insert");
+    const textilesRound = await postgres.query<{
+      edition: string;
+      opens_on: string;
+      closes_on: string;
+      canonical_url: string;
+    }>(`
+      SELECT rounds.edition, rounds.opens_on::text, rounds.closes_on::text, sources.canonical_url
+      FROM program_rounds rounds
+      INNER JOIN programs ON programs.id = rounds.program_id
+      INNER JOIN data_sources sources ON sources.id = rounds.source_id
+      WHERE programs.slug = 'prosperidad-social-entrega-telas'
+    `);
+    expect(textilesRound.rows).toEqual([{
+      edition: "2025 · Entrega de telas",
+      opens_on: "2025-06-06",
+      closes_on: "2025-06-20",
+      canonical_url: "https://prosperidadsocial.gov.co/Noticias/prosperidad-social-abre-convocatoria-para-que-organizaciones-de-la-economia-popular-reciban-telas-como-insumos-productivos/",
+    }]);
+    expect((await db.select().from(programRoundRequirementVersions))
+      .filter(({ edition }) => edition === "2025 · Entrega de telas"))
+      .toHaveLength(1);
   } finally {
     await postgres.close();
     if (dirname(resolve(baselineFolder)) === tempRoot) await rm(baselineFolder, { recursive: true });

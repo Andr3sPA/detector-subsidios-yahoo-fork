@@ -28,10 +28,12 @@ it("mantiene cada enlace publicado en Fuentes dentro del allowlist del verificad
   const publicLinkFiles = [
     "../../src/repositories/atenea-pilot.ts",
     "../../src/repositories/sena-pilot.ts",
+    "../../src/repositories/prosperidad-pilot.ts",
     "../../src/repositories/meta-housing.ts",
     "../../src/repositories/sapiencia-pilot.ts",
     "../../src/repositories/icetex-pilot.ts",
     "../../src/services/round-facts.ts",
+    "../../src/services/sources/prosperidad-telas.ts",
   ];
   for (const file of publicLinkFiles) {
     const sourceText = await readFile(new URL(file, import.meta.url), "utf8");
@@ -82,6 +84,8 @@ it("admite únicamente los hosts oficiales registrados de forma exacta", async (
     "https://vivienda.meta.gov.co/",
     "https://historico.sena.edu.co/es-co/trabajo/convocatoria.pdf",
     "https://www.fondoemprender.com/SitePages/convocatoria.aspx",
+    "https://prosperidadsocial.gov.co/Noticias/prosperidad-social-abre-convocatoria-para-que-organizaciones-de-la-economia-popular-reciban-telas-como-insumos-productivos/",
+    "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
     "https://devx.meta.gov.co/media/resolucion.pdf",
     "https://sapiencia.gov.co/convocatoria/",
     "https://web.icetex.gov.co/calendario-de-pregrado",
