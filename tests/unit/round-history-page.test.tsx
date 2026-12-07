@@ -231,7 +231,10 @@ it("shows the official ICETEX status note without linking to an unavailable assi
     }),
   }));
   expect(html).toContain("Estado informado por la entidad");
+  expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
+  expect(html).toContain("La página del Plan Flexible informa convocatoria abierta");
   expect(html).toContain("https://web.icetex.gov.co/es/-/tu-pagas-el-30");
+  expect(html).toContain("Ver evidencia oficial de este estado");
   expect(html).toContain("Publicación o actualización oficial");
   expect(html).not.toContain("Revisar requisitos en el asistente");
 });

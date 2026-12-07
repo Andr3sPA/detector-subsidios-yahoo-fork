@@ -85,8 +85,12 @@ it("registra la convocatoria histórica de telas con ID CMS, requisitos y cierre
     "formulario-soportes",
   ]);
   expect(facts.financing).toContain("sin monto asignado por organización");
-  expect(facts.officialStatusNote).toContain("6 al 20 de junio de 2025");
-  expect(facts.officialStatusSourceUrl).toBe("https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/");
+  expect(facts.officialStatusObservation).toMatchObject({
+    status: "closed",
+    observedOn: "2025-07-04",
+    sourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
+  });
+  expect(facts.officialStatusObservation?.note).toContain("la evaluación de solicitudes continuaba");
   expect(getRoundStatus(
     { opensOn: evidence.startsOn, closesOn: evidence.endsOn, closesAt: null },
     new Date("2026-12-07T12:00:00-05:00"),
@@ -150,10 +154,12 @@ it("registra separadamente las seis líneas ICETEX con fechas publicadas de la e
   const medicine = icetexUndergrad2027Rounds.find(({ line }) => line === "Plan Formación en Medicina");
   if (!medicine) throw new Error("Falta la edición de Formación en Medicina.");
   expect(medicine).toMatchObject({ startsOn: "2026-11-03", endsOn: "2026-11-20" });
-  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusNote)
-    .toContain("puede cerrar antes");
-  expect(findRoundFacts("icetex-pregrado-formacion-medicina", "2027-1")?.officialStatusNote)
-    .toContain("no disponible");
+  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusObservation)
+    .toMatchObject({ status: "open", observedOn: "2026-12-07" });
+  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusObservation?.note)
+    .toContain("pueden cerrar antes");
+  expect(findRoundFacts("icetex-pregrado-formacion-medicina", "2027-1")?.officialStatusObservation)
+    .toMatchObject({ status: "unavailable", observedOn: "2026-12-07" });
   expect(getRoundStatus(
     { opensOn: flexibleLines[0].startsOn, closesOn: flexibleLines[0].endsOn, closesAt: null },
     new Date("2026-12-06T17:00:00Z"),
@@ -162,4 +168,20 @@ it("registra separadamente las seis líneas ICETEX con fechas publicadas de la e
     { opensOn: medicine.startsOn, closesOn: medicine.endsOn, closesAt: null },
     new Date("2026-12-06T17:00:00Z"),
   )).toBe("closed");
+});
+
+it("mantiene cada observación oficial asociada a una edición, fecha ISO y fuente específica", () => {
+  const observations = [
+    findRoundFacts("prosperidad-social-entrega-telas", "2025 · Entrega de telas")?.officialStatusObservation,
+    ...icetexUndergrad2027Rounds.map(({ programId, edition }) =>
+      findRoundFacts(programId, edition)?.officialStatusObservation),
+  ].filter((observation) => observation !== undefined);
+
+  expect(observations).toHaveLength(7);
+  for (const observation of observations) {
+    expect(observation.observedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(new Date(`${observation.observedOn}T00:00:00Z`).toISOString().slice(0, 10))
+      .toBe(observation.observedOn);
+    expect(observation.sourceUrl).toMatch(/^https:\/\/(prosperidadsocial\.gov\.co|web\.icetex\.gov\.co)\//);
+  }
 });
