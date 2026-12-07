@@ -79,6 +79,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
           <span className="state-label w-fit" data-state={round.status}>
             {round.status === "open" ? facts?.statusLabel ?? directoryStatusLabels[round.status] : directoryStatusLabels[round.status]}
           </span>
+          <p className="text-sm">Estado calculado según las fechas publicadas; no confirma que el formulario acepte solicitudes.</p>
           {facts?.statusDisclaimer && <p className="text-sm">{facts.statusDisclaimer}</p>}
           <dl className="grid gap-3">
             <div><dt className="font-semibold">Tipo de beneficio</dt><dd>{round.benefitType ? benefitTypeLabels[round.benefitType] : "No publicada"}</dd></div>

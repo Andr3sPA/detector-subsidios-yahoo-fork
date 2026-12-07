@@ -231,10 +231,44 @@ it("shows the official ICETEX status note without linking to an unavailable assi
     }),
   }));
   expect(html).toContain("Estado informado por la entidad");
+  expect(html).toContain("Estado calculado según las fechas publicadas; no confirma que el formulario acepte solicitudes.");
   expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
   expect(html).toContain("La página del Plan Flexible informa convocatoria abierta");
   expect(html).toContain("https://web.icetex.gov.co/es/-/tu-pagas-el-30");
   expect(html).toContain("Ver evidencia oficial de este estado");
   expect(html).toContain("Publicación o actualización oficial");
   expect(html).not.toContain("Revisar requisitos en el asistente");
+});
+
+it("keeps a date-derived closed label separate from a later official open observation", async () => {
+  vi.stubEnv("DATABASE_URL", "test-database");
+  vi.mocked(selectProgramRound).mockResolvedValue([{
+    programSlug: "icetex-pregrado-talento-stem",
+    programName: "Crédito educativo de pregrado · Plan Talento STEM",
+    entityName: "ICETEX",
+    edition: "2027-1",
+    opensOn: "2026-11-03",
+    opensAt: null,
+    closesAt: null,
+    closesOn: "2026-12-06",
+    publishedOn: "2026-12-04",
+    benefitType: "financing",
+    sourceUrl: "https://web.icetex.gov.co/calendario-de-pregrado",
+    lastVerifiedAt: null,
+  }]);
+  vi.mocked(listProgramRoundHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundCoverageHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundFinancingHistory).mockResolvedValue([]);
+  vi.mocked(listProgramRoundRequirementHistory).mockResolvedValue([]);
+
+  const html = renderToStaticMarkup(await Page({
+    params: Promise.resolve({
+      programa: "icetex-pregrado-talento-stem",
+      edicion: "2027-1",
+    }),
+  }));
+  expect(html).toContain('data-state="closed"');
+  expect(html).toContain(">Cerrada</span>");
+  expect(html).toContain("Estado calculado según las fechas publicadas");
+  expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
 });
