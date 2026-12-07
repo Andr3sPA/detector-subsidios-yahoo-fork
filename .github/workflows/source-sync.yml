@@ -5,6 +5,7 @@ on:
     - cron: "17 12 * * 1"
     - cron: "17 12 1 * *"
     - cron: "17 12 15 * *"
+    - cron: "17 13 15 * *"
   workflow_dispatch:
     inputs:
       source:
@@ -16,6 +17,7 @@ on:
           - minvivienda
           - suit
           - inder
+          - monitor
         default: both
 
 permissions:
@@ -114,3 +116,33 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+
+  source-monitor:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 13 15 * *') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.source == 'monitor')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: source-monitor-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check database secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Configure DATABASE_URL in GitHub Actions secrets."
+            exit 1
+          fi
+      - name: Monitor approved public dataset metadata
+        run: npm run sources:monitor
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
