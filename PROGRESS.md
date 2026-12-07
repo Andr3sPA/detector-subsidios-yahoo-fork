@@ -2,7 +2,7 @@
 
 ## Estado actual · 7 de diciembre de 2026
 
-- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público. La rama de trabajo para este incremento parte de `origin/main` en `5b290765a168a1aa105166d7c062e09cb6d40580`, que ya incluye la fusión de PR #73.
+- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público. Este incremento parte de `origin/main` en `e74406e4286e6f2b342b45673656768faebdd205`, que incluye la fusión de los PR #73 y #74.
 - F2.2 está COMPLETADO dentro del alcance estricto de SUIT y MinVivienda S08; las fuentes S02-S07 no se incorporan. La observación de INDER está programada como historial de actividad separado, no como oferta del catálogo de beneficios.
 - Sapiencia fue evaluada, pero no se halló permiso/licencia para extracción, almacenamiento/versionado y redistribución; no se habilita scraping ni sincronización.
 - ICETEX 2027-1 se incorpora como seis fichas manuales con fechas y estados observados en páginas oficiales; no se ejecutan consultas automáticas ni se infiere cierre anticipado. La revisión de fuentes S05 queda limitada a este snapshot.
@@ -600,3 +600,11 @@
 - La invitación FIP publicada el 13 de mayo de 2026 informa cierre el 19 de mayo, pero SECOP devuelve 403 y no permitió verificar términos/requisitos; no se integró. La página de Conocimiento enlaza lineamientos de derechos en SharePoint, no inspeccionados; la ruta de términos devuelve 404. Esto no establece licencia ni permiso general.
 - No se descargaron documentos, PDFs, formularios o imágenes ni se almacenaron datos personales. No se automatizó la API/RSS, no se ejecutaron migraciones remotas, no se leyó ni modificó `.env` y no se desplegó. F5.1 sigue parcial.
 - Validación: 99 pruebas unitarias, ESLint, TypeScript, build, 18/18 enlaces oficiales y 34 pruebas E2E desktop/móvil pasaron.
+
+## F5.1 · Observaciones oficiales de estado por edición · 7 de diciembre de 2026
+
+- Se contrastaron directamente las páginas de ICETEX Plan Flexible y Plan Progresivo y el informe de cierre de la convocatoria de telas; no se usó el RSS, una API de descubrimiento ni un listado general como evidencia del estado.
+- Las fichas muestran separadamente una observación de la entidad, su fecha y enlace directo por edición: cinco líneas ICETEX Plan Flexible como abiertas al 7 de diciembre, Formación en Medicina como no disponible al 7 de diciembre, y telas como inscripción cerrada según el informe del 4 de julio de 2025 (con evaluación aún en curso).
+- Esta evidencia manual no confirma la operación del formulario, no se propaga a otras ediciones y no crea eventos ni versiones automáticas. El directorio conserva su clasificación calculada desde las fechas publicadas; el versionado histórico de observaciones explícitas sigue pendiente.
+- No se añadieron fuentes ni se consultaron listados generales, no se alteraron PRs fusionados, no se leyeron ni cambiaron `.env`, ni se ejecutaron migraciones remotas o despliegues.
+- Validación: 100 pruebas unitarias, ESLint, TypeScript, build, 18/18 enlaces oficiales y 34 pruebas E2E desktop/móvil pasaron. No se ejecutaron migraciones, consultas a Neon ni despliegues.

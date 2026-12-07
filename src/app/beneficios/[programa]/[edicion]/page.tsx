@@ -114,12 +114,20 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             <h2 className="font-bold">Financiación, cupos o recursos anunciados</h2>
             <p>{facts?.financing ?? "No publicados en la evidencia revisada."}</p>
           </section>
-          {facts?.officialStatusNote && facts.officialStatusSourceUrl && (
+          {facts?.officialStatusObservation && (
             <section>
               <h2 className="font-bold">Estado informado por la entidad</h2>
-              <p>{facts.officialStatusNote}</p>
-              <OfficialSourceLink href={facts.officialStatusSourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
-                Consultar actualización oficial
+              <p>
+                {facts.officialStatusObservation.status === "open"
+                  ? "Inscripción abierta"
+                  : facts.officialStatusObservation.status === "closed"
+                    ? "Inscripción cerrada"
+                    : "No disponible"}{" "}
+                según la fuente consultada el {calendarDate(facts.officialStatusObservation.observedOn)}.
+              </p>
+              <p>{facts.officialStatusObservation.note}</p>
+              <OfficialSourceLink href={facts.officialStatusObservation.sourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
+                Ver evidencia oficial de este estado
               </OfficialSourceLink>
             </section>
           )}

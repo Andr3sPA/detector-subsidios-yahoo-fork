@@ -36,8 +36,12 @@ type RoundFacts = {
   steps?: readonly string[];
   statusLabel?: string;
   statusDisclaimer?: string;
-  officialStatusNote?: string;
-  officialStatusSourceUrl?: string;
+  officialStatusObservation?: {
+    status: "open" | "closed" | "unavailable";
+    observedOn: string;
+    note: string;
+    sourceUrl: string;
+  };
 };
 
 export type OfficialRequirement = {
@@ -191,8 +195,12 @@ export const roundFacts: readonly RoundFacts[] = [
       },
     ],
     financing: "Entrega en especie de rollos de tela y formación asociativa. La nota de apertura informó un valor global superior a $100.000 millones para las existencias, sin monto asignado por organización.",
-    officialStatusNote: "El informe oficial de cierre confirma que las postulaciones se recibieron del 6 al 20 de junio de 2025 y que el proceso terminó.",
-    officialStatusSourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
+    officialStatusObservation: {
+      status: "closed",
+      observedOn: "2025-07-04",
+      note: "El informe oficial confirma que la inscripción cerró después de recibir postulaciones del 6 al 20 de junio de 2025; la evaluación de solicitudes continuaba.",
+      sourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
+    },
   },
   {
     programSlug: "fondos-sapiencia-pregrados", edition: "2027-1",
@@ -255,8 +263,12 @@ export const roundFacts: readonly RoundFacts[] = [
     ...round,
     topic: "educacion" as const,
     territories: ["nacional"] as const,
-    officialStatusNote: "El Plan Flexible figuraba como convocatoria abierta en la consulta del 6 de diciembre de 2026. El ICETEX advierte que el formulario puede cerrar antes por disponibilidad de recursos; verifica el estado oficial antes de postular.",
-    officialStatusSourceUrl: "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+    officialStatusObservation: {
+      status: "open" as const,
+      observedOn: "2026-12-07",
+      note: "La página del Plan Flexible informa convocatoria abierta para estas líneas y advierte que los formularios pueden cerrar antes por disponibilidad de recursos.",
+      sourceUrl: "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+    },
   })),
   {
     programSlug: "icetex-pregrado-formacion-medicina",
@@ -265,8 +277,12 @@ export const roundFacts: readonly RoundFacts[] = [
     territories: ["nacional"],
     summary: "Crédito educativo de pregrado 2027-1 para Formación en Medicina, modalidad de sostenimiento.",
     audience: "Programas de pregrado en Medicina en Colombia, modalidad de sostenimiento.",
-    officialStatusNote: "El calendario fija el cierre de formularios para el 20 de noviembre de 2026 y limita esta línea a sostenimiento. La página del Plan Progresivo la indicaba como no disponible en la consulta del 6 de diciembre de 2026.",
-    officialStatusSourceUrl: "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40",
+    officialStatusObservation: {
+      status: "unavailable" as const,
+      observedOn: "2026-12-07",
+      note: "La página del Plan Progresivo informa que la convocatoria 2027-1 de Formación en Medicina no se encuentra disponible.",
+      sourceUrl: "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40",
+    },
   },
 ];
 

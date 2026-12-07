@@ -37,7 +37,7 @@ it("mantiene cada enlace publicado en Fuentes dentro del allowlist del verificad
   ];
   for (const file of publicLinkFiles) {
     const sourceText = await readFile(new URL(file, import.meta.url), "utf8");
-    for (const [, url] of sourceText.matchAll(/\b(?:sourceUrl|applicationUrl|officialStatusSourceUrl):\s*"([^"]+)"/g)) {
+    for (const [, url] of sourceText.matchAll(/\b(?:sourceUrl|applicationUrl):\s*"([^"]+)"/g)) {
       expect(registryUrls.has(url), `Missing UI destination from registry: ${url}`).toBe(true);
     }
   }
