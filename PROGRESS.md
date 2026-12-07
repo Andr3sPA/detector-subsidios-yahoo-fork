@@ -1,7 +1,8 @@
 # Progreso
 
-## Estado actual · 6 de diciembre de 2026
+## Estado actual · 7 de diciembre de 2026
 
+- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público y GitHub confirma `main` en `87ea7fe8b2ae461b52abd55d5510cff99ff79625`.
 - F2.2 está COMPLETADO dentro del alcance estricto de SUIT y MinVivienda S08; las fuentes S02-S07 no se incorporan. La observación de INDER está programada como historial de actividad separado, no como oferta del catálogo de beneficios.
 - Sapiencia fue evaluada, pero no se halló permiso/licencia para extracción, almacenamiento/versionado y redistribución; no se habilita scraping ni sincronización.
 - ICETEX 2027-1 se incorpora como seis fichas manuales con fechas y estados observados en páginas oficiales; no se ejecutan consultas automáticas ni se infiere cierre anticipado. La revisión de fuentes S05 queda limitada a este snapshot.
