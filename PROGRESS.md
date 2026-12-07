@@ -579,3 +579,8 @@
 - La página del Plan Flexible mostraba convocatoria abierta y la del Plan Progresivo informaba que no estaba disponible en la revisión del 6 de diciembre. Las fichas enlazan ambas fuentes, muestran esa observación fechada y advierten que los formularios pueden cerrar antes por disponibilidad; no se infiere un cierre anticipado.
 - La lectura fue manual y autorizada por el usuario; se conservan solo hechos estructurados, nombres de línea y citas. No se programó scraping, no se copiaron imágenes o descripciones extensas y no se migró Neon ni se desplegó. La validez del estado requiere una nueva revisión de la fuente antes de postular.
 - La validación final pasó: 97 pruebas unitarias, ESLint, TypeScript, build y los 15 enlaces públicos (HTTP 200). E2E: 32/32 tras ajustar la aserción de Fondo Emprender para seleccionar el enlace institucional por su nombre exacto.
+
+## Accesibilidad · Salto al contenido · 7 de diciembre de 2026
+
+- Se confirmó con Playwright que el enlace global «Saltar al contenido» actualizaba el fragmento, pero no movía el foco al landmark principal. Se hizo enfocable programáticamente el elemento `<main>` con `tabIndex={-1}` y se añadió una prueba E2E de teclado.
+- Validación: 97 pruebas unitarias, ESLint, TypeScript, build y 34 pruebas E2E desktop/móvil pasaron. No se ejecutaron migraciones, consultas a Neon ni despliegues.
