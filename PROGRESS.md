@@ -654,3 +654,9 @@
 - La migración local 0018 guarda el actor de GitHub, la decisión, una nota breve y el identificador de ejecución. La operación actualiza la señal y añade auditoría en una sentencia idempotente; el resumen de Actions no publica la nota y el job se serializa con el monitor. Se reutiliza el secreto existente `DATABASE_URL`; no se añaden credenciales.
 - El workflow requiere las migraciones 0016 y 0018 en la base autorizada. No se ejecutó el workflow ni se aplicaron migraciones remotas; el panel autenticado y el historial general de ejecuciones siguen pendientes de F8.2.
 - Validación: 6 pruebas unitarias/de integración enfocadas pasaron, incluida la migración PGlite hasta 0018, cierre de señal, seguimiento pendiente, idempotencia, validaciones y ausencia de migración. ESLint, TypeScript y build de producción pasaron; la vista de revisión pasó E2E desktop y móvil. No se aplicaron migraciones remotas, no se ejecutó el workflow ni se usaron nuevos secretos.
+
+## F9.1 · Respuestas HTTP de la ficha pública · 7 de diciembre de 2026
+
+- La ficha de una edición inexistente conserva el 404 de `notFound()`. Un fallo de base de datos ya no se convierte en HTML de indisponibilidad con HTTP 200: el error se propaga para que Next.js responda con error de servidor.
+- Validación: 121/121 pruebas unitarias, ESLint, TypeScript, build de producción y la prueba E2E del HTTP 500 con `DATABASE_URL` deliberadamente sin configurar (desktop y móvil). La prueba unitaria verifica también el 404 y que el fallback por falta de tablas de historial siga funcionando.
+- No se ejecutó `db:check:deploy` porque usaría una conexión externa; no se leyó ni modificó `.env`, no se aplicaron migraciones remotas, no se ejecutó el workflow ni se desplegó. F9.1 sigue pendiente de que el usuario aplique las migraciones necesarias y confirme el preflight en la base autorizada.

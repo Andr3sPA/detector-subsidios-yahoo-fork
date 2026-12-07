@@ -64,10 +64,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
         persistedStatusObservations: [],
       } as const;
     }
-  }).catch(() => undefined);
-  if (!result) {
-    return <div className="directory-notice"><h1 className="display-title">Ficha no disponible</h1><Link href="/beneficios" className="underline">Volver al directorio</Link></div>;
-  }
+  });
   const {
     data: [[record], history, coverageHistory, financingHistory, requirementHistory],
     historyAvailable,

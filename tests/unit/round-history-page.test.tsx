@@ -32,6 +32,22 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+it("returns a 404 for an unknown edition", async () => {
+  vi.mocked(selectProgramRound).mockResolvedValue([]);
+
+  await expect(Page({
+    params: Promise.resolve({ programa: "desconocido", edicion: "desconocida" }),
+  })).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+});
+
+it("propagates database failures so the route returns a server error", async () => {
+  batch.mockRejectedValueOnce(new Error("Database unavailable"));
+
+  await expect(Page({
+    params: Promise.resolve({ programa: "fondo-emprender-sena", edicion: "168-2026" }),
+  })).rejects.toThrow("Database unavailable");
+});
+
 it("muestra la ficha base cuando faltan las tablas de historial", async () => {
   batch.mockRejectedValueOnce(Object.assign(new Error("Undefined table"), { code: "42P01" }));
   vi.mocked(selectProgramRound).mockResolvedValue([{
