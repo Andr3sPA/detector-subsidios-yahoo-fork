@@ -2,7 +2,8 @@ import { expect, it } from "vitest";
 import { getRoundStatus } from "../../src/repositories/program-rounds";
 import { icetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
 import { readDirectoryFilters } from "../../src/services/directory-filters";
-import { findRoundFacts, findRoundsByAudience, matchesCoverage } from "../../src/services/round-facts";
+import { findRoundFacts, findRoundsByAudience, matchesCoverage, roundHref } from "../../src/services/round-facts";
+import { senaVolverACrecerSnapshot } from "../../src/repositories/sena-pilot";
 
 const round = { opensOn: "2026-10-29", closesAt: new Date("2026-11-19T17:00:00Z") };
 
@@ -29,6 +30,33 @@ it("encuentra una edición en cada departamento cubierto y conserva la cobertura
   expect(matchesCoverage(["san-agustin"], "huila")).toBe(true);
   expect(matchesCoverage(["san-agustin"], "san-agustin")).toBe(true);
   expect(matchesCoverage(["nacional"], "huila")).toBe(false);
+});
+
+it("registra Volver a Crecer con ID estable y deriva su apertura solo del plazo publicado", () => {
+  const { stableId, edition, evidence, closesAt } = senaVolverACrecerSnapshot;
+  const facts = findRoundFacts("fondo-emprender-sena", edition);
+  if (!facts) throw new Error("Falta la ficha de Volver a Crecer");
+
+  expect(stableId).toBe("168-2026");
+  expect(facts.routeKey).toBe(stableId);
+  expect(facts.routeAliases).toContain("168-volver-a-crecer");
+  expect(roundHref("fondo-emprender-sena", edition)).toBe("/beneficios/fondo-emprender-sena/168-2026");
+  expect(evidence).toMatchObject({
+    sourceUrl: "https://www.fondoemprender.com/SitePages/FondoEmprenderConv1682026.aspx",
+    publishedOn: "2026-10-27",
+    startsOn: "2026-10-27",
+    endsOn: "2026-12-30",
+  });
+  expect(new Date(closesAt).toISOString()).toBe("2026-12-30T23:00:00.000Z");
+  expect(facts.financing).toContain("$34.140.799.482 COP");
+  expect(facts.audience).toContain("formalmente constituidos");
+  expect(facts.audience).toContain("afectación acreditada");
+  expect(facts.statusLabel).toBe("Abierta según fechas publicadas; verificar fuente");
+  expect(facts.statusDisclaimer).toContain("no confirma que el formulario siga operando");
+
+  const round = { opensOn: evidence.startsOn, closesAt: new Date(closesAt), closesOn: null };
+  expect(getRoundStatus(round, new Date("2026-12-07T12:00:00-05:00"))).toBe("open");
+  expect(getRoundStatus(round, new Date(closesAt))).toBe("closed");
 });
 
 it("respeta el cambio de día en Bogotá y mantiene la hora de apertura sin confirmar", () => {

@@ -148,7 +148,10 @@ export default async function Page({ searchParams }: {
             const detail = roundHref(round.programSlug, round.edition);
             return (
               <li key={`${round.programSlug}:${round.edition}`} className="round-card">
-                <span className="state-label" data-state={round.status}>{directoryStatusLabels[round.status]}</span>
+                <span className="state-label" data-state={round.status}>
+                  {round.status === "open" ? facts?.statusLabel ?? directoryStatusLabels[round.status] : directoryStatusLabels[round.status]}
+                </span>
+                {facts?.statusDisclaimer && <p className="text-sm">{facts.statusDisclaimer}</p>}
                 <h3 className="directory-round-title"><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h3>
                 <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
