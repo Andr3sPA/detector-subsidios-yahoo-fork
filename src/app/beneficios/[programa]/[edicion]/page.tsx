@@ -115,23 +115,35 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
             <h2 className="font-bold">Financiación, cupos o recursos anunciados</h2>
             <p>{facts?.financing ?? "No publicados en la evidencia revisada."}</p>
           </section>
-          {facts?.officialStatusObservation && (
+          {facts?.officialStatusObservations?.length ? (
             <section>
-              <h2 className="font-bold">Estado informado por la entidad</h2>
-              <p>
-                {facts.officialStatusObservation.status === "open"
-                  ? "Inscripción abierta"
-                  : facts.officialStatusObservation.status === "closed"
-                    ? "Inscripción cerrada"
-                    : "No disponible"}{" "}
-                según la fuente consultada el {calendarDate(facts.officialStatusObservation.observedOn)}.
-              </p>
-              <p>{facts.officialStatusObservation.note}</p>
-              <OfficialSourceLink href={facts.officialStatusObservation.sourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
-                Ver evidencia oficial de este estado
-              </OfficialSourceLink>
+              <h2 className="font-bold">Historial de observaciones oficiales de estado</h2>
+              <p>Estas observaciones reflejan lo que informó la entidad en cada fecha; no reemplazan el cronograma ni confirman que el formulario siga operando.</p>
+              <ol className="mt-3 grid gap-4">
+                {[...facts.officialStatusObservations]
+                  .sort((left, right) => right.observedOn.localeCompare(left.observedOn))
+                  .map((observation) => (
+                    <li
+                      key={`${observation.observedOn}:${observation.sourceUrl}:${observation.status}:${observation.note}`}
+                      className="border-l-2 border-[var(--green)] pl-4"
+                    >
+                      <p className="font-semibold">
+                        {observation.status === "open"
+                          ? "Inscripción abierta"
+                          : observation.status === "closed"
+                            ? "Inscripción cerrada"
+                            : "No disponible"}{" "}
+                        según la fuente consultada el {calendarDate(observation.observedOn)}.
+                      </p>
+                      <p>{observation.note}</p>
+                      <OfficialSourceLink href={observation.sourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
+                        Ver evidencia oficial de esta observación
+                      </OfficialSourceLink>
+                    </li>
+                  ))}
+              </ol>
             </section>
-          )}
+          ) : null}
           <section>
             <h2 className="font-bold">Proceso publicado</h2>
             {facts?.steps

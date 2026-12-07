@@ -2,7 +2,7 @@
 
 ## Estado actual · 7 de diciembre de 2026
 
-- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público. Este incremento parte de `origin/main` en `e74406e4286e6f2b342b45673656768faebdd205`, que incluye la fusión de los PR #73 y #74.
+- F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público. Este incremento parte de `origin/main` en `a0048c99b471a81563eee972e82016cbb35f8b43`, que incluye la fusión del PR #78 y la vista de revisión técnica de fuentes.
 - F2.2 está COMPLETADO dentro del alcance estricto de SUIT y MinVivienda S08; las fuentes S02-S07 no se incorporan. La observación de INDER está programada como historial de actividad separado, no como oferta del catálogo de beneficios.
 - Sapiencia fue evaluada, pero no se halló permiso/licencia para extracción, almacenamiento/versionado y redistribución; no se habilita scraping ni sincronización.
 - ICETEX 2027-1 se incorpora como seis fichas manuales con fechas y estados observados en páginas oficiales; no se ejecutan consultas automáticas ni se infiere cierre anticipado. La revisión de fuentes S05 queda limitada a este snapshot.
@@ -622,3 +622,9 @@
 - La búsqueda oficial ya documentada no reveló otra fuente de oportunidades apta para integrar. En su lugar, `/fuentes/revision` presenta señales `needs_review` de los tres datasets aprobados, con fecha, HTTP y enlace al registro oficial; el repositorio limita la consulta a esos IDs y destinos conocidos.
 - La vista es pública y solo lectura: no presenta huellas ni validadores, no recoge anotaciones y no permite cerrar señales ni modificar el catálogo. La migración local 0016 sigue siendo necesaria para leer la cola; su ausencia se muestra explícitamente. Resolver señales de forma autorizada permanece pendiente de F8.2. No se ejecutaron migraciones remotas.
 - Validación: `npm run test -- --maxWorkers=1` (114/114), ESLint, TypeScript y build pasaron; 34 pruebas E2E generales y 2 pruebas E2E de la nueva vista (desktop y móvil) pasaron. La ejecución unitaria paralela inicial excedió el timeout de un test de migración existente; la suite serial completó correctamente.
+
+## F5.1 · Historial de observaciones oficiales de estado · 7 de diciembre de 2026
+
+- El detalle de edición ahora conserva y muestra cada observación oficial manual registrada, de la más reciente a la más antigua, con su fecha, nota y enlace directo a evidencia. ICETEX muestra las consultas del 6 y 7 de diciembre por cada línea; la convocatoria de telas mantiene su observación de cierre del 4 de julio de 2025.
+- Las observaciones repetidas no se etiquetan como transiciones ni reemplazan el estado calculado a partir del cronograma. No se añadieron fuentes, automatización, migraciones, claves ni consultas remotas.
+- Validación: 114/114 pruebas unitarias, ESLint, TypeScript, build y 36 pruebas E2E desktop/móvil pasaron. La prueba de renderizado de ficha verifica el orden de las observaciones y la separación respecto al estado calculado.
