@@ -171,14 +171,32 @@ it("registra separadamente las seis líneas ICETEX con fechas publicadas de la e
 });
 
 it("mantiene cada observación oficial asociada a una edición, fecha ISO y fuente específica", () => {
-  const observations = [
-    findRoundFacts("prosperidad-social-entrega-telas", "2025 · Entrega de telas")?.officialStatusObservation,
-    ...icetexUndergrad2027Rounds.map(({ programId, edition }) =>
-      findRoundFacts(programId, edition)?.officialStatusObservation),
-  ].filter((observation) => observation !== undefined);
+  const textileObservation = findRoundFacts(
+    "prosperidad-social-entrega-telas",
+    "2025 · Entrega de telas",
+  )?.officialStatusObservation;
+  expect(textileObservation).toMatchObject({
+    status: "closed",
+    observedOn: "2025-07-04",
+    sourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
+  });
 
-  expect(observations).toHaveLength(7);
-  for (const observation of observations) {
+  const observations = icetexUndergrad2027Rounds.map(({ programId, edition, line }) => {
+    const observation = findRoundFacts(programId, edition)?.officialStatusObservation;
+    expect(observation, `Falta observación para ${line}`).toBeDefined();
+    expect(observation).toMatchObject({
+      observedOn: "2026-12-07",
+      sourceUrl: line === "Plan Formación en Medicina"
+        ? "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40"
+        : "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
+      status: line === "Plan Formación en Medicina" ? "unavailable" : "open",
+    });
+    return observation;
+  });
+
+  expect(observations).toHaveLength(6);
+  for (const observation of [...observations, textileObservation]) {
+    if (!observation) throw new Error("Falta una observación oficial");
     expect(observation.observedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Date(`${observation.observedOn}T00:00:00Z`).toISOString().slice(0, 10))
       .toBe(observation.observedOn);
