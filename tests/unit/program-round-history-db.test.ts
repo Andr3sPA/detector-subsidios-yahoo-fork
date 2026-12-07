@@ -24,6 +24,7 @@ import {
 } from "../../src/repositories/program-round-status-observations";
 import { recordSourceMonitorReview } from "../../src/repositories/source-monitor";
 import { sourceMonitorTargets } from "../../src/services/source-monitor";
+import { checkRoundHistory } from "../../scripts/round-history-check";
 
 it("upgrades a catalog at migration 0006 and records only verified round changes", async () => {
   const tempRoot = resolve(tmpdir());
@@ -347,6 +348,25 @@ it("upgrades a catalog at migration 0006 and records only verified round changes
     expect((await db.select().from(sourceMonitorState))
       .find(({ sourceKey }) => sourceKey === followUpTarget.sourceKey)?.needsReview).toBe(true);
     expect(await db.select().from(sourceMonitorReviews)).toHaveLength(2);
+
+    const previousExitCode = process.exitCode;
+    try {
+      process.exitCode = undefined;
+      await checkRoundHistory(false, (query) => db.execute(query));
+      expect(process.exitCode).toBeUndefined();
+    } finally {
+      process.exitCode = previousExitCode;
+    }
+
+    await postgres.exec("DROP TABLE source_monitor_reviews");
+    const missingTablePreviousExitCode = process.exitCode;
+    try {
+      process.exitCode = undefined;
+      await checkRoundHistory(false, (query) => db.execute(query));
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = missingTablePreviousExitCode;
+    }
   } finally {
     await postgres.close();
     if (dirname(resolve(baselineFolder)) === tempRoot) await rm(baselineFolder, { recursive: true });

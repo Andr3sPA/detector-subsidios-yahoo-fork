@@ -10,6 +10,13 @@
 - F7.2 está COMPLETADO: los destinos públicos registrados se verifican sin seguir redirecciones.
 - Validación del incremento ICETEX: 97 pruebas unitarias, ESLint, TypeScript, build y verificación de fuentes (15/15) pasaron. E2E: 32/32; la aserción de Fondo Emprender usa el nombre accesible exacto para distinguir el enlace institucional de cuatro enlaces a convocatorias.
 
+## Preflight local de migraciones · 7 de diciembre de 2026
+
+- Desde `origin/main` (`79e6ff4`), `db:check:history` y `db:check:deploy` comprueban también columnas y permiso de lectura para las tablas de monitor, observaciones oficiales y auditoría de las migraciones 0016–0018. La verificación sigue siendo de solo lectura.
+- La prueba PGlite aplica el esquema hasta 0018 y confirma tanto el resultado correcto como el código de error cuando falta `source_monitor_reviews`. No se conectó a Neon ni se ejecutaron migraciones o despliegues remotos.
+- ESLint, TypeScript, build y E2E (36 pruebas en escritorio y móvil) pasaron. La suite unitaria completa tuvo 116 aprobadas y 3 fallidas en `source-sync-workflow.test.ts`: espera cuatro coincidencias en el workflow, que actualmente contiene cinco; ese archivo no forma parte del cambio. La prueba de historial PGlite pasó.
+- F9.1 avanza a EN PROGRESO; siguen pendientes confirmar términos/cuotas y realizar verificaciones autorizadas de producción.
+
 ## 25 de noviembre de 2026 · Fase 0
 
 - Punto de partida: rama main limpia, commit inicial `866d600`, un archivo versionado (`.gitattributes`), sin `.env`, manifiesto npm ni remoto configurado.

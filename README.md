@@ -19,7 +19,7 @@ Para validar, ejecuta `npm run test`, `npm run lint`, `npm run typecheck` y `npm
 
 `npm run db:generate` genera migraciones a partir del esquema. `npm run db:migrate` aplica migraciones a la base configurada. Úsalo solo después de confirmar el destino y la autorización. Ver [entorno](docs/ENVIRONMENT.md).
 
-Antes de desplegar, ejecuta `npm run db:check:history` con la conexión que usará la aplicación. El comando comprueba las tablas de historial de las migraciones `0007` a `0010`, sus columnas y el permiso de lectura. Termina con código 1 si falta alguno de ellos. La comprobación es de solo lectura.
+Antes de desplegar, ejecuta `npm run db:check:history` con la conexión que usará la aplicación. El comando comprueba las tablas de historial `0007` a `0010` y las tablas de monitor, observaciones y auditoría `0016` a `0018`, sus columnas y el permiso de lectura. Termina con código 1 si falta alguno de ellos. La comprobación es de solo lectura.
 
 `npm run db:check:migrations` compara las marcas de tiempo del repositorio con el registro de Drizzle. Usa la misma conexión que `db:migrate` y termina con código 1 si falta el registro o alguna migración local. Si falta una anterior a la última registrada, revisa el esquema antes de migrar: Drizzle avanza desde esa última marca. El diagnóstico consulta el registro sin modificarlo.
 
