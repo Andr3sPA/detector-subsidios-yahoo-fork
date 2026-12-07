@@ -85,12 +85,12 @@ it("registra la convocatoria histórica de telas con ID CMS, requisitos y cierre
     "formulario-soportes",
   ]);
   expect(facts.financing).toContain("sin monto asignado por organización");
-  expect(facts.officialStatusObservation).toMatchObject({
+  expect(facts.officialStatusObservations?.[0]).toMatchObject({
     status: "closed",
     observedOn: "2025-07-04",
     sourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
   });
-  expect(facts.officialStatusObservation?.note).toContain("la evaluación de solicitudes continuaba");
+  expect(facts.officialStatusObservations?.[0].note).toContain("la evaluación de solicitudes continuaba");
   expect(getRoundStatus(
     { opensOn: evidence.startsOn, closesOn: evidence.endsOn, closesAt: null },
     new Date("2026-12-07T12:00:00-05:00"),
@@ -154,12 +154,17 @@ it("registra separadamente las seis líneas ICETEX con fechas publicadas de la e
   const medicine = icetexUndergrad2027Rounds.find(({ line }) => line === "Plan Formación en Medicina");
   if (!medicine) throw new Error("Falta la edición de Formación en Medicina.");
   expect(medicine).toMatchObject({ startsOn: "2026-11-03", endsOn: "2026-11-20" });
-  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusObservation)
+  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusObservations?.at(-1))
     .toMatchObject({ status: "open", observedOn: "2026-12-07" });
-  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusObservation?.note)
+  expect(findRoundFacts("icetex-pregrado-talento-stem", "2027-1")?.officialStatusObservations?.at(-1)?.note)
     .toContain("pueden cerrar antes");
-  expect(findRoundFacts("icetex-pregrado-formacion-medicina", "2027-1")?.officialStatusObservation)
+  expect(findRoundFacts("icetex-pregrado-formacion-medicina", "2027-1")?.officialStatusObservations?.at(-1))
     .toMatchObject({ status: "unavailable", observedOn: "2026-12-07" });
+  expect(findRoundFacts("icetex-pregrado-formacion-medicina", "2027-1")?.officialStatusObservations)
+    .toMatchObject([
+      { status: "unavailable", observedOn: "2026-12-06" },
+      { status: "unavailable", observedOn: "2026-12-07" },
+    ]);
   expect(getRoundStatus(
     { opensOn: flexibleLines[0].startsOn, closesOn: flexibleLines[0].endsOn, closesAt: null },
     new Date("2026-12-06T17:00:00Z"),
@@ -174,28 +179,35 @@ it("mantiene cada observación oficial asociada a una edición, fecha ISO y fuen
   const textileObservation = findRoundFacts(
     "prosperidad-social-entrega-telas",
     "2025 · Entrega de telas",
-  )?.officialStatusObservation;
+  )?.officialStatusObservations?.[0];
   expect(textileObservation).toMatchObject({
     status: "closed",
     observedOn: "2025-07-04",
     sourceUrl: "https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/",
   });
 
-  const observations = icetexUndergrad2027Rounds.map(({ programId, edition, line }) => {
-    const observation = findRoundFacts(programId, edition)?.officialStatusObservation;
+  const histories = icetexUndergrad2027Rounds.map(({ programId, edition, line }) => {
+    const history = findRoundFacts(programId, edition)?.officialStatusObservations;
+    const observation = history?.at(-1);
+    const expectedStatus = line === "Plan Formación en Medicina" ? "unavailable" : "open";
+    const expectedUrl = line === "Plan Formación en Medicina"
+      ? "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40"
+      : "https://web.icetex.gov.co/es/-/tu-pagas-el-30";
     expect(observation, `Falta observación para ${line}`).toBeDefined();
     expect(observation).toMatchObject({
       observedOn: "2026-12-07",
-      sourceUrl: line === "Plan Formación en Medicina"
-        ? "https://web.icetex.gov.co/es/-/plan-progresivo-mediano-plazo-linea-tu-eliges-el-40"
-        : "https://web.icetex.gov.co/es/-/tu-pagas-el-30",
-      status: line === "Plan Formación en Medicina" ? "unavailable" : "open",
+      sourceUrl: expectedUrl,
+      status: expectedStatus,
     });
-    return observation;
+    expect(history?.map(({ observedOn }) => observedOn)).toEqual(["2026-12-06", "2026-12-07"]);
+    expect(history?.every(({ status, sourceUrl }) =>
+      status === expectedStatus && sourceUrl === expectedUrl)).toBe(true);
+    return history ?? [];
   });
 
-  expect(observations).toHaveLength(6);
-  for (const observation of [...observations, textileObservation]) {
+  expect(histories).toHaveLength(6);
+  expect(histories.flat()).toHaveLength(12);
+  for (const observation of [...histories.flat(), textileObservation]) {
     if (!observation) throw new Error("Falta una observación oficial");
     expect(observation.observedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Date(`${observation.observedOn}T00:00:00Z`).toISOString().slice(0, 10))

@@ -230,12 +230,15 @@ it("shows the official ICETEX status note without linking to an unavailable assi
       edicion: "2027-1",
     }),
   }));
-  expect(html).toContain("Estado informado por la entidad");
+  expect(html).toContain("Historial de observaciones oficiales de estado");
   expect(html).toContain("Estado calculado según las fechas publicadas; no confirma que el formulario acepte solicitudes.");
   expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
+  expect(html).toContain("Inscripción abierta según la fuente consultada el 6 de diciembre de 2026");
   expect(html).toContain("La página del Plan Flexible informa convocatoria abierta");
   expect(html).toContain("https://web.icetex.gov.co/es/-/tu-pagas-el-30");
-  expect(html).toContain("Ver evidencia oficial de este estado");
+  expect(html).toContain("Ver evidencia oficial de esta observación");
+  expect(html.indexOf("según la fuente consultada el 7 de diciembre"))
+    .toBeLessThan(html.indexOf("según la fuente consultada el 6 de diciembre"));
   expect(html).toContain("Publicación o actualización oficial");
   expect(html).not.toContain("Revisar requisitos en el asistente");
 });
@@ -271,4 +274,5 @@ it("keeps a date-derived closed label separate from a later official open observ
   expect(html).toContain(">Cerrada</span>");
   expect(html).toContain("Estado calculado según las fechas publicadas");
   expect(html).toContain("Inscripción abierta según la fuente consultada el 7 de diciembre de 2026");
+  expect(html).toContain("Inscripción abierta según la fuente consultada el 6 de diciembre de 2026");
 });
