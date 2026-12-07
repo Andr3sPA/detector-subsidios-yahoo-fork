@@ -119,7 +119,7 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
               <h2 className="font-bold">Estado informado por la entidad</h2>
               <p>{facts.officialStatusNote}</p>
               <OfficialSourceLink href={facts.officialStatusSourceUrl} className="mt-2 inline-block font-semibold text-[var(--green)] underline underline-offset-4">
-                Consultar estado en ICETEX
+                Consultar actualización oficial
               </OfficialSourceLink>
             </section>
           )}

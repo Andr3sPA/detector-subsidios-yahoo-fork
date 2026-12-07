@@ -4,6 +4,7 @@ import { icetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
 import { readDirectoryFilters } from "../../src/services/directory-filters";
 import { findRoundFacts, findRoundsByAudience, matchesCoverage, roundHref } from "../../src/services/round-facts";
 import { senaVolverACrecerSnapshot } from "../../src/repositories/sena-pilot";
+import { prosperidadTelasSnapshot } from "../../src/services/sources/prosperidad-telas";
 
 const round = { opensOn: "2026-10-29", closesAt: new Date("2026-11-19T17:00:00Z") };
 
@@ -57,6 +58,39 @@ it("registra Volver a Crecer con ID estable y deriva su apertura solo del plazo 
   const round = { opensOn: evidence.startsOn, closesAt: new Date(closesAt), closesOn: null };
   expect(getRoundStatus(round, new Date("2026-12-07T12:00:00-05:00"))).toBe("open");
   expect(getRoundStatus(round, new Date(closesAt))).toBe("closed");
+});
+
+it("registra la convocatoria histórica de telas con ID CMS, requisitos y cierre confirmado", () => {
+  const { stableId, programSlug, edition, evidence } = prosperidadTelasSnapshot;
+  const facts = findRoundFacts(programSlug, edition);
+  if (!facts) throw new Error("Falta la ficha de entrega de telas");
+
+  expect(stableId).toBe("wp-page-38990");
+  expect(facts.routeKey).toBe(stableId);
+  expect(roundHref(programSlug, edition)).toBe(`/beneficios/${programSlug}/${stableId}`);
+  expect(evidence).toMatchObject({
+    sourceUrl: "https://prosperidadsocial.gov.co/Noticias/prosperidad-social-abre-convocatoria-para-que-organizaciones-de-la-economia-popular-reciban-telas-como-insumos-productivos/",
+    publishedOn: "2025-06-07",
+    startsOn: "2025-06-06",
+    endsOn: "2025-06-20",
+  });
+  expect(facts.territories).toEqual(["nacional"]);
+  expect(facts.audience).toContain("tres meses de funcionamiento");
+  expect(facts.requirements?.map(({ id }) => id)).toEqual([
+    "poblacion-vulnerable",
+    "funcionamiento",
+    "constitucion-legal",
+    "actividad-textil",
+    "territorio-nacional",
+    "formulario-soportes",
+  ]);
+  expect(facts.financing).toContain("sin monto asignado por organización");
+  expect(facts.officialStatusNote).toContain("6 al 20 de junio de 2025");
+  expect(facts.officialStatusSourceUrl).toBe("https://prosperidadsocial.gov.co/postulaciones-a-la-convocatoria-de-entrega-de-telas/");
+  expect(getRoundStatus(
+    { opensOn: evidence.startsOn, closesOn: evidence.endsOn, closesAt: null },
+    new Date("2026-12-07T12:00:00-05:00"),
+  )).toBe("closed");
 });
 
 it("respeta el cambio de día en Bogotá y mantiene la hora de apertura sin confirmar", () => {

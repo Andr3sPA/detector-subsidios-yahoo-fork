@@ -4,6 +4,7 @@ import { programRounds, programs } from "../db/schema";
 import { saveAteneaTrainingRound } from "./atenea-pilot";
 import { icetexUndergrad2027Rounds, saveIcetexUndergrad2027Rounds } from "./icetex-pilot";
 import { saveMetaHousingRound } from "./meta-housing";
+import { saveProsperidadTelasRound } from "./prosperidad-pilot";
 import { saveSapienciaPilot } from "./sapiencia-pilot";
 import {
   saveSenaNationalPilot, saveSenaPilot, saveSenaSanAgustinRound, saveSenaVolverACrecerRound,
@@ -21,6 +22,7 @@ export async function seedCatalog(db: Pick<ReturnType<typeof connectDatabase>, "
     ["fondo-emprender-sena", "162 · Indígenas", () => saveSenaNationalPilot(db, new Date("2026-11-27T19:12:00-05:00"), "insert")],
     ["fondo-emprender-sena", "329 · San Agustín, Huila", () => saveSenaSanAgustinRound(db, new Date("2026-11-27T19:18:41-05:00"), "insert")],
     ["fondo-emprender-sena", "168 · Volver a Crecer", () => saveSenaVolverACrecerRound(db, new Date("2026-11-27T19:35:47-05:00"), "insert")],
+    ["prosperidad-social-entrega-telas", "2025 · Entrega de telas", () => saveProsperidadTelasRound(db, new Date("2026-12-07T09:46:17-05:00"), "insert")],
     ["talento-capital-formacion", "10.1", () => saveAteneaTrainingRound(db, new Date("2026-11-28T00:31:34-05:00"), "insert")],
     ["mi-casa-segura-meta", "2026-2", () => saveMetaHousingRound(db, new Date("2026-11-28T09:00:39-05:00"), "insert")],
     ...icetexUndergrad2027Rounds.map((round) => [round.programId, round.edition, () => saveIcetexUndergrad2027Rounds(
