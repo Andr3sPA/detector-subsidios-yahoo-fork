@@ -54,6 +54,33 @@ export default async function Page({ searchParams }: {
           </Link>
         </div>
       </header>
+      {(directory.kind === "empty" || directory.kind === "ready") && (
+        <nav aria-label="Explorar oportunidades por estado" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Link href="/beneficios?estado=open#resultados" prefetch={false} className="topic-card topic-education">
+            <h2 className="font-semibold">Abiertas según fechas</h2>
+            <p className="text-sm">{directory.counts.open} · No confirma que el formulario siga disponible.</p>
+          </Link>
+          <Link href="/beneficios?estado=closing_day#resultados" prefetch={false} className="topic-card topic-business">
+            <h2 className="font-semibold">Cierre hoy</h2>
+            <p className="text-sm">{directory.counts.closingToday} · Verifica la hora en la fuente oficial.</p>
+          </Link>
+          <Link href="/beneficios?estado=scheduled#resultados" prefetch={false} className="topic-card topic-housing">
+            <h2 className="font-semibold">Próximas aperturas</h2>
+            <p className="text-sm">{directory.counts.upcoming}</p>
+          </Link>
+          <Link href="/beneficios?estado=recently_closed&orden=deadline_desc#resultados" prefetch={false} className="topic-card topic-sources">
+            <h2 className="font-semibold">Cerradas · 30 días</h2>
+            <p className="text-sm">{directory.counts.recentlyClosed} · No disponibles para postular.</p>
+          </Link>
+          <Link href="/beneficios#resultados" prefetch={false} className="topic-card topic-education">
+            <h2 className="font-semibold">Todo el directorio</h2>
+            <p className="text-sm">{directory.counts.total} ediciones publicadas</p>
+          </Link>
+          <p className="text-sm text-[var(--muted)] sm:col-span-2 lg:col-span-5">
+            Conteos del catálogo publicado, calculados con las fechas registradas en cada edición; la cobertura de oportunidades en Colombia es parcial.
+          </p>
+        </nav>
+      )}
       <div className="directory-grid">
       <form key={JSON.stringify(filters)} id="filtros" tabIndex={-1} action="/beneficios#resultados" method="get" className="directory-filters scroll-mt-4" aria-label="Filtros del directorio">
         <h2>Filtra tu búsqueda</h2>

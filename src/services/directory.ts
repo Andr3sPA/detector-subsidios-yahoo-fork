@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { connectDatabase } from "../db";
-import { getRoundStatus, listProgramRounds } from "../repositories/program-rounds";
+import { countPublishedProgramRounds, getRoundStatus, listProgramRounds } from "../repositories/program-rounds";
 import { directoryPageSize, type DirectoryFilters } from "./directory-filters";
 import { colombianDay } from "./round-display";
 
@@ -15,13 +15,16 @@ const loadFirstDirectoryPage = unstable_cache(async (day: string) => {
 }, ["public-directory-first-page"], { revalidate: 120 });
 
 export async function loadDirectory(filters?: DirectoryFilters, asOf = new Date()) {
-  if (!process.env.DATABASE_URL?.trim()) return { kind: "empty" } as const;
+  const emptyCounts = { total: 0, open: 0, closingToday: 0, upcoming: 0, recentlyClosed: 0 };
+  if (!process.env.DATABASE_URL?.trim()) return { kind: "empty", counts: emptyCounts } as const;
 
   try {
+    const db = connectDatabase();
+    const counts = await countPublishedProgramRounds(db, asOf);
     const filtered = filters?.query || filters?.status || filters?.benefitType || filters?.sort || filters?.topic || filters?.territory
       || filters?.dateFrom || filters?.dateTo || (filters?.page ?? 1) > 1;
     const rounds = filtered
-      ? await listProgramRounds(connectDatabase(), asOf, filters)
+      ? await listProgramRounds(db, asOf, filters)
       : (await loadFirstDirectoryPage(colombianDay(asOf))).map((round) => {
         const hydrated = {
           ...round,
@@ -31,9 +34,10 @@ export async function loadDirectory(filters?: DirectoryFilters, asOf = new Date(
         };
         return { ...hydrated, status: getRoundStatus(hydrated, asOf) };
       });
-    if (rounds.length === 0) return { kind: "empty" } as const;
+    if (rounds.length === 0) return { kind: "empty", counts } as const;
     return {
       kind: "ready",
+      counts,
       rounds: rounds.slice(0, directoryPageSize),
       hasNext: rounds.length > directoryPageSize,
     } as const;

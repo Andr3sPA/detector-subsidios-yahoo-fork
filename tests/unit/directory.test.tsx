@@ -1,15 +1,26 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Page from "../../src/app/beneficios/page";
 import { connectDatabase } from "../../src/db";
-import { listProgramRounds } from "../../src/repositories/program-rounds";
+import { countPublishedProgramRounds, listProgramRounds } from "../../src/repositories/program-rounds";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("next/cache", () => ({ unstable_cache: (query: unknown) => query }));
 vi.mock("../../src/repositories/program-rounds", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../src/repositories/program-rounds")>(),
+  countPublishedProgramRounds: vi.fn(),
   listProgramRounds: vi.fn(),
 }));
+
+beforeEach(() => {
+  vi.mocked(countPublishedProgramRounds).mockResolvedValue({
+    total: 0,
+    open: 0,
+    closingToday: 0,
+    upcoming: 0,
+    recentlyClosed: 0,
+  });
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -25,7 +36,7 @@ it("muestra el estado vacío con la base sin configurar o sin ediciones", async 
   vi.stubEnv("DATABASE_URL", "prueba");
   vi.mocked(listProgramRounds).mockResolvedValue([]);
   expect(renderToStaticMarkup(await Page())).toContain("Aún no hay programas verificados");
-  expect(connectDatabase).toHaveBeenCalledOnce();
+  expect(connectDatabase).toHaveBeenCalledTimes(2);
 });
 
 it("explica un rango invertido sin consultar la base ni mostrar paginación", async () => {

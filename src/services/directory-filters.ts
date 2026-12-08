@@ -14,9 +14,10 @@ export const directoryStatusLabels: Record<DirectoryStatus, string> = {
   closed: "Cerrada",
 };
 
-const directoryStatusFilter = z.enum([...directoryStatus.options, "accepting"]);
+const directoryStatusFilter = z.enum([...directoryStatus.options, "accepting", "recently_closed"]);
 export const directoryStatusFilterLabels = {
   accepting: "Abiertas o con cierre hoy",
+  recently_closed: "Cerradas en los últimos 30 días",
   ...directoryStatusLabels,
 };
 
