@@ -134,6 +134,13 @@
       "when": 1796679227801,
       "tag": "0018_source_monitor_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796736381588,
+      "tag": "0019_gemini_opportunity_discovery",
+      "breakpoints": true
     }
   ]
 }

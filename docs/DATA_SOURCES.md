@@ -2,6 +2,12 @@
 
 Sondas de lectura del 25 de noviembre de 2026, sin autenticación. Las frecuencias propuestas son intervalos de consulta del piloto. La frecuencia editorial queda por medir.
 
+## Descubrimiento asistido con Gemini · límites y alcance
+
+El único flujo programado habilitado para Gemini consulta el endpoint de catálogo Socrata `api.us.socrata.com/api/catalog/v1` con cuatro términos fijos, y conserva resultados solo cuando la metadata señala `www.datos.gov.co`, tipo dataset y una licencia reconocida (CC BY-SA 4.0, CC BY 4.0 o CC0 1.0). Se omiten datasets con indicadores de campos personales; no se consultan filas ni se descargan páginas, PDFs, formularios o contenido de noticias. Para cada candidato, Gemini recibe solo título, atribución, licencia y URL oficial. Cada afirmación debe citar un fragmento exacto de esos metadatos; hechos ausentes se marcan incompletos y no se aceptan URLs inventadas.
+
+La tarea programada ejecuta como máximo una corrida cada 14 días (y hasta tres candidatos en esa corrida). ETag y Last-Modified se guardan por cada búsqueda fija para consultas condicionales. Una propuesta nunca crea una edición ni determina que una convocatoria esté abierta: aparece únicamente en la cola de revisión humana. Este universo limitado de metadata no equivale a rastrear páginas oficiales ni a un censo de oportunidades colombianas. Las limitaciones de reutilización ya documentadas para Prosperidad Social, ICETEX, Sapiencia y SENA permanecen vigentes; no se automatizan esas páginas.
+
 | ID y fuente | Evidencia y formato | Automatización y estado |
 | --- | --- | --- |
 | S01 · [Datos.gov.co / SUIT](https://www.datos.gov.co/en/Funci-n-p-blica/Hist-rico-de-tr-mites-reportados-en-el-SUIT/dd24-8p6w) | [SODA](https://www.datos.gov.co/resource/dd24-8p6w.json?$limit=1) devolvió HTTP 200 y un registro; [metadatos](https://www.datos.gov.co/api/views/dd24-8p6w.json) devolvieron HTTP 200 e identificador de licencia CC_40_BY_SA | Viable como referencia histórica, consulta inicial semanal. Revisar atribución y obligaciones de distribución. El token es opcional y eleva límites de peticiones |

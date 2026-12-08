@@ -1,5 +1,13 @@
 # Despliegue y cuotas
 
+## Descubrimiento asistido sin IA por carga de página
+
+El sitio y las rutas públicas no llaman a Gemini. Un workflow de GitHub Actions consulta el catálogo oficial Socrata los días 1 y 15 de cada mes; la base bloquea de forma atómica nuevas corridas durante 14 días y conserva un lease para evitar solapamientos. Se procesan hasta tres metadatos por ejecución. Se requieren las migraciones locales `0019_gemini_opportunity_discovery`, `DATABASE_URL` y una única key `GEMINI_API_KEY` como secretos de GitHub Actions. La key no está configurada en los secretos de Vercel ni se debe agregar allí. No se debe rotar ni añadir sufijos a la variable para evitar cuotas.
+
+El workflow no puede ejecutarse hasta que una persona con acceso autorizado configure esos secretos en **Settings → Secrets and variables → Actions**. Esta guía no configura secretos ni ejecuta migraciones remotas. La API puede bloquear el lote ante cuota, autenticación o timeout; cada candidato guarda su checkpoint antes de la llamada, el error queda registrado y no se cambia a otra key. El límite temporal impide reintentos antes de 14 días.
+
+La fuente actualmente permitida para Gemini es solo metadato público de Socrata en `datos.gov.co` con licencia reconocida, bajo cuatro consultas fijas, máximo cinco resultados por consulta, timeout, tamaño máximo, `User-Agent` y validadores `ETag`/`Last-Modified`. No se descargan páginas de convocatorias, filas de datasets, documentos ni datos personales. La cola `/fuentes/revision` muestra únicamente propuestas no verificadas y no escribe en el catálogo. Las fechas, edición, requisitos y cobertura ausentes quedan incompletos; todo resultado requiere comprobación humana contra la fuente directa. Esta lista de metadatos es una propuesta de descubrimiento, no un censo de las oportunidades de Colombia.
+
 ## Piloto público en Vercel
 
 La versión pública actual usa `DATABASE_URL` como única variable de aplicación obligatoria para mostrar las convocatorias. Configúrala en el entorno de Vercel que vayas a probar. La portada y el asistente se generan durante la compilación. El directorio, las fichas y el calendario consultan Neon durante la navegación.

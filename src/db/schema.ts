@@ -324,3 +324,102 @@ export const sourceMonitorReviews = pgTable("source_monitor_reviews", {
   check("source_monitor_reviews_reviewer", sql`${table.reviewedBy} ~ '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$'`),
   check("source_monitor_reviews_run_id", sql`${table.workflowRunId} ~ '^[0-9]{1,20}$'`),
 ]);
+
+export const opportunityDiscoveryRunStatus = pgEnum("opportunity_discovery_run_status", [
+  "running", "completed", "blocked_quota", "failed",
+]);
+
+export const opportunityDiscoveryState = pgTable("opportunity_discovery_state", {
+  id: text("id").primaryKey(),
+  lastStartedAt: timestamp("last_started_at", { withTimezone: true }),
+  leaseToken: text("lease_token"),
+  leaseUntil: timestamp("lease_until", { withTimezone: true }),
+  status: opportunityDiscoveryRunStatus("status"),
+  errorCode: text("error_code"),
+}, (table) => [
+  check("opportunity_discovery_state_singleton", sql`${table.id} = 'global'`),
+  check("opportunity_discovery_state_lease", sql`
+    (${table.leaseToken} is null and ${table.leaseUntil} is null)
+    or (${table.leaseToken} is not null and ${table.leaseUntil} is not null)
+  `),
+  check("opportunity_discovery_state_status", sql`
+    (${table.status} = 'running' and ${table.leaseToken} is not null and ${table.errorCode} is null)
+    or (${table.status} = 'completed' and ${table.leaseToken} is null and ${table.errorCode} is null)
+    or (${table.status} in ('blocked_quota', 'failed')
+      and ${table.leaseToken} is null and ${table.errorCode} is not null)
+    or (${table.status} is null and ${table.leaseToken} is null and ${table.errorCode} is null)
+  `),
+  check("opportunity_discovery_state_error_code", sql`
+    ${table.errorCode} is null or ${table.errorCode} ~ '^[A-Z][A-Z0-9_]{0,39}$'
+  `),
+]);
+
+export const opportunityDiscoveryItemStatus = pgEnum("opportunity_discovery_item_status", [
+  "pending", "processing", "needs_review", "blocked_quota", "timed_out", "invalid_output",
+]);
+
+export const opportunityDiscoveryItems = pgTable("opportunity_discovery_items", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  sourceItemKey: text("source_item_key").notNull().unique(),
+  sourceKey: text("source_key").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  title: text("title").notNull(),
+  license: text("license").notNull(),
+  sourceExcerpt: text("source_excerpt").notNull(),
+  status: opportunityDiscoveryItemStatus("status").notNull().default("pending"),
+  proposal: jsonb("proposal").$type<Record<string, unknown> | null>(),
+  editionIdentifier: text("edition_identifier"),
+  isComplete: boolean("is_complete").notNull().default(false),
+  errorCode: text("error_code"),
+  checkpointAt: timestamp("checkpoint_at", { withTimezone: true }).notNull(),
+  modelStartedAt: timestamp("model_started_at", { withTimezone: true }),
+  modelCompletedAt: timestamp("model_completed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("opportunity_discovery_items_source_edition_idx")
+    .on(table.sourceUrl, table.editionIdentifier)
+    .where(sql`${table.editionIdentifier} is not null`),
+  index("opportunity_discovery_items_review_idx").on(table.status, table.updatedAt),
+  check("opportunity_discovery_items_key", sql`${table.sourceItemKey} ~ '^[0-9a-f]{64}$'`),
+  check("opportunity_discovery_items_source_key", sql`${table.sourceKey} ~ '^[a-z0-9]{4}-[a-z0-9]{4}$'`),
+  check("opportunity_discovery_items_source_url", sql`
+    left(${table.sourceUrl}, 8) = 'https://'
+    and split_part(${table.sourceUrl}, '/', 3) = 'www.datos.gov.co'
+    and position('@' in split_part(${table.sourceUrl}, '/', 3)) = 0
+  `),
+  check("opportunity_discovery_items_metadata", sql`
+    length(trim(${table.title})) between 1 and 200
+    and length(trim(${table.license})) between 1 and 40
+    and length(${table.sourceExcerpt}) <= 600
+  `),
+  check("opportunity_discovery_items_status", sql`
+    (${table.status} = 'pending' and ${table.proposal} is null and ${table.errorCode} is null)
+    or (${table.status} = 'processing' and ${table.proposal} is null and ${table.errorCode} is null)
+    or (${table.status} = 'needs_review' and ${table.proposal} is not null and ${table.errorCode} is null)
+    or (${table.status} in ('blocked_quota', 'timed_out', 'invalid_output')
+      and ${table.errorCode} is not null)
+  `),
+  check("opportunity_discovery_items_error_code", sql`
+    ${table.errorCode} is null or ${table.errorCode} ~ '^[A-Z][A-Z0-9_]{0,39}$'
+  `),
+  check("opportunity_discovery_items_model_times", sql`
+    (${table.modelStartedAt} is null and ${table.modelCompletedAt} is null)
+    or ${table.modelStartedAt} is not null
+  `),
+]);
+
+export const opportunityDiscoverySearchCache = pgTable("opportunity_discovery_search_cache", {
+  searchKey: text("search_key").primaryKey(),
+  etag: text("etag"),
+  lastModified: text("last_modified"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
+}, (table) => [
+  check("opportunity_discovery_search_cache_key", sql`
+    ${table.searchKey} in ('convocatoria', 'becas', 'subsidio', 'apoyo económico')
+  `),
+  check("opportunity_discovery_search_cache_validators", sql`
+    (${table.etag} is null or length(${table.etag}) <= 512)
+    and (${table.lastModified} is null or length(${table.lastModified}) <= 512)
+  `),
+]);
