@@ -1,5 +1,11 @@
 # Modelo preliminar de datos
 
+## Descubrimiento asistido de metadatos · migración 0019
+
+`opportunity_discovery_state` guarda la última hora de inicio, el lease activo y un resultado/código acotado. La adquisición es una única escritura condicional: permite una corrida solo si pasaron 14 días y no hay lease vigente. `opportunity_discovery_items` persiste cada metadato mínimo antes de la llamada al modelo y guarda después la salida JSON validada, estado y hora de checkpoint. La clave SHA-256 deduplica la misma URL y huella de metadatos; un índice parcial evita repetir una URL/edición ya identificada. `opportunity_discovery_search_cache` conserva solo ETag/Last-Modified por consulta fija. No se guardan cuerpos de página ni filas de datasets.
+
+Los resultados son propuestas en `needs_review` separadas de `program_rounds`; incluso una propuesta con campos completos permanece sin verificar y no puede actualizar el catálogo o estado de una edición. Un error de cuota/auth detiene el lote y guarda `blocked_quota`; checkpoints previos permiten reanudar los ítems pendientes después de la próxima ventana de 14 días. `/fuentes/revision` es de solo lectura. Aplicar 0019 requiere autorización local del destino; no se aplica en producción como parte de esta tarea.
+
 | Entidades | Propósito y restricciones |
 | --- | --- |
 | government_entities, data_sources | Entidad responsable y configuración por fuente, licencia, cadencia, estado, última verificación |

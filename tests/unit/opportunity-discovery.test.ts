@@ -13,6 +13,7 @@ function dataset(overrides: {
   domain?: string;
   name?: string;
   type?: string;
+  attribution?: string;
   license?: string;
   columns?: string[];
 } = {}) {
@@ -21,7 +22,7 @@ function dataset(overrides: {
       id: overrides.id ?? "abcd-1234",
       name: overrides.name ?? "Becas vigentes",
       type: overrides.type ?? "dataset",
-      attribution: "Entidad pública",
+      attribution: overrides.attribution ?? "Entidad pública",
       columns_name: overrides.columns ?? ["edicion", "fecha_apertura", "fecha_cierre"],
       columns_description: [],
     },
@@ -79,6 +80,14 @@ it("omite datasets cuyos campos indican nombres o atributos personales", async (
   expect(skipped).toBe(8);
 });
 
+it("no envía atribuciones que no identifican una entidad institucional", async () => {
+  const { candidates } = await discoverOpportunitySourceCandidates(async () =>
+    response([dataset({ attribution: "Andrea Torres" })]), async () => {});
+
+  expect(candidates[0]?.attribution).toBeNull();
+  expect(candidates[0]?.evidenceText).not.toContain("Andrea Torres");
+});
+
 it("falla explícitamente en respuestas HTTP o tipos de contenido inesperados", async () => {
   await expect(discoverOpportunitySourceCandidates(
     async () => response([], 429),
@@ -88,4 +97,35 @@ it("falla explícitamente en respuestas HTTP o tipos de contenido inesperados", 
     async () => response([], 200, "text/html"),
     async () => {},
   )).rejects.toThrow("Tipo de contenido no admitido");
+});
+
+it("reutiliza ETag y Last-Modified para el catálogo oficial y no vuelve a parsear un 304", async () => {
+  const requested: Array<{ url: URL; headers: Headers }> = [];
+  const reads: string[] = [];
+  const writes: Array<{ key: string; etag: string | null; lastModified: string | null }> = [];
+  const { candidates } = await discoverOpportunitySourceCandidates(async (input, init) => {
+    const url = new URL(String(input));
+    const headers = new Headers(init?.headers);
+    requested.push({ url, headers });
+    if (url.searchParams.get("q") === "convocatoria") {
+      return new Response(null, { status: 304, headers: { etag: '"cached-v1"' } });
+    }
+    return new Response(JSON.stringify({ results: [] }), {
+      headers: { "content-type": "application/json", etag: '"fresh-v2"', "last-modified": "Mon, 07 Dec 2026 12:00:00 GMT" },
+    });
+  }, async () => {}, {
+    read: async (key) => {
+      reads.push(key);
+      return key === "convocatoria" ? { etag: '"cached-v1"', lastModified: "Mon, 30 Nov 2026 12:00:00 GMT" } : null;
+    },
+    write: async (key, etag, lastModified) => { writes.push({ key, etag, lastModified }); },
+  });
+
+  expect(candidates).toEqual([]);
+  expect(reads).toHaveLength(4);
+  expect(requested[0].headers.get("if-none-match")).toBe('"cached-v1"');
+  expect(requested[0].headers.get("if-modified-since")).toBe("Mon, 30 Nov 2026 12:00:00 GMT");
+  expect(requested[0].headers.get("user-agent")).toContain("DetectorSubsidios");
+  expect(writes).toHaveLength(3);
+  expect(writes[0]).toMatchObject({ etag: '"fresh-v2"', lastModified: "Mon, 07 Dec 2026 12:00:00 GMT" });
 });

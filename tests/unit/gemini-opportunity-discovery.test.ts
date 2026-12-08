@@ -1,0 +1,276 @@
+import { expect, it } from "vitest";
+import {
+  assessProposal,
+  deduplicateDiscoveryItems,
+  discoverySourceItem,
+  GEMINI_DISCOVERY_CADENCE_MS,
+  GeminiDiscoveryError,
+  geminiOpportunityProposalSchema,
+  requestGeminiOpportunityProposal,
+  runGeminiOpportunityDiscovery,
+  type DiscoverySourceItem,
+  type GeminiOpportunityProposal,
+  type OpportunityDiscoveryStore,
+  type StoredDiscoveryItem,
+} from "../../src/services/sources/gemini-opportunity-discovery";
+import type { OpportunitySourceCandidate } from "../../src/services/sources/opportunity-discovery";
+
+const start = new Date("2026-12-08T13:00:00.000Z");
+const candidate: OpportunitySourceCandidate = {
+  id: "abcd-1234",
+  name: "Convocatoria de apoyo educativo",
+  attribution: "Entidad Educativa",
+  license: "CC BY 4.0",
+  url: "https://www.datos.gov.co/d/abcd-1234",
+  evidenceText: [
+    "Título: Convocatoria de apoyo educativo",
+    "Entidad atribuida: Entidad Educativa",
+    "Licencia: CC BY 4.0",
+    "Edición 2027-1",
+    "Apertura 2026-12-01",
+    "Cierre 2027-03-01T12:00:00-05:00",
+    "Requisito: ser estudiante",
+    "Beneficio: beca",
+    "Cobertura: nacional",
+    "Zona horaria: America/Bogota",
+  ].join("\n"),
+  reviewStatus: "metadata-only-human-review-required",
+};
+
+const item = discoverySourceItem(candidate);
+
+function proposal(source: DiscoverySourceItem = item, observedAt = start): GeminiOpportunityProposal {
+  const facts: Array<[GeminiOpportunityProposal["evidence"][number]["field"], string]> = [
+    ["name", "Convocatoria de apoyo educativo"],
+    ["entity", "Entidad Educativa"],
+    ["canonicalUrl", source.sourceUrl],
+    ["directSourceUrl", source.sourceUrl],
+    ["editionIdentifier", "2027-1"],
+    ["opensOn", "2026-12-01"],
+    ["closesAt", "2027-03-01T12:00:00-05:00"],
+    ["timeZone", "America/Bogota"],
+    ["requirementsSummary", "ser estudiante"],
+    ["benefitType", "beca"],
+    ["coverageSummary", "nacional"],
+  ];
+  return geminiOpportunityProposalSchema.parse({
+    name: facts[0][1],
+    entity: facts[1][1],
+    canonicalUrl: source.sourceUrl,
+    directSourceUrl: source.sourceUrl,
+    editionIdentifier: facts[4][1],
+    opensOn: facts[5][1],
+    closesAt: facts[6][1],
+    timeZone: "America/Bogota",
+    requirementsSummary: facts[8][1],
+    benefitType: "scholarship",
+    coverageSummary: facts[10][1],
+    evidence: facts.map(([field, quote]) => ({ field, quote })),
+    observedAt: observedAt.toISOString(),
+    confidence: 0.95,
+    errorFlags: [],
+  });
+}
+
+class MemoryStore implements OpportunityDiscoveryStore {
+  readonly items = new Map<string, StoredDiscoveryItem & {
+    proposal?: GeminiOpportunityProposal;
+    isComplete?: boolean;
+    errorCode?: string;
+  }>();
+  readonly checkpoints: string[] = [];
+  readonly releases: Array<{ status: string; errorCode: string | null }> = [];
+  lastStartedAt: Date | null = null;
+  leaseToken: string | null = null;
+
+  async acquire(runId: string, now: Date) {
+    if (this.leaseToken) return { acquired: false as const, reason: "busy" as const };
+    if (this.lastStartedAt && now.getTime() - this.lastStartedAt.getTime() < GEMINI_DISCOVERY_CADENCE_MS) {
+      return { acquired: false as const, reason: "cadence_limited" as const };
+    }
+    this.lastStartedAt = now;
+    this.leaseToken = runId;
+    return { acquired: true as const };
+  }
+
+  async release(runId: string, status: "completed" | "blocked_quota" | "failed", errorCode: string | null) {
+    expect(this.leaseToken).toBe(runId);
+    this.leaseToken = null;
+    this.releases.push({ status, errorCode });
+  }
+
+  async enqueue(items: DiscoverySourceItem[]) {
+    for (const source of items) {
+      if (!this.items.has(source.key)) this.items.set(source.key, { ...source, status: "pending" });
+    }
+  }
+
+  async pending(limit: number) {
+    return [...this.items.values()]
+      .filter(({ status }) => status !== "needs_review" && status !== "invalid_output")
+      .slice(0, limit);
+  }
+
+  async checkpointBeforeCall(itemKey: string) {
+    const stored = this.items.get(itemKey);
+    if (!stored) throw new Error("Missing test item.");
+    stored.status = "processing";
+    this.checkpoints.push(`before:${itemKey}`);
+  }
+
+  async saveProposal(itemKey: string, value: GeminiOpportunityProposal, isComplete: boolean) {
+    const stored = this.items.get(itemKey);
+    if (!stored) throw new Error("Missing test item.");
+    stored.status = "needs_review";
+    stored.proposal = value;
+    stored.isComplete = isComplete;
+    this.checkpoints.push(`after:${itemKey}`);
+  }
+
+  async markItemError(itemKey: string, status: "blocked_quota" | "timed_out" | "invalid_output", errorCode: string) {
+    const stored = this.items.get(itemKey);
+    if (!stored) throw new Error("Missing test item.");
+    stored.status = status;
+    stored.errorCode = errorCode;
+    this.checkpoints.push(`error:${itemKey}`);
+  }
+}
+
+function options(overrides: Partial<Parameters<typeof runGeminiOpportunityDiscovery>[1]> = {}) {
+  return {
+    apiKey: "test-key",
+    discover: async () => [candidate],
+    analyze: async (_source: DiscoverySourceItem, observedAt: Date) => proposal(item, observedAt),
+    now: () => start,
+    ...overrides,
+  };
+}
+
+it("deduplicates source URL snapshots before enqueueing", () => {
+  const duplicate = discoverySourceItem({ ...candidate, evidenceText: candidate.evidenceText });
+  expect(deduplicateDiscoveryItems([item, duplicate])).toEqual([item]);
+});
+
+it("enforces the 14-day gate and never processes a completed review item twice", async () => {
+  const store = new MemoryStore();
+  let calls = 0;
+  const first = await runGeminiOpportunityDiscovery(store, options({
+    analyze: async (source, observedAt) => {
+      calls += 1;
+      return proposal(source, observedAt);
+    },
+  }));
+  expect(first).toMatchObject({ status: "completed", processed: 1, incomplete: 0 });
+  expect(store.items.get(item.key)?.status).toBe("needs_review");
+
+  const nextAt = new Date(start.getTime() + GEMINI_DISCOVERY_CADENCE_MS - 1);
+  const limited = await runGeminiOpportunityDiscovery(store, options({ now: () => nextAt }));
+  expect(limited.status).toBe("cadence_limited");
+  expect(calls).toBe(1);
+
+  const dueAt = new Date(start.getTime() + GEMINI_DISCOVERY_CADENCE_MS);
+  await runGeminiOpportunityDiscovery(store, options({ now: () => dueAt }));
+  expect(calls).toBe(1);
+});
+
+it("persists an incomplete proposal as needs_review when facts lack exact source evidence", async () => {
+  const store = new MemoryStore();
+  const unsupported = {
+    ...proposal(),
+    editionIdentifier: "2028-unknown",
+    evidence: proposal().evidence.filter(({ field }) => field !== "editionIdentifier"),
+  };
+  const result = await runGeminiOpportunityDiscovery(store, options({
+    analyze: async () => unsupported,
+  }));
+
+  expect(result).toMatchObject({ status: "completed", processed: 1, incomplete: 1 });
+  expect(store.items.get(item.key)).toMatchObject({
+    status: "needs_review",
+    isComplete: false,
+    proposal: { errorFlags: expect.arrayContaining(["unsupported_field"]) },
+  });
+});
+
+it("rejects malformed Gemini JSON and saves the item checkpoint without promotion", async () => {
+  const store = new MemoryStore();
+  const response = new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: "{not-json" }] } }],
+  }), { headers: { "content-type": "application/json" } });
+  const error = await requestGeminiOpportunityProposal(
+    item,
+    "test-key",
+    start,
+    async () => response,
+  ).catch((caught: unknown) => caught);
+  expect(error).toMatchObject({ code: "invalid_output", errorCode: "GEMINI_MODEL_JSON_INVALID" });
+
+  const result = await runGeminiOpportunityDiscovery(store, options({
+    analyze: async () => { throw error as GeminiDiscoveryError; },
+  }));
+  expect(result.status).toBe("failed");
+  expect(store.checkpoints).toEqual([`before:${item.key}`, `error:${item.key}`]);
+  expect(store.items.get(item.key)).toMatchObject({ status: "invalid_output" });
+  expect(store.items.get(item.key)?.proposal).toBeUndefined();
+  expect(store.releases).toEqual([{ status: "failed", errorCode: "GEMINI_MODEL_JSON_INVALID" }]);
+});
+
+it("stops at quota/auth errors, retains the pre-call checkpoint, and does not rotate keys", async () => {
+  const store = new MemoryStore();
+  const secondCandidate = {
+    ...candidate,
+    id: "efgh-5678",
+    url: "https://www.datos.gov.co/d/efgh-5678",
+    name: "Otra oportunidad",
+  };
+  const secondKey = discoverySourceItem(secondCandidate).key;
+  let calls = 0;
+  const result = await runGeminiOpportunityDiscovery(store, options({
+    discover: async () => [candidate, { ...candidate, evidenceText: candidate.evidenceText }, secondCandidate],
+    analyze: async () => {
+      calls += 1;
+      throw new GeminiDiscoveryError("blocked_quota", "GEMINI_HTTP_429");
+    },
+  }));
+  expect(result).toMatchObject({ status: "blocked_quota", errorCode: "GEMINI_HTTP_429" });
+  expect(calls).toBe(1);
+  expect(store.checkpoints).toEqual([`before:${item.key}`, `error:${item.key}`]);
+  expect(store.items.get(item.key)).toMatchObject({ status: "blocked_quota", errorCode: "GEMINI_HTTP_429" });
+  expect(store.items.get(secondKey)?.status).toBe("pending");
+});
+
+it("classifies Gemini timeout and quota responses without exposing response bodies", async () => {
+  await expect(requestGeminiOpportunityProposal(
+    item,
+    "test-key",
+    start,
+    async () => { throw new DOMException("timeout", "TimeoutError"); },
+  )).rejects.toMatchObject({ code: "timed_out", errorCode: "GEMINI_TIMEOUT" });
+
+  await expect(requestGeminiOpportunityProposal(
+    item,
+    "test-key",
+    start,
+    async () => new Response("sensitive provider detail", { status: 429 }),
+  )).rejects.toMatchObject({ code: "blocked_quota", errorCode: "GEMINI_HTTP_429" });
+
+  await expect(requestGeminiOpportunityProposal(
+    item,
+    "test-key",
+    start,
+    async () => new Response("sensitive authentication detail", { status: 403 }),
+  )).rejects.toMatchObject({ code: "blocked_quota", errorCode: "GEMINI_HTTP_403" });
+});
+
+it("does not allow a model-proposed URL outside the official allowlist or auto-promote complete output", async () => {
+  const modelOutput = proposal();
+  const altered = { ...modelOutput, canonicalUrl: "https://example.com/candidate" };
+  const assessed = assessProposal(altered, item.sourceExcerpt, item.sourceUrl, start);
+  expect(assessed.canonicalUrl).toBeNull();
+  expect(assessed.errorFlags).toContain("unsupported_field");
+
+  const store = new MemoryStore();
+  await runGeminiOpportunityDiscovery(store, options());
+  expect(store.items.get(item.key)?.status).toBe("needs_review");
+  expect(store.items.get(item.key)?.isComplete).toBe(true);
+});

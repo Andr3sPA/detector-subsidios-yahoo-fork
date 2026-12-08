@@ -25,6 +25,7 @@
     "sources:sync:suit": "tsx scripts/sync-suit.ts",
     "sources:monitor": "tsx scripts/monitor-sources.ts",
     "sources:review": "tsx scripts/review-source-monitor.ts",
+    "sources:discover:gemini": "tsx scripts/discover-opportunities-with-gemini.ts",
     "sources:discover:opportunities": "tsx scripts/discover-opportunity-sources.ts",
     "sources:discover:prosperidad": "tsx scripts/discover-prosperidad-rss.ts",
     "sources:verify": "node scripts/verify-source-links.mjs"

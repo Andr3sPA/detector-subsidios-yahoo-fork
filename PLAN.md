@@ -45,6 +45,10 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 
 F2.2 COMPLETADO dentro del alcance estricto de las dos fuentes admitidas: SUIT como referencia administrativa y MinVivienda S08 como histórico. Ambas tienen sincronización paginada reanudable, programación conservadora en GitHub Actions (SUIT semanal; MinVivienda mensual), límites por ejecución, reintentos acotados, checkpoints y persistencia idempotente con evidencia. Las candidatas S02-S07 quedan fuera de esta fase por revisión de términos/licencia; no significa integrar nuevos beneficios ni completar F5.1.
 
+### Incremento F8.1 · descubrimiento asistido de metadatos
+
+El workflow quincenal procesa solo metadatos licenciados de cuatro consultas fijas del catálogo Socrata; una compuerta en base de datos impide corridas Gemini separadas por menos de 14 días y evita concurrencia. Guarda checkpoints por candidato y ETag/Last-Modified por consulta. Las propuestas se aíslan del catálogo y esperan verificación humana en `needs_review`; no detectan por sí solas todas las oportunidades del país ni convierten fechas en estados publicados. La key requerida es `GEMINI_API_KEY` en los secretos de GitHub Actions, nunca Vercel. No se configuran secretos ni se aplican migraciones remotas como parte del incremento.
+
 ### Alcance de los recorridos
 
 - Inicio con búsqueda, acceso al asistente, categorías, novedades, cierres próximos y explorador.
