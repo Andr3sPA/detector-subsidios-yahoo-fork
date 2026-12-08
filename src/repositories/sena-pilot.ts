@@ -1,4 +1,3 @@
-import type { connectDatabase } from "../db";
 import { findRoundFacts } from "../services/round-facts";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
@@ -27,7 +26,7 @@ const evidence = programEvidenceSchema.parse({
 });
 
 export async function saveSenaPilot(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: Parameters<typeof saveOfficialRound>[0],
   verifiedAt: Date,
   mode: RoundWriteMode = "upsert",
 ) {
@@ -42,7 +41,7 @@ export async function saveSenaPilot(
 }
 
 export async function saveSenaNationalPilot(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: Parameters<typeof saveOfficialRound>[0],
   verifiedAt: Date,
   mode: RoundWriteMode = "upsert",
 ) {
@@ -65,7 +64,7 @@ export async function saveSenaNationalPilot(
 }
 
 export async function saveSenaSanAgustinRound(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: Parameters<typeof saveOfficialRound>[0],
   verifiedAt: Date,
   mode: RoundWriteMode = "upsert",
 ) {
@@ -88,7 +87,7 @@ export async function saveSenaSanAgustinRound(
 }
 
 export async function saveSenaVolverACrecerRound(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: Parameters<typeof saveOfficialRound>[0],
   verifiedAt: Date,
   mode: RoundWriteMode = "upsert",
 ) {

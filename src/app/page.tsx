@@ -53,6 +53,26 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <section className="home-topics" aria-labelledby="estados-directorio">
+        <h2 id="estados-directorio" className="display-title">Explora las ediciones por estado</h2>
+        <p className="mb-5 max-w-3xl text-sm text-[var(--muted)]">
+          El catálogo es parcial y reúne ediciones verificadas con fechas y enlaces oficiales; no es un censo de todos los apoyos disponibles en Colombia.
+        </p>
+        <div className="topic-grid">
+          <Link href="/beneficios?estado=accepting#resultados" prefetch={false} className="topic-card topic-education">
+            <h3>Ver oportunidades abiertas</h3><p>Incluye las que tienen cierre hoy, según las fechas publicadas.</p>
+          </Link>
+          <Link href="/beneficios?estado=scheduled#resultados" prefetch={false} className="topic-card topic-business">
+            <h3>Ver próximas aperturas</h3><p>Consulta ediciones con inicio futuro registrado.</p>
+          </Link>
+          <Link href="/beneficios?estado=closed&orden=deadline_desc#resultados" prefetch={false} className="topic-card topic-housing">
+            <h3>Ver cierres recientes</h3><p>Las ediciones cerradas aparecen primero por fecha de cierre.</p>
+          </Link>
+          <Link href="/beneficios#resultados" prefetch={false} className="topic-card topic-sources">
+            <h3>Ver todo el directorio</h3><p>Explora las ediciones publicadas, abiertas o cerradas.</p>
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

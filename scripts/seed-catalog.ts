@@ -4,8 +4,12 @@ import { seedCatalog } from "../src/repositories/catalog-seed";
 
 async function main() {
   loadEnvConfig(process.cwd());
-  const { attempted, existing, observations } = await seedCatalog(connectDatabase());
-  console.log(`Catálogo inicial: ${attempted} ediciones procesadas, ${existing} que ya estaban en la base y ${observations} observaciones oficiales guardadas.`);
+  const reconcileExisting = process.argv.includes("--reconcile");
+  const { attempted, existing, observations } = await seedCatalog(connectDatabase(), { reconcileExisting });
+  const existingSummary = reconcileExisting
+    ? `${existing} existentes reconciliadas con las fichas del repositorio`
+    : `${existing} existentes conservadas`;
+  console.log(`Catálogo inicial: ${attempted} ediciones nuevas, ${existingSummary} y ${observations} observaciones oficiales nuevas.`);
 }
 
 main().catch(() => {

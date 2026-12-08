@@ -23,6 +23,19 @@ test("el enlace global para saltar al contenido enfoca el área principal", asyn
   await expect(page.getByRole("main")).toBeFocused();
 });
 
+test("la portada explica el alcance parcial y enlaza las ediciones por estado", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/El catálogo es parcial/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver oportunidades abiertas" }))
+    .toHaveAttribute("href", "/beneficios?estado=accepting#resultados");
+  await expect(page.getByRole("link", { name: "Ver próximas aperturas" }))
+    .toHaveAttribute("href", "/beneficios?estado=scheduled#resultados");
+  await expect(page.getByRole("link", { name: "Ver cierres recientes" }))
+    .toHaveAttribute("href", "/beneficios?estado=closed&orden=deadline_desc#resultados");
+  await expect(page.getByRole("link", { name: "Ver todo el directorio" }))
+    .toHaveAttribute("href", "/beneficios#resultados");
+});
+
 test("la paginación del directorio conserva los filtros y lleva a resultados", async ({ page }) => {
   await page.goto("/beneficios?tema=vivienda&territorio=meta&pagina=3");
   const pagination = page.getByRole("navigation", { name: "Páginas del directorio" });
