@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { seedCatalog } from "../../src/repositories/catalog-seed";
 import { icetexUndergrad2027Rounds } from "../../src/repositories/icetex-pilot";
-import { listProgramRounds } from "../../src/repositories/program-rounds";
+import { countPublishedProgramRounds, listProgramRounds } from "../../src/repositories/program-rounds";
 import { saveOfficialRound } from "../../src/repositories/official-round";
 import { readDirectoryFilters } from "../../src/services/directory-filters";
 
@@ -37,6 +37,14 @@ it("reconcilia solo cuando se solicita y versiona los cambios del catálogo cura
     expect(await seedCatalog(db)).toMatchObject({ attempted: 14, existing: 1 });
     const openFilters = readDirectoryFilters({ estado: "accepting" });
     expect(await listProgramRounds(db, new Date("2026-12-07T17:00:00Z"), openFilters)).toHaveLength(7);
+    const asOf = new Date("2026-12-07T17:00:00Z");
+    expect(await countPublishedProgramRounds(db, asOf)).toEqual({
+      total: 15,
+      open: 7,
+      closingToday: 0,
+      upcoming: 0,
+      recentlyClosed: 4,
+    });
     expect((await postgres.query<{ closes_on: string }>(`
       SELECT closes_on::text FROM program_rounds
       INNER JOIN programs ON programs.id = program_rounds.program_id
@@ -46,6 +54,20 @@ it("reconcilia solo cuando se solicita y versiona los cambios del catálogo cura
     expect(await seedCatalog(db, { reconcileExisting: true }))
       .toMatchObject({ attempted: 0, existing: 15, observations: 0 });
     expect(await listProgramRounds(db, new Date("2026-12-07T17:00:00Z"), openFilters)).toHaveLength(8);
+    expect(await countPublishedProgramRounds(db, asOf)).toEqual({
+      total: 15,
+      open: 8,
+      closingToday: 0,
+      upcoming: 0,
+      recentlyClosed: 3,
+    });
+    const recentlyClosed = await listProgramRounds(
+      db,
+      asOf,
+      readDirectoryFilters({ estado: "recently_closed" }),
+    );
+    expect(recentlyClosed).toHaveLength(3);
+    expect(recentlyClosed.every(({ status }) => status === "closed")).toBe(true);
     expect((await postgres.query<{ closes_on: string }>(`
       SELECT closes_on::text FROM program_rounds
       INNER JOIN programs ON programs.id = program_rounds.program_id

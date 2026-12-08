@@ -36,6 +36,17 @@ test("la portada explica el alcance parcial y enlaza las ediciones por estado", 
     .toHaveAttribute("href", "/beneficios#resultados");
 });
 
+test("el directorio muestra conteos y mantiene separadas las ediciones cerradas recientes", async ({ page }) => {
+  await page.goto("/beneficios");
+  await expect(page.getByRole("navigation", { name: "Explorar oportunidades por estado" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cerradas · 30 días/ })).toHaveAttribute(
+    "href",
+    "/beneficios?estado=recently_closed&orden=deadline_desc#resultados",
+  );
+  await expect(page.getByRole("option", { name: "Cerradas en los últimos 30 días" })).toHaveCount(1);
+  await expect(page.getByText(/No disponibles para postular/)).toBeVisible();
+});
+
 test("la paginación del directorio conserva los filtros y lleva a resultados", async ({ page }) => {
   await page.goto("/beneficios?tema=vivienda&territorio=meta&pagina=3");
   const pagination = page.getByRole("navigation", { name: "Páginas del directorio" });
@@ -201,6 +212,8 @@ test("la sección de fuentes dirige a las entidades responsables", async ({ page
   await expect(page.getByRole("link", { name: "Fondo Emprender", exact: true })).toHaveAttribute(
     "href", "https://www.sena.edu.co/empleabilidad/fondo-emprender",
   );
+  await expect(page.getByText(/consulta solo metadatos de hasta cuatro búsquedas acotadas/)).toBeVisible();
+  await expect(page.getByText(/No lee filas de datasets, no guarda resultados ni agrega convocatorias/)).toBeVisible();
 });
 
 test("la sección de fuentes ofrece revisión técnica de solo lectura", async ({ page }) => {
