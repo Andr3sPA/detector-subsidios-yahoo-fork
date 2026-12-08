@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-export const opportunityDiscoverySearchTerms = ["convocatoria", "becas", "subsidio", "apoyo económico"] as const;
+export const opportunityDiscoverySearchTerms = [
+  "convocatoria",
+  "becas",
+  "subsidio",
+  "apoyo económico",
+  "capital semilla",
+  "estímulos culturales",
+  "formación gratuita",
+] as const;
 const pageSize = 5;
 const maxResponseBytes = 512 * 1024;
 const maxValidatorLength = 512;
@@ -106,7 +114,7 @@ export async function discoverOpportunitySourceCandidates(
     const headers = new Headers({
       accept: "application/json",
       "cache-control": "max-age=3600",
-      "user-agent": "DetectorSubsidios/0.1 (+https://github.com/Andr3sPA/detector_subsidios)",
+      "user-agent": "DetectorSubsidios/0.1 (+https://github.com/YahooAcoooount/detector_subsidios)",
     });
     if (previous?.etag) headers.set("if-none-match", previous.etag);
     if (previous?.lastModified) headers.set("if-modified-since", previous.lastModified);

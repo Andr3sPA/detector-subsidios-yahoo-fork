@@ -416,7 +416,7 @@ export const opportunityDiscoverySearchCache = pgTable("opportunity_discovery_se
   checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
 }, (table) => [
   check("opportunity_discovery_search_cache_key", sql`
-    ${table.searchKey} in ('convocatoria', 'becas', 'subsidio', 'apoyo económico')
+    ${table.searchKey} in ('convocatoria', 'becas', 'subsidio', 'apoyo económico', 'capital semilla', 'estímulos culturales', 'formación gratuita')
   `),
   check("opportunity_discovery_search_cache_validators", sql`
     (${table.etag} is null or length(${table.etag}) <= 512)

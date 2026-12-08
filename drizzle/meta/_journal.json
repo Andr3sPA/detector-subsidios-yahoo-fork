@@ -141,6 +141,13 @@
       "when": 1796736381588,
       "tag": "0019_gemini_opportunity_discovery",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796740000000,
+      "tag": "0020_opportunity_discovery_search_terms",
+      "breakpoints": true
     }
   ]
 }

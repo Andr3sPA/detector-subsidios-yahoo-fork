@@ -212,7 +212,7 @@ test("la sección de fuentes dirige a las entidades responsables", async ({ page
   await expect(page.getByRole("link", { name: "Fondo Emprender", exact: true })).toHaveAttribute(
     "href", "https://www.sena.edu.co/empleabilidad/fondo-emprender",
   );
-  await expect(page.getByText(/consulta solo metadatos de hasta cuatro búsquedas acotadas/)).toBeVisible();
+  await expect(page.getByText(/consulta solo metadatos de hasta siete búsquedas acotadas/)).toBeVisible();
   await expect(page.getByText(/No lee filas de datasets, no guarda resultados ni agrega convocatorias/)).toBeVisible();
 });
 
