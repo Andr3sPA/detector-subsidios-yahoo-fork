@@ -1,4 +1,3 @@
-import type { connectDatabase } from "../db";
 import { findRoundFacts } from "../services/round-facts";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
@@ -13,7 +12,7 @@ const evidence = programEvidenceSchema.parse({
 });
 
 export async function saveMetaHousingRound(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: Parameters<typeof saveOfficialRound>[0],
   verifiedAt: Date,
   mode: RoundWriteMode = "upsert",
 ) {

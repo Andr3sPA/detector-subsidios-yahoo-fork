@@ -660,3 +660,11 @@
 - La ficha de una edición inexistente conserva el 404 de `notFound()`. Un fallo de base de datos ya no se convierte en HTML de indisponibilidad con HTTP 200: el error se propaga para que Next.js responda con error de servidor.
 - Validación: 121/121 pruebas unitarias, ESLint, TypeScript, build de producción y la prueba E2E del HTTP 500 con `DATABASE_URL` deliberadamente sin configurar (desktop y móvil). La prueba unitaria verifica también el 404 y que el fallback por falta de tablas de historial siga funcionando.
 - No se ejecutó `db:check:deploy` porque usaría una conexión externa; no se leyó ni modificó `.env`, no se aplicaron migraciones remotas, no se ejecutó el workflow ni se desplegó. F9.1 sigue pendiente de que el usuario aplique las migraciones necesarias y confirme el preflight en la base autorizada.
+
+## F5.1 · Visibilidad y reconciliación del catálogo · 7 de diciembre de 2026
+
+- La portada ahora enlaza a ediciones abiertas, próximas aperturas, cierres más recientes y al directorio completo; aclara que el catálogo es parcial y no un censo nacional. El directorio mantiene paginación de 25 resultados y no tenía un límite de tres.
+- Una simulación aislada con PGlite y las fichas del repositorio encontró 15 ediciones, 8 con estado `accepting` al 7 de diciembre de 2026. Esto no confirma qué datos tiene la base pública, que no se consultó.
+- `npm run db:seed` sigue conservando por defecto las ediciones existentes. Se añadió `npm run db:seed -- --reconcile` para actualizar solo snapshots curados por el repositorio y versionar los cambios; se cubre el caso de fechas antiguas con PGlite.
+- La revisión de fuentes no halló otra fuente apta para incorporar: las páginas de Minciencias revisadas no mostraban convocatorias individuales abiertas con términos/licencia verificables y «Generación» del FNA es un producto crediticio permanente, no una convocatoria por edición. Ver [revisión de fuentes](docs/DATA_SOURCES.md#revision-de-fuentes-adicionales-de-oportunidades--7-de-diciembre-de-2026).
+- No se consultó ni modificó una base remota, no se ejecutó el seed en producción y no se desplegó. F5.1 sigue EN PROGRESO; el motivo exacto de que el sitio público muestre tres registros queda sin confirmar.

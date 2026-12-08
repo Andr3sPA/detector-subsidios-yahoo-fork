@@ -1,5 +1,4 @@
 import { saveOfficialRound, type RoundWriteMode } from "./official-round";
-import type { connectDatabase } from "../db";
 import { programEvidenceSchema } from "../services/sources/program-evidence";
 
 const editions = {
@@ -22,7 +21,7 @@ const editions = {
 } as const;
 
 export async function saveSapienciaPilot(
-  db: Pick<ReturnType<typeof connectDatabase>, "execute">,
+  db: Parameters<typeof saveOfficialRound>[0],
   verifiedAt: Date,
   edition: keyof typeof editions = "2027-1",
   mode: RoundWriteMode = "upsert",
