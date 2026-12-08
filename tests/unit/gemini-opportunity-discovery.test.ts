@@ -6,6 +6,7 @@ import {
   GEMINI_DISCOVERY_CADENCE_MS,
   GeminiDiscoveryError,
   geminiOpportunityProposalSchema,
+  parseGeminiApiKeys,
   requestGeminiOpportunityProposal,
   runGeminiOpportunityDiscovery,
   type DiscoverySourceItem,
@@ -146,6 +147,56 @@ function options(overrides: Partial<Parameters<typeof runGeminiOpportunityDiscov
   };
 }
 
+it("parses a singleton key or the quoted-list format without including values in errors", () => {
+  expect(parseGeminiApiKeys(" single-test-key ")).toEqual(["single-test-key"]);
+  expect(parseGeminiApiKeys("['first-test-key', 'second-test-key']"))
+    .toEqual(["first-test-key", "second-test-key"]);
+  expect(parseGeminiApiKeys("['first-test-key','first-test-key']")).toEqual(["first-test-key"]);
+
+  const invalidArray = "['secret-placeholder',null]";
+  let validationMessage = "";
+  try {
+    parseGeminiApiKeys(invalidArray);
+  } catch (error) {
+    validationMessage = error instanceof Error ? error.message : String(error);
+  }
+  expect(validationMessage).not.toContain("secret-placeholder");
+  expect(() => parseGeminiApiKeys(undefined)).toThrow("Configura GEMINI_API_KEY");
+  expect(() => parseGeminiApiKeys("  ")).toThrow("Configura GEMINI_API_KEY");
+  expect(() => parseGeminiApiKeys("[]")).toThrow("al menos una clave");
+  expect(() => parseGeminiApiKeys("['secret-placeholder'")).toThrow("lista válida");
+  expect(() => parseGeminiApiKeys("['secret-placeholder',]")).toThrow("coma final");
+  expect(() => parseGeminiApiKeys("first-test-key,second-test-key")).toThrow("lista entre corchetes");
+});
+
+it("uses only the first configured key for every item in one run", async () => {
+  const store = new MemoryStore();
+  const secondCandidate = {
+    ...candidate,
+    id: "efgh-5678",
+    url: "https://www.datos.gov.co/d/efgh-5678",
+    name: "Otra oportunidad",
+  };
+  const keysUsed: string[] = [];
+  const result = await runGeminiOpportunityDiscovery(store, options({
+    apiKey: "['first-test-key','second-test-key']",
+    discover: async () => [candidate, secondCandidate],
+    analyze: async (source, observedAt, apiKey) => {
+      keysUsed.push(apiKey);
+      return proposal(source, observedAt);
+    },
+  }));
+
+  expect(result).toMatchObject({ status: "completed", processed: 2 });
+  expect(keysUsed).toEqual(["first-test-key", "first-test-key"]);
+  expect(store.checkpoints).toEqual([
+    `before:${item.key}`,
+    `after:${item.key}`,
+    `before:${discoverySourceItem(secondCandidate).key}`,
+    `after:${discoverySourceItem(secondCandidate).key}`,
+  ]);
+});
+
 it("deduplicates source URL snapshots before enqueueing", () => {
   const duplicate = discoverySourceItem({ ...candidate, evidenceText: candidate.evidenceText });
   expect(deduplicateDiscoveryItems([item, duplicate])).toEqual([item]);
@@ -215,29 +266,42 @@ it("rejects malformed Gemini JSON and saves the item checkpoint without promotio
   expect(store.releases).toEqual([{ status: "failed", errorCode: "GEMINI_MODEL_JSON_INVALID" }]);
 });
 
-it("stops at quota/auth errors, retains the pre-call checkpoint, and does not rotate keys", async () => {
-  const store = new MemoryStore();
-  const secondCandidate = {
-    ...candidate,
-    id: "efgh-5678",
-    url: "https://www.datos.gov.co/d/efgh-5678",
-    name: "Otra oportunidad",
-  };
-  const secondKey = discoverySourceItem(secondCandidate).key;
-  let calls = 0;
-  const result = await runGeminiOpportunityDiscovery(store, options({
-    discover: async () => [candidate, { ...candidate, evidenceText: candidate.evidenceText }, secondCandidate],
-    analyze: async () => {
-      calls += 1;
-      throw new GeminiDiscoveryError("blocked_quota", "GEMINI_HTTP_429");
-    },
-  }));
-  expect(result).toMatchObject({ status: "blocked_quota", errorCode: "GEMINI_HTTP_429" });
-  expect(calls).toBe(1);
-  expect(store.checkpoints).toEqual([`before:${item.key}`, `error:${item.key}`]);
-  expect(store.items.get(item.key)).toMatchObject({ status: "blocked_quota", errorCode: "GEMINI_HTTP_429" });
-  expect(store.items.get(secondKey)?.status).toBe("pending");
-});
+it.each([401, 403, 429])(
+  "stops at HTTP %i, retains the pre-call checkpoint, and does not rotate keys",
+  async (httpStatus) => {
+    const store = new MemoryStore();
+    const secondCandidate = {
+      ...candidate,
+      id: "efgh-5678",
+      url: "https://www.datos.gov.co/d/efgh-5678",
+      name: "Otra oportunidad",
+    };
+    const secondKey = discoverySourceItem(secondCandidate).key;
+    let calls = 0;
+    const keysUsed: string[] = [];
+    const result = await runGeminiOpportunityDiscovery(store, options({
+      apiKey: "['first-test-key','second-test-key']",
+      discover: async () => [candidate, { ...candidate, evidenceText: candidate.evidenceText }, secondCandidate],
+      analyze: async (_source, _observedAt, apiKey) => {
+        calls += 1;
+        keysUsed.push(apiKey);
+        throw new GeminiDiscoveryError("blocked_quota", `GEMINI_HTTP_${httpStatus}`);
+      },
+    }));
+    expect(result).toMatchObject({ status: "blocked_quota", errorCode: `GEMINI_HTTP_${httpStatus}` });
+    expect(calls).toBe(1);
+    expect(keysUsed).toEqual(["first-test-key"]);
+    expect(store.checkpoints).toEqual([`before:${item.key}`, `error:${item.key}`]);
+    expect(store.items.get(item.key)).toMatchObject({
+      status: "blocked_quota",
+      errorCode: `GEMINI_HTTP_${httpStatus}`,
+    });
+    expect(store.items.get(secondKey)?.status).toBe("pending");
+    const loggedState = JSON.stringify({ result, releases: store.releases });
+    expect(loggedState).not.toContain("first-test-key");
+    expect(loggedState).not.toContain("second-test-key");
+  },
+);
 
 it("classifies Gemini timeout and quota responses without exposing response bodies", async () => {
   await expect(requestGeminiOpportunityProposal(
@@ -253,6 +317,13 @@ it("classifies Gemini timeout and quota responses without exposing response bodi
     start,
     async () => new Response("sensitive provider detail", { status: 429 }),
   )).rejects.toMatchObject({ code: "blocked_quota", errorCode: "GEMINI_HTTP_429" });
+
+  await expect(requestGeminiOpportunityProposal(
+    item,
+    "test-key",
+    start,
+    async () => new Response("sensitive provider detail", { status: 401 }),
+  )).rejects.toMatchObject({ code: "blocked_quota", errorCode: "GEMINI_HTTP_401" });
 
   await expect(requestGeminiOpportunityProposal(
     item,

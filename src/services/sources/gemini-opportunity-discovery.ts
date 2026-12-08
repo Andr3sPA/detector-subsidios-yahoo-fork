@@ -196,6 +196,50 @@ export function proposalIsComplete(
   return assessProposal(proposal, sourceExcerpt, sourceUrl, observedAt).errorFlags.length === 0;
 }
 
+export function parseGeminiApiKeys(value: string | undefined): string[] {
+  const rawValue = value?.trim();
+  if (!rawValue) {
+    throw new Error("Configura GEMINI_API_KEY solo en el entorno protegido de la tarea programada.");
+  }
+
+  if (!rawValue.startsWith("[")) {
+    if (rawValue.includes(",") || rawValue.startsWith("'") || rawValue.endsWith("'")) {
+      throw new Error("GEMINI_API_KEY debe ser una clave individual o una lista entre corchetes.");
+    }
+    return [rawValue];
+  }
+
+  if (!rawValue.endsWith("]")) {
+    throw new Error("GEMINI_API_KEY debe ser una lista válida entre corchetes.");
+  }
+
+  let remaining = rawValue.slice(1, -1).trim();
+  const keys: string[] = [];
+  while (remaining.length > 0) {
+    if (!remaining.startsWith("'")) {
+      throw new Error("Cada clave de GEMINI_API_KEY debe estar entre comillas simples.");
+    }
+    const closingQuote = remaining.indexOf("'", 1);
+    if (closingQuote < 2) {
+      throw new Error("GEMINI_API_KEY contiene una clave vacía o con comillas no válidas.");
+    }
+    const key = remaining.slice(1, closingQuote).trim();
+    if (!key) throw new Error("GEMINI_API_KEY no admite claves vacías.");
+    keys.push(key);
+    remaining = remaining.slice(closingQuote + 1).trim();
+    if (remaining.length === 0) break;
+    if (!remaining.startsWith(",")) {
+      throw new Error("La lista GEMINI_API_KEY debe separar sus claves con comas.");
+    }
+    remaining = remaining.slice(1).trim();
+    if (remaining.length === 0) {
+      throw new Error("GEMINI_API_KEY no admite una coma final.");
+    }
+  }
+  if (keys.length === 0) throw new Error("GEMINI_API_KEY debe contener al menos una clave.");
+  return [...new Set(keys)];
+}
+
 function modelPrompt(item: DiscoverySourceItem, observedAt: Date) {
   return [
     "Eres un extractor conservador de metadatos de oportunidades públicas.",
@@ -322,13 +366,18 @@ export async function runGeminiOpportunityDiscovery(
   options: {
     apiKey: string | undefined;
     discover: () => Promise<OpportunitySourceCandidate[]>;
-    analyze: (item: DiscoverySourceItem, observedAt: Date) => Promise<GeminiOpportunityProposal>;
+    analyze: (
+      item: DiscoverySourceItem,
+      observedAt: Date,
+      apiKey: string,
+    ) => Promise<GeminiOpportunityProposal>;
     now?: () => Date;
     maxItems?: number;
   },
 ) {
-  const apiKey = options.apiKey?.trim();
-  if (!apiKey) throw new Error("Configura GEMINI_API_KEY solo en el entorno protegido de la tarea programada.");
+  // Keep one credential for the run; quota and auth errors must not trigger key fallback.
+  const [apiKey] = parseGeminiApiKeys(options.apiKey);
+  if (!apiKey) throw new Error("GEMINI_API_KEY no contiene claves válidas.");
 
   const now = options.now ?? (() => new Date());
   const startedAt = now();
@@ -352,7 +401,7 @@ export async function runGeminiOpportunityDiscovery(
       const callStartedAt = now();
       await store.checkpointBeforeCall(item.key, callStartedAt);
       try {
-        const proposal = await options.analyze(item, callStartedAt);
+        const proposal = await options.analyze(item, callStartedAt, apiKey);
         const assessedProposal = assessProposal(proposal, item.sourceExcerpt, item.sourceUrl, callStartedAt);
         const complete = assessedProposal.errorFlags.length === 0;
         await store.saveProposal(item.key, assessedProposal, complete, now());

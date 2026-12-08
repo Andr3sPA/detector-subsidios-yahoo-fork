@@ -14,8 +14,8 @@ async function main() {
       const { candidates } = await discoverOpportunitySourceCandidates(fetch, undefined, store.searchCache);
       return candidates;
     },
-    analyze: (item, observedAt) =>
-      requestGeminiOpportunityProposal(item, process.env.GEMINI_API_KEY ?? "", observedAt),
+    analyze: (item, observedAt, apiKey) =>
+      requestGeminiOpportunityProposal(item, apiKey, observedAt),
   });
   console.log(JSON.stringify(result));
   if (result.status === "blocked_quota" || result.status === "failed") process.exitCode = 1;
