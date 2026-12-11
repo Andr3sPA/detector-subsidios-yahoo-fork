@@ -28,6 +28,14 @@ const programs = [
     url: "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/",
   },
   {
+    name: "Puedo Estudiar (gratuidad en la matrícula)",
+    topic: "educacion",
+    entity: "Ministerio de Educación Nacional",
+    audience: "Estudiantes de pregrado en instituciones públicas de educación superior que participan en la política y que cumplen sus requisitos.",
+    access: "Consulta el reglamento vigente y pregunta en tu institución cómo verificar si puedes acceder a la cobertura de la matrícula ordinaria neta.",
+    url: "https://www.mineducacion.gov.co/portal/Educacion-Superior/Politica-de-Gratuidad-Puedo-Estudiar/",
+  },
+  {
     name: "Colombia Mayor",
     topic: "hogar",
     audience: "Personas mayores sin pensión, en pobreza o vulnerabilidad.",
