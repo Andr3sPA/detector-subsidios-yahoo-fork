@@ -96,6 +96,14 @@ const programs = [
     url: "https://habitatbogota.gov.co/transparencia/tramites-servicios/acceso-vivienda/ahorro-para-mi-casa",
   },
   {
+    name: "Subsidio Distrital de Vivienda Nueva (Medellín)",
+    topic: "vivienda",
+    entity: "Isvimed",
+    audience: "Hogares residentes en Medellín que buscan comprar vivienda nueva VIS o VIP y cumplen los requisitos del subsidio distrital.",
+    access: "Consulta con Isvimed los requisitos de residencia e ingresos, los documentos y el canal oficial de inscripción.",
+    url: "https://isvimed.gov.co/Paginas/Vivienda-Nueva.aspx",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
