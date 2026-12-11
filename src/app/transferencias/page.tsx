@@ -21,6 +21,14 @@ const programs = [
     url: "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-ciudadana/",
   },
   {
+    name: "Cuota monetaria del subsidio familiar",
+    topic: "hogar",
+    entity: "Cajas de Compensación Familiar",
+    audience: "Trabajadores dependientes afiliados a una caja de compensación que cumplen los requisitos de ingresos y tienen personas a cargo que reúnen las condiciones.",
+    access: "Consulta en tu caja qué documentos debes presentar para acreditar a las personas a tu cargo y solicitar la cuota.",
+    url: "https://www.ssf.gov.co/preguntas-frecuentes-subsidio",
+  },
+  {
     name: "Renta Joven",
     topic: "educacion",
     audience: "Jóvenes que estudian y cumplen los criterios de focalización del programa.",
