@@ -41,16 +41,24 @@ const programs = [
     access: "Consulta los requisitos y la cobertura. El apoyo incluye insumos y asesoría para producir alimentos para el hogar.",
     url: "https://prosperidadsocial.gov.co/sgpp/inclusion-productiva/resa/",
   },
+  {
+    name: "Cambia Mi Casa",
+    entity: "Ministerio de Vivienda, Ciudad y Territorio",
+    audience: "Hogares que necesitan mejorar su vivienda urbana o rural y cumplen los requisitos del programa.",
+    access: "Pregunta en la alcaldía o a la entidad ejecutora si hay un proyecto activo en tu municipio. Allí se confirman las fechas y el canal de postulación para hogares.",
+    url: "https://www.minvivienda.gov.co/viceministerio-de-vivienda/mejoramiento-de-vivienda",
+  },
 ];
 
 export default function Page() {
   return (
     <SectionPage title={metadata.title}>
-      <p>Consulta a quién se dirigen estos programas de Prosperidad Social y cuál es el canal oficial de acceso. La entidad confirma requisitos, cupos y disponibilidad.</p>
+      <p>Consulta a quién se dirige cada programa y cómo acceder. La entidad responsable confirma requisitos, cupos y disponibilidad.</p>
       <ul className="my-5 grid gap-4">
-        {programs.map(({ name, audience, access, url }) => (
+        {programs.map(({ name, entity = "Prosperidad Social", audience, access, url }) => (
           <li key={url} className="round-card">
             <h2 className="text-xl font-bold">{name}</h2>
+            <p className="round-meta">{entity}</p>
             <p className="mt-2">{audience}</p>
             <p className="my-2">{access}</p>
             <OfficialSourceLink href={url} className="font-semibold text-[var(--green)] underline">Consultar {name}</OfficialSourceLink>
