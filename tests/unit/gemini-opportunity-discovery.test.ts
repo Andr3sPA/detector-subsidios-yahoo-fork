@@ -46,6 +46,8 @@ function proposal(source: DiscoverySourceItem = item, observedAt = start): Gemin
     ["entity", "Entidad Educativa"],
     ["canonicalUrl", source.sourceUrl],
     ["directSourceUrl", source.sourceUrl],
+    ["candidateClass", "Beneficio: beca"],
+    ["programMode", "Edición 2027-1"],
     ["editionIdentifier", "2027-1"],
     ["opensOn", "2026-12-01"],
     ["closesAt", "2027-03-01T12:00:00-05:00"],
@@ -59,13 +61,17 @@ function proposal(source: DiscoverySourceItem = item, observedAt = start): Gemin
     entity: facts[1][1],
     canonicalUrl: source.sourceUrl,
     directSourceUrl: source.sourceUrl,
-    editionIdentifier: facts[4][1],
-    opensOn: facts[5][1],
-    closesAt: facts[6][1],
+    candidateClass: "direct_benefit",
+    programMode: "time_limited_call",
+    applicationStatus: "unknown",
+    editionIdentifier: "2027-1",
+    opensOn: "2026-12-01",
+    closesAt: "2027-03-01T12:00:00-05:00",
     timeZone: "America/Bogota",
-    requirementsSummary: facts[8][1],
+    requirementsSummary: "ser estudiante",
     benefitType: "scholarship",
-    coverageSummary: facts[10][1],
+    coverageSummary: "nacional",
+    sourceDate: null,
     evidence: facts.map(([field, quote]) => ({ field, quote })),
     observedAt: observedAt.toISOString(),
     confidence: 0.95,
@@ -242,6 +248,122 @@ it("persists an incomplete proposal as needs_review when facts lack exact source
     proposal: { errorFlags: expect.arrayContaining(["unsupported_field"]) },
   });
 });
+
+it("keeps evergreen benefits without invented editions and does not infer an open call from dates", () => {
+    const evergreenSource: OpportunitySourceCandidate = {
+      id: "renta-joven",
+      name: "Renta Joven",
+      attribution: "Prosperidad Social",
+      license: "No se presume licencia",
+      url: "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/",
+      evidenceText: [
+        "Renta Joven",
+        "Entidad: Prosperidad Social.",
+        "Programa de transferencias monetarias condicionadas para educación superior.",
+        "Programa nacional permanente desde 2024.",
+      ].join("\n"),
+      reviewStatus: "official-page-human-review-required",
+    };
+    const evergreenItem = discoverySourceItem(evergreenSource);
+    const evergreen = geminiOpportunityProposalSchema.parse({
+      name: "Renta Joven",
+      entity: "Prosperidad Social",
+      canonicalUrl: evergreenSource.url,
+      directSourceUrl: evergreenSource.url,
+      candidateClass: "direct_benefit",
+      programMode: "evergreen_entitlement",
+      applicationStatus: "unknown",
+      editionIdentifier: null,
+      opensOn: null,
+      closesAt: null,
+      timeZone: null,
+      requirementsSummary: "Educación superior.",
+      benefitType: "transfer",
+      coverageSummary: "Nacional",
+      sourceDate: null,
+      evidence: [
+        { field: "name", quote: "Renta Joven" },
+        { field: "entity", quote: "Prosperidad Social" },
+        { field: "canonicalUrl", quote: evergreenSource.url },
+        { field: "directSourceUrl", quote: evergreenSource.url },
+        { field: "candidateClass", quote: "transferencias monetarias condicionadas" },
+        { field: "programMode", quote: "Programa nacional permanente desde 2024." },
+        { field: "requirementsSummary", quote: "educación superior" },
+        { field: "benefitType", quote: "transferencias monetarias condicionadas" },
+        { field: "coverageSummary", quote: "Programa nacional permanente desde 2024." },
+      ],
+      observedAt: start.toISOString(),
+      confidence: 0.9,
+      errorFlags: [],
+    });
+    expect(assessProposal(evergreen, evergreenItem.sourceExcerpt, evergreenSource.url, start).errorFlags).toEqual([]);
+
+    const claimedOpen = { ...proposal(), applicationStatus: "confirmed_open" as const };
+    expect(assessProposal(claimedOpen, item.sourceExcerpt, item.sourceUrl, start).errorFlags)
+      .toContain("unsupported_field");
+    const dateOnlyClaim = geminiOpportunityProposalSchema.parse({
+      ...claimedOpen,
+      evidence: [
+        ...claimedOpen.evidence,
+        { field: "applicationStatus" as const, quote: "Apertura 2026-12-01" },
+      ],
+    });
+    expect(assessProposal(dateOnlyClaim, item.sourceExcerpt, item.sourceUrl, start).errorFlags)
+      .toContain("unsupported_field");
+
+    const explicitOpenSource = { ...candidate, evidenceText: `${candidate.evidenceText}\nConvocatoria abierta.` };
+    const explicitOpenItem = discoverySourceItem(explicitOpenSource);
+    const explicitOpenProposal = geminiOpportunityProposalSchema.parse({
+      ...proposal(explicitOpenItem),
+      applicationStatus: "confirmed_open" as const,
+      evidence: [
+        ...proposal(explicitOpenItem).evidence,
+        { field: "applicationStatus" as const, quote: "Convocatoria abierta." },
+      ],
+    });
+    expect(assessProposal(explicitOpenProposal, explicitOpenItem.sourceExcerpt, explicitOpenSource.url, start).errorFlags)
+      .not.toContain("unsupported_field");
+
+    const expiredSource = {
+      ...candidate,
+      evidenceText: [
+        candidate.evidenceText,
+        "Apertura 2026-10-01",
+        "Cierre 2026-11-30T23:59:00-05:00",
+      ].join("\n"),
+    };
+    const expiredItem = discoverySourceItem(expiredSource);
+    const expiredProposal = {
+      ...proposal(expiredItem),
+      opensOn: "2026-10-01",
+      closesAt: "2026-11-30T23:59:00-05:00",
+      evidence: [
+        ...proposal(expiredItem).evidence.filter(({ field }) => field !== "opensOn" && field !== "closesAt"),
+        { field: "opensOn" as const, quote: "2026-10-01" },
+        { field: "closesAt" as const, quote: "2026-11-30T23:59:00-05:00" },
+      ],
+      applicationStatus: "unknown" as const,
+    };
+    const assessedExpired = assessProposal(expiredProposal, expiredItem.sourceExcerpt, expiredSource.url, start);
+    expect(assessedExpired.applicationStatus).toBe("unknown");
+    expect(assessedExpired.errorFlags).not.toContain("conflicting_dates");
+  });
+
+it.each(["generic_service", "news", "award", "unclear"] as const)(
+  "flags %s as unsuitable for the opportunity catalog",
+  (candidateClass) => {
+    const notBenefit = {
+      ...proposal(),
+      candidateClass,
+      evidence: [
+        ...proposal().evidence.filter(({ field }) => field !== "candidateClass"),
+        { field: "candidateClass" as const, quote: "Beneficio: beca" },
+      ],
+    };
+    expect(assessProposal(notBenefit, item.sourceExcerpt, item.sourceUrl, start).errorFlags)
+      .toContain("not_opportunity");
+  },
+);
 
 it("rejects malformed Gemini JSON and saves the item checkpoint without promotion", async () => {
   const store = new MemoryStore();

@@ -6,6 +6,7 @@ import {
 } from "../services/sources/opportunity-discovery";
 import {
   geminiOpportunityProposalSchema,
+  deduplicateDiscoveryItems,
   type DiscoverySourceItem,
   type GeminiOpportunityProposal,
   type OpportunityDiscoveryStore,
@@ -17,11 +18,11 @@ type QueryRow = Record<string, unknown>;
 
 const sourceItemSchema = z.object({
   key: z.string().regex(/^[0-9a-f]{64}$/),
-  sourceKey: z.string().regex(/^[a-z0-9]{4}-[a-z0-9]{4}$/),
+  sourceKey: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
   sourceUrl: z.string().url(),
   title: z.string().min(1).max(200),
-  license: z.enum(["CC BY-SA 4.0", "CC BY 4.0", "CC0 1.0"]),
-  sourceExcerpt: z.string().max(600),
+  license: z.enum(["CC BY-SA 4.0", "CC BY 4.0", "CC0 1.0", "No se presume licencia"]),
+  sourceExcerpt: z.string().max(2_000),
 }).strict();
 const errorCodeSchema = z.string().regex(/^[A-Z][A-Z0-9_]{0,39}$/);
 const uuidSchema = z.string().uuid();
@@ -50,7 +51,12 @@ function nullableText(value: unknown) {
 
 function assertOfficialUrl(value: string) {
   const url = new URL(value);
-  if (url.protocol !== "https:" || url.hostname !== "www.datos.gov.co" || url.username || url.password) {
+  if (
+    url.protocol !== "https:"
+    || !["www.datos.gov.co", "prosperidadsocial.gov.co"].includes(url.hostname)
+    || url.username
+    || url.password
+  ) {
     throw new Error("La fuente del candidato no pertenece al dominio oficial permitido.");
   }
 }
@@ -123,7 +129,7 @@ export function createOpportunityDiscoveryStore(db: SqlExecutor): OpportunityDis
     },
 
     async enqueue(items, now) {
-      const parsed = items.map((item) => {
+      const parsed = deduplicateDiscoveryItems(items).map((item) => {
         validateSourceItem(item);
         return {
           source_item_key: item.key,
@@ -148,7 +154,21 @@ export function createOpportunityDiscoveryStore(db: SqlExecutor): OpportunityDis
         select source_item_key, source_key, source_url, title, license, source_excerpt,
           'pending'::opportunity_discovery_item_status, ${now.toISOString()}::timestamptz
         from discovered
-        on conflict (source_item_key) do nothing
+        on conflict (source_item_key) do update set
+          source_key = excluded.source_key,
+          source_url = excluded.source_url,
+          title = excluded.title,
+          license = excluded.license,
+          source_excerpt = excluded.source_excerpt,
+          status = 'pending'::opportunity_discovery_item_status,
+          proposal = null,
+          edition_identifier = null,
+          is_complete = false,
+          error_code = null,
+          checkpoint_at = excluded.checkpoint_at,
+          updated_at = excluded.checkpoint_at
+        where opportunity_discovery_items.status <> 'processing'::opportunity_discovery_item_status
+          and opportunity_discovery_items.source_excerpt is distinct from excluded.source_excerpt
         returning id
       `));
       void inserted;

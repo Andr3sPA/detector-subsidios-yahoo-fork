@@ -1,5 +1,6 @@
 import { connectDatabase } from "../src/db";
 import { createOpportunityDiscoveryStore } from "../src/repositories/gemini-opportunity-discovery";
+import { discoverOfficialPageCandidates } from "../src/services/sources/official-page-discovery";
 import { discoverOpportunitySourceCandidates } from "../src/services/sources/opportunity-discovery";
 import {
   requestGeminiOpportunityProposal,
@@ -11,8 +12,9 @@ async function main() {
   const result = await runGeminiOpportunityDiscovery(store, {
     apiKey: process.env.GEMINI_API_KEY,
     discover: async () => {
+      const officialPages = await discoverOfficialPageCandidates();
       const { candidates } = await discoverOpportunitySourceCandidates(fetch, undefined, store.searchCache);
-      return candidates;
+      return [...officialPages, ...candidates];
     },
     analyze: (item, observedAt, apiKey) =>
       requestGeminiOpportunityProposal(item, apiKey, observedAt),

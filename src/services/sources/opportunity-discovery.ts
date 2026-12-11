@@ -36,10 +36,10 @@ export type OpportunitySourceCandidate = {
   id: string;
   name: string;
   attribution: string | null;
-  license: "CC BY-SA 4.0" | "CC BY 4.0" | "CC0 1.0";
+  license: "CC BY-SA 4.0" | "CC BY 4.0" | "CC0 1.0" | "No se presume licencia";
   url: string;
   evidenceText: string;
-  reviewStatus: "metadata-only-human-review-required";
+  reviewStatus: "metadata-only-human-review-required" | "official-page-human-review-required";
 };
 
 export type OpportunityDiscoverySearchCache = {
