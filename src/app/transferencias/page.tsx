@@ -48,6 +48,13 @@ const programs = [
     access: "Pregunta en la alcaldía o a la entidad ejecutora si hay un proyecto activo en tu municipio. Allí se confirman las fechas y el canal de postulación para hogares.",
     url: "https://www.minvivienda.gov.co/viceministerio-de-vivienda/mejoramiento-de-vivienda",
   },
+  {
+    name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
+    entity: "Cajas de Compensación Familiar",
+    audience: "Personas desempleadas que hicieron aportes a una caja de compensación y cumplen las condiciones del mecanismo.",
+    access: "Consulta los requisitos y presenta la solicitud ante la última caja a la que estuviste afiliado. Según el caso, el apoyo puede incluir aportes a salud y pensión.",
+    url: "https://www.ssf.gov.co/preguntas-frecuentes-fosfec",
+  },
 ];
 
 export default function Page() {
