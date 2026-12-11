@@ -80,6 +80,14 @@ const programs = [
     url: "https://www.minvivienda.gov.co/viceministerio-de-vivienda/mejoramiento-de-vivienda",
   },
   {
+    name: "Subsidio de vivienda de las cajas de compensación",
+    topic: "vivienda",
+    entity: "Cajas de Compensación Familiar",
+    audience: "Hogares afiliados a una caja de compensación que cumplen los requisitos de la modalidad de vivienda.",
+    access: "Pregunta en tu caja por las modalidades disponibles para compra de vivienda nueva, construcción en sitio propio o mejoramiento. Allí puedes consultar las fechas, el formulario y los documentos para postularte.",
+    url: "https://www.ssf.gov.co/preguntas-frecuentes-vivienda/",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
