@@ -45,9 +45,9 @@ Estados permitidos: PENDIENTE, EN PROGRESO, EN VALIDACIÓN, COMPLETADO y BLOQUEA
 
 F2.2 COMPLETADO dentro del alcance estricto de las dos fuentes admitidas: SUIT como referencia administrativa y MinVivienda S08 como histórico. Ambas tienen sincronización paginada reanudable, programación conservadora en GitHub Actions (SUIT semanal; MinVivienda mensual), límites por ejecución, reintentos acotados, checkpoints y persistencia idempotente con evidencia. Las candidatas S02-S07 quedan fuera de esta fase por revisión de términos/licencia; no significa integrar nuevos beneficios ni completar F5.1.
 
-### Incremento F8.1 · descubrimiento asistido de metadatos
+### Incremento F8.1 · descubrimiento asistido de metadatos y páginas oficiales
 
-El workflow quincenal procesa solo metadatos licenciados de cuatro consultas fijas del catálogo Socrata; una compuerta en base de datos impide corridas Gemini separadas por menos de 14 días y evita concurrencia. Guarda checkpoints por candidato y ETag/Last-Modified por consulta. Las propuestas se aíslan del catálogo y esperan verificación humana en `needs_review`; no detectan por sí solas todas las oportunidades del país ni convierten fechas en estados publicados. La key requerida es `GEMINI_API_KEY` en los secretos de GitHub Actions, nunca Vercel. No se configuran secretos ni se aplican migraciones remotas como parte del incremento.
+El workflow quincenal procesa metadatos licenciados de Socrata y dos páginas HTML públicas de Prosperidad Social que están fijadas por URL. Antes de leerlas comprueba `robots.txt`; las solicitudes son secuenciales, acotadas por tamaño y timeout, sin redirecciones, login ni formularios. Solo se conserva texto legible breve, hechos citados y el enlace; no se presume licencia ni se copia el artículo. Una compuerta en base de datos impide corridas Gemini separadas por menos de 14 días y evita concurrencia. Guarda checkpoints por candidato y ETag/Last-Modified por búsqueda Socrata. La clasificación distingue beneficios/subsidios de trámites, noticias y premios; las propuestas quedan en revisión humana y no confirman disponibilidad ni cambian el catálogo. La key requerida es `GEMINI_API_KEY` en los secretos de GitHub Actions, nunca Vercel. No se configuran secretos ni se aplican migraciones remotas como parte del incremento.
 
 ### Alcance de los recorridos
 

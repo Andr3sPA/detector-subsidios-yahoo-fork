@@ -148,6 +148,13 @@
       "when": 1796740000000,
       "tag": "0020_opportunity_discovery_search_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796949720000,
+      "tag": "0021_official_page_discovery",
+      "breakpoints": true
     }
   ]
 }

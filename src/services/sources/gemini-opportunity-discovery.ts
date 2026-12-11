@@ -12,6 +12,8 @@ const proposalFactFields = [
   "entity",
   "canonicalUrl",
   "directSourceUrl",
+  "candidateClass",
+  "programMode",
   "editionIdentifier",
   "opensOn",
   "closesAt",
@@ -19,9 +21,26 @@ const proposalFactFields = [
   "requirementsSummary",
   "benefitType",
   "coverageSummary",
+  "sourceDate",
 ] as const;
 
-const evidenceFieldSchema = z.enum(proposalFactFields);
+const evidenceFieldSchema = z.enum([...proposalFactFields, "applicationStatus"]);
+const candidateClassSchema = z.enum([
+  "subsidy",
+  "direct_benefit",
+  "generic_service",
+  "news",
+  "award",
+  "unclear",
+]);
+const programModeSchema = z.enum([
+  "evergreen_entitlement",
+  "time_limited_call",
+  "payment_cycle",
+  "informational",
+  "unknown",
+]);
+const applicationStatusSchema = z.enum(["confirmed_open", "confirmed_closed", "unknown"]);
 const benefitTypeSchema = z.enum([
   "subsidy",
   "transfer",
@@ -38,6 +57,9 @@ export const geminiOpportunityProposalSchema = z.object({
   entity: z.string().min(1).max(200).nullable(),
   canonicalUrl: z.string().url().max(500).nullable(),
   directSourceUrl: z.string().url().max(500).nullable(),
+  candidateClass: candidateClassSchema,
+  programMode: programModeSchema,
+  applicationStatus: applicationStatusSchema,
   editionIdentifier: z.string().min(1).max(120).nullable(),
   opensOn: z.string().date().nullable(),
   closesAt: z.string().datetime({ offset: true }).nullable(),
@@ -45,10 +67,11 @@ export const geminiOpportunityProposalSchema = z.object({
   requirementsSummary: z.string().min(1).max(400).nullable(),
   benefitType: benefitTypeSchema.nullable(),
   coverageSummary: z.string().min(1).max(300).nullable(),
+  sourceDate: z.string().date().nullable(),
   evidence: z.array(z.object({
     field: evidenceFieldSchema,
     quote: z.string().min(1).max(240),
-  }).strict()).max(12),
+  }).strict()).max(16),
   observedAt: z.string().datetime({ offset: true }),
   confidence: z.number().min(0).max(1),
   errorFlags: z.array(z.enum([
@@ -57,6 +80,7 @@ export const geminiOpportunityProposalSchema = z.object({
     "conflicting_dates",
     "low_confidence",
     "duplicate",
+    "not_opportunity",
   ])).max(5),
 }).strict();
 
@@ -116,10 +140,11 @@ export class GeminiDiscoveryError extends Error {
 }
 
 export function discoverySourceItem(candidate: OpportunitySourceCandidate): DiscoverySourceItem {
-  const sourceExcerpt = `${candidate.evidenceText}\nURL oficial: ${candidate.url}`.slice(0, 600);
-  const key = createHash("sha256")
-    .update(`${candidate.url}\n${sourceExcerpt}`)
-    .digest("hex");
+  const sourceExcerpt = `URL oficial: ${candidate.url}\n${candidate.evidenceText}`.slice(0, 2_000);
+  const keyInput = candidate.reviewStatus === "official-page-human-review-required"
+    ? candidate.url
+    : `${candidate.url}\n${sourceExcerpt}`;
+  const key = createHash("sha256").update(keyInput).digest("hex");
   return {
     key,
     sourceKey: candidate.id,
@@ -147,15 +172,35 @@ export function proposalHasEvidence(
   for (const entry of proposal.evidence) {
     evidenceByField.set(entry.field, [...(evidenceByField.get(entry.field) ?? []), entry.quote]);
   }
-  const unsupported = proposalFactFields.some((field) => {
+  const requiredFields = proposal.programMode === "time_limited_call"
+    ? proposalFactFields.filter((field) => field !== "sourceDate")
+    : proposalFactFields.filter((field) => ![
+        "editionIdentifier", "opensOn", "closesAt", "timeZone", "sourceDate",
+      ].includes(field));
+  const explicitStatusTerms = proposal.applicationStatus === "confirmed_open"
+    ? /\b(?:inscripciones|postulaciones|formularios?|convocatoria)\s+(?:est[aá]n\s+)?abiert[ao]s?\b|\b(?:abierta la convocatoria|inscr[ií]bete ahora|post[uú]late ahora)\b/i
+    : proposal.applicationStatus === "confirmed_closed"
+      ? /\b(?:inscripciones|postulaciones|formularios?|convocatoria)\s+(?:est[aá]n\s+)?cerrad[ao]s?\b|\b(?:cerr[oó] la convocatoria|finaliz[oó] el plazo)\b/i
+      : null;
+  const statusSupported = proposal.applicationStatus === "unknown"
+    || evidenceByField.get("applicationStatus")?.some((quote) =>
+      sourceExcerpt.includes(quote) && explicitStatusTerms?.test(quote),
+    ) === true;
+  const unsupported = requiredFields.some((field) => {
     const value = proposal[field];
     if (value === null) return true;
     if (field === "canonicalUrl" || field === "directSourceUrl") {
       if (value !== sourceUrl) return true;
     }
     return !evidenceByField.get(field)?.some((quote) => sourceExcerpt.includes(quote));
-  });
-  return !unsupported;
+  }) || !statusSupported;
+  const unsupportedOptionalDate = proposalFactFields
+    .filter((field) => ["editionIdentifier", "opensOn", "closesAt", "timeZone", "sourceDate"].includes(field))
+    .some((field) => {
+      const value = proposal[field];
+      return value !== null && !evidenceByField.get(field)?.some((quote) => sourceExcerpt.includes(quote));
+    });
+  return !unsupported && !unsupportedOptionalDate;
 }
 
 export function assessProposal(
@@ -171,13 +216,21 @@ export function assessProposal(
     directSourceUrl: proposal.directSourceUrl === sourceUrl ? proposal.directSourceUrl : null,
   };
   const hasEvidence = proposalHasEvidence(assessed, sourceExcerpt, sourceUrl);
-  const hasMissingFact = proposalFactFields.some((field) => assessed[field] === null);
-  const datesDoNotConflict = assessed.opensOn !== null
-    && assessed.closesAt !== null
-    && assessed.closesAt.slice(0, 10) >= assessed.opensOn;
+  const requiredDateMissing = assessed.programMode === "time_limited_call"
+    && (assessed.editionIdentifier === null || assessed.opensOn === null || assessed.closesAt === null);
+  const hasMissingFact = requiredDateMissing || [
+    "name", "entity", "canonicalUrl", "directSourceUrl", "candidateClass", "programMode",
+    "requirementsSummary", "benefitType", "coverageSummary",
+  ].some((field) => assessed[field as keyof GeminiOpportunityProposal] === null);
+  const datesDoNotConflict = assessed.programMode !== "time_limited_call"
+    || (assessed.opensOn !== null && assessed.closesAt !== null
+      && assessed.closesAt.slice(0, 10) >= assessed.opensOn);
   if (!hasEvidence) flags.add("unsupported_field");
   if (hasMissingFact) flags.add("incomplete");
   if (!datesDoNotConflict) flags.add("conflicting_dates");
+  if (assessed.candidateClass !== "subsidy" && assessed.candidateClass !== "direct_benefit") {
+    flags.add("not_opportunity");
+  }
   if (proposal.confidence < 0.8) flags.add("low_confidence");
   if (proposal.observedAt !== observedAt.toISOString()) flags.add("unsupported_field");
   if (flags.size > 5) flags.add("incomplete");
@@ -242,11 +295,14 @@ export function parseGeminiApiKeys(value: string | undefined): string[] {
 
 function modelPrompt(item: DiscoverySourceItem, observedAt: Date) {
   return [
-    "Eres un extractor conservador de metadatos de oportunidades públicas.",
+    "Eres un clasificador y extractor conservador de información de beneficios públicos.",
     "Interpreta únicamente el texto de la fuente oficial entregado abajo; no navegues ni uses conocimiento externo.",
     "Devuelve solo un objeto JSON que cumpla el esquema solicitado. No escribas prosa ni Markdown.",
-    "Cada hecho no nulo debe tener una cita textual exacta de sourceExcerpt en evidence, asociada al campo.",
-    "No infieras fechas, requisitos, identificadores de edición, cobertura, entidad ni tipo de beneficio.",
+    "Cada hecho no nulo, salvo applicationStatus=unknown y fechas ausentes, debe tener una cita textual exacta de sourceExcerpt en evidence.",
+    "Clasifica como subsidy solo un subsidio real; usa direct_benefit para otras ayudas económicas o educativas, generic_service para trámites, news para noticias y award para premios.",
+    "Distingue evergreen_entitlement, time_limited_call, payment_cycle e informational. No confundas pagos a participantes con inscripción.",
+    "applicationStatus solo puede ser confirmed_open o confirmed_closed si la página afirma explícitamente ese estado y citas el texto; las fechas solas requieren unknown.",
+    "No inventes fechas, requisitos, identificadores de edición, cobertura, entidad ni tipo de beneficio. En programas permanentes, editionIdentifier y fechas pueden ser null.",
     "Si falta evidencia, usa null, agrega incomplete y deja confidence por debajo de 0.8.",
     "canonicalUrl y directSourceUrl solo pueden ser exactamente sourceUrl; de lo contrario usa null.",
     `observedAt debe ser exactamente ${observedAt.toISOString()}.`,

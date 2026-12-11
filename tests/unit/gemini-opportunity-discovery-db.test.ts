@@ -4,7 +4,10 @@ import { expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { createOpportunityDiscoveryStore } from "../../src/repositories/gemini-opportunity-discovery";
-import { discoverySourceItem } from "../../src/services/sources/gemini-opportunity-discovery";
+import {
+  discoverySourceItem,
+  geminiOpportunityProposalSchema,
+} from "../../src/services/sources/gemini-opportunity-discovery";
 import type { OpportunitySourceCandidate } from "../../src/services/sources/opportunity-discovery";
 
 const now = new Date("2026-12-08T13:00:00.000Z");
@@ -24,6 +27,8 @@ function completeProposal(item: ReturnType<typeof discoverySourceItem>) {
     ["entity", "Entidad de prueba"],
     ["canonicalUrl", item.sourceUrl],
     ["directSourceUrl", item.sourceUrl],
+    ["candidateClass", "Beneficio: beca"],
+    ["programMode", "Edición 2027-1"],
     ["editionIdentifier", "2027-1"],
     ["opensOn", "2026-12-01"],
     ["closesAt", "2027-03-01T12:00:00-05:00"],
@@ -32,23 +37,27 @@ function completeProposal(item: ReturnType<typeof discoverySourceItem>) {
     ["benefitType", "beca"],
     ["coverageSummary", "nacional"],
   ] as const;
-  return {
+  return geminiOpportunityProposalSchema.parse({
     name: facts[0][1],
     entity: facts[1][1],
     canonicalUrl: item.sourceUrl,
     directSourceUrl: item.sourceUrl,
-    editionIdentifier: facts[4][1],
-    opensOn: facts[5][1],
-    closesAt: facts[6][1],
+    candidateClass: "direct_benefit",
+    programMode: "time_limited_call",
+    applicationStatus: "unknown",
+    editionIdentifier: "2027-1",
+    opensOn: "2026-12-01",
+    closesAt: "2027-03-01T12:00:00-05:00",
     timeZone: "America/Bogota" as const,
-    requirementsSummary: facts[8][1],
+    requirementsSummary: "ser estudiante",
     benefitType: "scholarship" as const,
-    coverageSummary: facts[10][1],
+    coverageSummary: "nacional",
+    sourceDate: null,
     evidence: facts.map(([field, quote]) => ({ field, quote })),
     observedAt: now.toISOString(),
     confidence: 0.9,
     errorFlags: [],
-  };
+  });
 }
 
 it("atomically gates runs, checkpoints candidates, deduplicates, and keeps proposals separate from the catalog", async () => {
@@ -121,6 +130,31 @@ it("atomically gates runs, checkpoints candidates, deduplicates, and keeps propo
     });
     const catalogCount = await postgres.query<{ count: string }>("select count(*)::text as count from program_rounds");
     expect(catalogCount.rows[0]?.count).toBe("0");
+
+    const officialPage: OpportunitySourceCandidate = {
+      id: "renta-joven",
+      name: "Renta Joven",
+      attribution: "Prosperidad Social",
+      license: "No se presume licencia",
+      url: "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/",
+      evidenceText: "Programa oficial de transferencias para educación superior.",
+      reviewStatus: "official-page-human-review-required",
+    };
+    const officialItem = discoverySourceItem(officialPage);
+    await store.enqueue([officialItem], dueAt);
+    await store.enqueue([discoverySourceItem({
+      ...officialPage,
+      evidenceText: "Programa oficial de transferencias para educación superior y permanencia.",
+    })], dueAt);
+    const officialRows = await postgres.query<{ count: string; source_excerpt: string; status: string }>(
+      `select count(*)::text as count, max(source_excerpt) as source_excerpt,
+        max(status::text) as status from opportunity_discovery_items where source_key = 'renta-joven'`,
+    );
+    expect(officialRows.rows).toEqual([{
+      count: "1",
+      source_excerpt: expect.stringContaining("permanencia"),
+      status: "pending",
+    }]);
   } finally {
     await postgres.close();
   }

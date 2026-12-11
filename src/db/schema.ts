@@ -382,16 +382,16 @@ export const opportunityDiscoveryItems = pgTable("opportunity_discovery_items", 
     .where(sql`${table.editionIdentifier} is not null`),
   index("opportunity_discovery_items_review_idx").on(table.status, table.updatedAt),
   check("opportunity_discovery_items_key", sql`${table.sourceItemKey} ~ '^[0-9a-f]{64}$'`),
-  check("opportunity_discovery_items_source_key", sql`${table.sourceKey} ~ '^[a-z0-9]{4}-[a-z0-9]{4}$'`),
+  check("opportunity_discovery_items_source_key", sql`${table.sourceKey} ~ '^[a-z0-9][a-z0-9-]{0,39}$'`),
   check("opportunity_discovery_items_source_url", sql`
     left(${table.sourceUrl}, 8) = 'https://'
-    and split_part(${table.sourceUrl}, '/', 3) = 'www.datos.gov.co'
+    and split_part(${table.sourceUrl}, '/', 3) in ('www.datos.gov.co', 'prosperidadsocial.gov.co')
     and position('@' in split_part(${table.sourceUrl}, '/', 3)) = 0
   `),
   check("opportunity_discovery_items_metadata", sql`
     length(trim(${table.title})) between 1 and 200
     and length(trim(${table.license})) between 1 and 40
-    and length(${table.sourceExcerpt}) <= 600
+    and length(${table.sourceExcerpt}) <= 2000
   `),
   check("opportunity_discovery_items_status", sql`
     (${table.status} = 'pending' and ${table.proposal} is null and ${table.errorCode} is null)
