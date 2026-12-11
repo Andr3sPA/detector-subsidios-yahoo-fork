@@ -88,6 +88,14 @@ const programs = [
     url: "https://www.ssf.gov.co/preguntas-frecuentes-vivienda/",
   },
   {
+    name: "Ahorro para mi Casa (Bogotá)",
+    topic: "vivienda",
+    entity: "Secretaría Distrital del Hábitat de Bogotá",
+    audience: "Hogares de Bogotá que cumplen los requisitos del subsidio de arrendamiento y pueden realizar el ahorro exigido.",
+    access: "Consulta en la ficha distrital las condiciones de ahorro y cómo postularte cuando haya una convocatoria.",
+    url: "https://habitatbogota.gov.co/transparencia/tramites-servicios/acceso-vivienda/ahorro-para-mi-casa",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
