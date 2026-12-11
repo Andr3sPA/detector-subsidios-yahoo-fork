@@ -1,0 +1,51 @@
+import Link from "next/link";
+import { OfficialSourceLink } from "../../components/official-source-link";
+import { SectionPage } from "../../components/section-page";
+
+export const metadata = { title: "Transferencias y apoyos económicos" };
+
+const programs = [
+  {
+    name: "Renta Ciudadana",
+    audience: "Hogares en pobreza o vulnerabilidad.",
+    access: "Consulta las líneas del programa y los criterios de focalización en Prosperidad Social.",
+    url: "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-ciudadana/",
+  },
+  {
+    name: "Renta Joven",
+    audience: "Jóvenes que estudian y cumplen los criterios de focalización del programa.",
+    access: "Revisa los requisitos de edad, matrícula y focalización en la ficha oficial.",
+    url: "https://prosperidadsocial.gov.co/sgpp/transferencias/renta-joven/",
+  },
+  {
+    name: "Colombia Mayor",
+    audience: "Personas mayores sin pensión, en pobreza o vulnerabilidad.",
+    access: "Consulta los requisitos y acércate a la alcaldía de tu municipio para solicitar orientación sobre la inscripción.",
+    url: "https://prosperidadsocial.gov.co/colombia-mayor/",
+  },
+  {
+    name: "Compensación del IVA",
+    audience: "Hogares en pobreza extrema o moderada que cumplen los criterios de focalización.",
+    access: "El programa no recibe inscripciones. En la fuente oficial puedes consultar cómo se seleccionan los hogares.",
+    url: "https://prosperidadsocial.gov.co/iva/",
+  },
+];
+
+export default function Page() {
+  return (
+    <SectionPage title={metadata.title}>
+      <p>Consulta a quién se dirigen estos programas de Prosperidad Social y cuál es el canal oficial de acceso. La entidad confirma requisitos, cupos y disponibilidad.</p>
+      <ul className="my-5 grid gap-4">
+        {programs.map(({ name, audience, access, url }) => (
+          <li key={url} className="round-card">
+            <h2 className="text-xl font-bold">{name}</h2>
+            <p className="mt-2">{audience}</p>
+            <p className="my-2">{access}</p>
+            <OfficialSourceLink href={url} className="font-semibold text-[var(--green)] underline">Consultar {name}</OfficialSourceLink>
+          </li>
+        ))}
+      </ul>
+      <Link href="/beneficios" prefetch={false} className="font-semibold text-[var(--green)] underline">Ver directorio de convocatorias</Link>
+    </SectionPage>
+  );
+}
