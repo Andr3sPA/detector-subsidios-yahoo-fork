@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: {
         <p>Busca por tema, cobertura o modalidad. Cada edición enlaza a la entidad que la publicó.</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-[var(--green)]">
           <a href="#resultados" className="underline underline-offset-4">Ir a los resultados</a>
-          <Link href="/transferencias" className="underline underline-offset-4">Ver transferencias y apoyos económicos</Link>
+          <Link href="/transferencias" className="underline underline-offset-4">Ver transferencias y otros apoyos</Link>
           {!filters.status && (
             <Link href={`${directoryHref({ ...filters, status: "accepting" }, 1)}#resultados`} prefetch={false} className="underline underline-offset-4">
               Ver {directoryStatusFilterLabels.accepting.toLocaleLowerCase("es-CO")}

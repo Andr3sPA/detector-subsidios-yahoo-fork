@@ -2,7 +2,7 @@ import Link from "next/link";
 import { OfficialSourceLink } from "../../components/official-source-link";
 import { SectionPage } from "../../components/section-page";
 
-export const metadata = { title: "Transferencias y apoyos económicos" };
+export const metadata = { title: "Transferencias y otros apoyos" };
 
 const programs = [
   {
@@ -28,6 +28,18 @@ const programs = [
     audience: "Hogares en pobreza extrema o moderada que cumplen los criterios de focalización.",
     access: "El programa no recibe inscripciones. En la fuente oficial puedes consultar cómo se seleccionan los hogares.",
     url: "https://prosperidadsocial.gov.co/iva/",
+  },
+  {
+    name: "Familias en su Tierra",
+    audience: "Hogares víctimas de desplazamiento forzado que han retornado o han sido reubicados en zonas rurales.",
+    access: "Consulta los territorios priorizados y las condiciones de acompañamiento para vivienda, autoconsumo y proyectos productivos.",
+    url: "https://prosperidadsocial.gov.co/sgpp/inclusion-productiva/familias-en-su-tierra/",
+  },
+  {
+    name: "Red de Seguridad Alimentaria (ReSA)",
+    audience: "Hogares en pobreza o vulnerabilidad y comunidades priorizadas por el programa.",
+    access: "Consulta los requisitos y la cobertura. El apoyo incluye insumos y asesoría para producir alimentos para el hogar.",
+    url: "https://prosperidadsocial.gov.co/sgpp/inclusion-productiva/resa/",
   },
 ];
 
