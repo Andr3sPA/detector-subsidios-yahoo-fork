@@ -84,7 +84,12 @@ if (!origin) {
         }
         completed++;
         if (reportTiming) {
-          timings.push({ headers: headersAt - startedAt, total: bodyAt - startedAt, bytes: Buffer.byteLength(html) });
+          timings.push({
+            headers: headersAt - startedAt,
+            total: bodyAt - startedAt,
+            bytes: Buffer.byteLength(html),
+            vercelCache: response.headers.get("x-vercel-cache"),
+          });
         }
       } catch (error) {
         console.error(`${path} · ${error instanceof Error ? error.message : "comprobación fallida"}`);
@@ -99,6 +104,9 @@ if (!origin) {
       const size = Math.min(...bytes) === Math.max(...bytes) ? bytes[0] : `${Math.min(...bytes)}–${Math.max(...bytes)}`;
       console.log(`${path} · cabeceras ${median(timings.map(({ headers }) => headers)).toFixed(1)} ms · total ${median(total).toFixed(1)} ms · HTML ${size} B sin comprimir`);
       if (sampleCount > 1) console.log(`${path} · ${sampleCount} muestras · total inicial ${total[0].toFixed(1)} ms · rango ${Math.min(...total).toFixed(1)}–${Math.max(...total).toFixed(1)} ms`);
+      if (timings.some(({ vercelCache }) => vercelCache)) {
+        console.log(`${path} · caché HTTP de Vercel por muestra: ${timings.map(({ vercelCache }) => vercelCache ?? "sin cabecera").join(", ")}`);
+      }
     }
   }
 }
