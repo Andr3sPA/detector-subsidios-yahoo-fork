@@ -199,7 +199,7 @@ export default async function Page({ searchParams }: {
                     </OfficialSourceLink>
                   </p>
                 )}
-                <h3 className="directory-round-title"><Link href={detail} prefetch={false}>{round.programName} · {round.edition}</Link></h3>
+                <h3 className="directory-round-title"><Link href={detail} prefetch={false} className="underline underline-offset-4">{round.programName} · {round.edition}</Link></h3>
                 <p className="round-meta">{round.entityName}{facts && ` · ${coverageLabel(facts.territories)}`}</p>
                 {facts && <p className="mt-2">{facts.summary}</p>}
                 <p>{round.benefitType ? benefitTypeLabels[round.benefitType] : "Tipo de beneficio no publicado"}</p>
@@ -210,7 +210,6 @@ export default async function Page({ searchParams }: {
                     <div><dt className="inline font-medium">Última verificación </dt><dd className="inline">{localDateTime(round.lastVerifiedAt)}</dd></div>
                   )}
                 </dl>
-                <Link href={detail} prefetch={false} className="mr-4 font-semibold text-[var(--green)] underline underline-offset-4">Ver ficha</Link>
                 {url
                   ? <OfficialSourceLink href={url} className="font-medium text-[var(--green)] underline underline-offset-4">Ver fuente oficial</OfficialSourceLink>
                   : <p className="text-sm">Fuente oficial no enlazada: el destino no cumple las condiciones de seguridad.</p>}

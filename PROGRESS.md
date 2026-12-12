@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Menos enlaces repetidos en el directorio
+
+- Base `30e2f91`, con el PR #111 integrado. Cada tarjeta de `/beneficios` conserva un enlace a su ficha en el título, ahora subrayado, y mantiene el acceso independiente a la fuente oficial. Se elimina un enlace duplicado y una parada de teclado por tarjeta.
+- La prueba de renderizado comprueba una sola aparición del destino de detalle y la presencia del enlace oficial. El cambio reduce el número de componentes de enlace de detalle de dos a uno por tarjeta. No requiere variables, migraciones ni consultas nuevas.
+- Siguiente paso: repetir `app:check` sobre el mismo filtro y con un número comparable de tarjetas en Vercel para medir los bytes del HTML. Queda pendiente contrastar el tráfico del directorio con las lecturas de Neon.
+
 ## 12 de diciembre de 2026 · Medición del directorio en Vercel
 
 - Base `3654937`, con el PR #110 integrado y estado de despliegue exitoso en GitHub. Dos tandas secuenciales de tres muestras verificaron las seis rutas en `https://detector-subsidios.vercel.app`. Una comprobación HEAD aparte devolvió la región `iad1` para `/beneficios`.
