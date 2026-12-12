@@ -145,6 +145,14 @@ const programs = [
     url: "https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/",
   },
   {
+    name: "Tiquete Estudiantil para buses (Medellín)",
+    topic: "transporte",
+    entity: "Secretaría de Educación de Medellín",
+    audience: "Estudiantes de instituciones oficiales que viven en Medellín y necesitan transporte público para ir a estudiar. La guía detalla los requisitos de edad, distancia y focalización.",
+    access: "El tiquete cubre el 50 % de la tarifa en rutas de transporte colectivo de empresas participantes. Pregunta en tu institución por la solicitud, los cupos y las rutas disponibles.",
+    url: "https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/",
+  },
+  {
     name: "Subsidio de Transporte Escolar con tarjeta MIO (Cali)",
     topic: "transporte",
     entity: "Secretaría de Educación de Cali",

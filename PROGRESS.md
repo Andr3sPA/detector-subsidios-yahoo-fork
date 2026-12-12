@@ -1,5 +1,11 @@
 # Progreso
 
+## 11 de diciembre de 2026 · Tiquete Estudiantil para buses en Medellín
+
+- Desde `origin/main` (`e4b9a97`, PR #105 integrado), la sección Transporte incluye el Tiquete Estudiantil para buses de empresas participantes. El descuento del 50 % y los requisitos de edad, distancia y focalización corresponden a esta modalidad de transporte colectivo. El Perfil Estudiante Municipio conserva su ficha para el Sistema Metro. [Guía oficial de Medellín](https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/).
+- Seguimiento de Cali: la página distrital lista el manual operativo 2026, publicado el 9 de septiembre. La documentación de cobertura educativa para 2027 se refiere al proceso general de cobertura. En las fuentes revisadas sigue pendiente un manual específico del MIO para 2027 o un plazo de solicitud verificable. [Transporte Escolar de Cali](https://www.cali.gov.co/educacion/publicaciones/166488/transporte-escolar/) y [documentos de Cobertura Educativa](https://www.cali.gov.co/documentos/1193/1-subsecretaria-de-cobertura-educativa/).
+- Siguiente paso: buscar el listado distrital de empresas y rutas participantes y un anuncio de cupos o fechas. Incorporar esos datos a la guía o al calendario cuando se confirme su vigencia. Este cambio reutiliza la página estática y no requiere variables, migraciones ni consultas a la base.
+
 ## 11 de diciembre de 2026 · Subsidio de Transporte Escolar MIO en Cali
 
 - Desde `origin/main` (`3079071`, PR #104 integrado), Transporte en `/transferencias` incluye el subsidio escolar con tarjeta MIO para estudiantes de instituciones educativas oficiales de Cali que cumplen los criterios distritales. La ficha orienta a consultar con el colegio y enlaza al manual operativo desde la [página distrital de Transporte Escolar](https://www.cali.gov.co/educacion/publicaciones/166488/transporte-escolar/). El [registro del trámite](https://web1.cali.gov.co/loader.php?idTramite=251&lFuncion=tramite&lServicio=Tramites) identifica la tarjeta MIO y la asignación por año lectivo.
