@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Page from "../../src/app/beneficios/page";
 import { connectDatabase } from "../../src/db";
 import { countPublishedProgramRounds, listProgramRounds } from "../../src/repositories/program-rounds";
+import { loadDirectory } from "../../src/services/directory";
 
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("next/cache", () => ({ unstable_cache: (query: unknown) => query }));
@@ -48,6 +49,25 @@ it("explica un rango invertido sin consultar la base ni mostrar paginación", as
   expect(html).toContain('aria-invalid="true" aria-describedby="rango-invalido"');
   expect(html).not.toContain("Páginas del directorio");
   expect(connectDatabase).not.toHaveBeenCalled();
+});
+
+it("inicia la lista filtrada mientras el conteo general sigue pendiente", async () => {
+  vi.stubEnv("DATABASE_URL", "prueba");
+  const counts = { total: 1, open: 1, closingToday: 0, upcoming: 0, recentlyClosed: 0 };
+  let resolveCounts!: (value: typeof counts) => void;
+  const pendingCounts = new Promise<typeof counts>((resolve) => { resolveCounts = resolve; });
+  vi.mocked(countPublishedProgramRounds).mockReturnValue(pendingCounts);
+  vi.mocked(listProgramRounds).mockResolvedValue([]);
+  const filters = { query: "vivienda" };
+  const asOf = new Date("2026-12-12T17:00:00Z");
+
+  const directory = loadDirectory(filters, asOf);
+  try {
+    expect(listProgramRounds).toHaveBeenCalledWith(undefined, asOf, filters);
+  } finally {
+    resolveCounts(counts);
+  }
+  await expect(directory).resolves.toEqual({ kind: "empty", counts });
 });
 
 it("marca explícitamente los datos opcionales que no están publicados", async () => {
