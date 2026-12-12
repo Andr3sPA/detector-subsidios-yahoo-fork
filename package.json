@@ -18,6 +18,7 @@
     "db:check:history": "tsx scripts/check-round-history.ts",
     "db:check:migrations": "tsx scripts/check-migrations.ts",
     "db:check:deploy": "tsx scripts/check-migrations.ts --check-deploy",
+    "db:stats:rounds": "tsx scripts/capture-round-reads.ts",
     "app:check": "node scripts/check-public-routes.mjs",
     "db:seed": "tsx scripts/seed-catalog.ts",
     "sources:sync:minvivienda": "tsx scripts/sync-minvivienda.ts",

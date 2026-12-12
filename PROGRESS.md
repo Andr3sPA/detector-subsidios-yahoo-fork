@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Captura reproducible de lecturas
+
+- Base `bac75df`, con el PR #114 integrado. `npm run --silent db:stats:rounds` genera una captura JSON de los escaneos y bloques de `program_rounds` usando `DATABASE_URL` y una transacción de solo lectura. Conserva la precisión de los contadores y omite las credenciales de la salida.
+- Probé el comando contra la conexión Neon local. Devolvió las marcas de tiempo y los cuatro contadores. En esa captura `stats_reset` fue nulo, por lo que para comparar ventanas también se debe verificar la hora de inicio del servidor y que los contadores sean crecientes.
+- Siguiente paso: guardar dos capturas durante una ventana de tráfico normal y comparar los deltas con las métricas de Vercel. El comando requiere la variable existente y no necesita migraciones ni dependencias nuevas.
+
 ## 12 de diciembre de 2026 · Ventana de lecturas en Neon
 
 - Base `eef8926`, con el PR #113 integrado. Una verificación de solo lectura confirmó que `pg_stat_statements` no está instalada en la base Neon configurada localmente.
