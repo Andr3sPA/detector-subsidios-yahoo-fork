@@ -89,6 +89,12 @@ if (!origin) {
             total: bodyAt - startedAt,
             bytes: Buffer.byteLength(html),
             vercelCache: response.headers.get("x-vercel-cache"),
+            ...(title === directoryTitle && {
+              linkedRounds: new Set(Array.from(
+                html.matchAll(/<a\b[^>]*\shref="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/gi),
+                ([, href]) => href,
+              )).size,
+            }),
           });
         }
       } catch (error) {
@@ -104,6 +110,9 @@ if (!origin) {
       const size = Math.min(...bytes) === Math.max(...bytes) ? bytes[0] : `${Math.min(...bytes)}–${Math.max(...bytes)}`;
       console.log(`${path} · cabeceras ${median(timings.map(({ headers }) => headers)).toFixed(1)} ms · total ${median(total).toFixed(1)} ms · HTML ${size} B sin comprimir`);
       if (sampleCount > 1) console.log(`${path} · ${sampleCount} muestras · total inicial ${total[0].toFixed(1)} ms · rango ${Math.min(...total).toFixed(1)}–${Math.max(...total).toFixed(1)} ms`);
+      if (title === directoryTitle) {
+        console.log(`${path} · ediciones enlazadas por muestra: ${timings.map(({ linkedRounds }) => linkedRounds).join(", ")}`);
+      }
       if (timings.some(({ vercelCache }) => vercelCache)) {
         console.log(`${path} · caché HTTP de Vercel por muestra: ${timings.map(({ vercelCache }) => vercelCache ?? "sin cabecera").join(", ")}`);
       }
