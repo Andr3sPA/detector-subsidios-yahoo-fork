@@ -1,5 +1,13 @@
 # Progreso
 
+## 11 de diciembre de 2026 · Mi Techo Propio en Barranquilla
+
+- Base de trabajo: `origin/main` (`017d514`), que ya incluye la ficha de Cali del PR #100. La sección Vivienda de `/transferencias` incorpora Mi Techo Propio de Barranquilla como orientación permanente.
+- Evidencia: el [Decreto 0158 de 2026](https://barranquilla.gov.co/wp-content/uploads/2026/03/decreto-0158-del-26-de-marzo-de-2026.pdf) respalda el límite de ingresos y la postulación mediante constructoras registradas. La [guía distrital](https://barranquilla.gov.co/planeacion/subsidios-de-vivienda) permite consultar proyectos y requisitos. La ficha deja la disponibilidad por confirmar con la constructora.
+- La ficha se genera con la página estática y no requiere API keys, consultas a la base ni cambios de entorno.
+- Verificación local: 151 pruebas unitarias aprobadas, compilación de producción con comprobación de tipos y presencia de la ficha y su enlace en el HTML generado.
+- Siguiente paso: buscar una publicación distrital que identifique una edición para hogares con fechas y canal de postulación verificables. Con esa evidencia se puede evaluar su incorporación al directorio y al calendario (F5.1).
+
 ## Estado actual · 7 de diciembre de 2026
 
 - F0.5 está COMPLETADO: `Andr3sPA/detector_subsidios` es público. Este incremento parte de `origin/main` en `a0048c99b471a81563eee972e82016cbb35f8b43`, que incluye la fusión del PR #78 y la vista de revisión técnica de fuentes.

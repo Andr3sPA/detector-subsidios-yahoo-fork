@@ -112,6 +112,14 @@ const programs = [
     url: "https://www.cali.gov.co/vivienda/publicaciones/150846/convocatorias-de-la-secretaria-de-vivienda-social-y-habitat/",
   },
   {
+    name: "Mi Techo Propio (Barranquilla)",
+    topic: "vivienda",
+    entity: "Secretaría Distrital de Planeación de Barranquilla",
+    audience: "Hogares residentes en Barranquilla con ingresos de hasta cuatro salarios mínimos mensuales que buscan comprar vivienda nueva VIS o VIP en un proyecto registrado.",
+    access: "Revisa los proyectos y requisitos en la guía distrital. Consulta disponibilidad con la constructora registrada, que tramita la postulación ante el Distrito.",
+    url: "https://barranquilla.gov.co/planeacion/subsidios-de-vivienda",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
