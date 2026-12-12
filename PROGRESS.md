@@ -1,5 +1,11 @@
 # Progreso
 
+## 11 de diciembre de 2026 · Subsidio de Transporte Escolar MIO en Cali
+
+- Desde `origin/main` (`3079071`, PR #104 integrado), Transporte en `/transferencias` incluye el subsidio escolar con tarjeta MIO para estudiantes de instituciones educativas oficiales de Cali que cumplen los criterios distritales. La ficha orienta a consultar con el colegio y enlaza al manual operativo desde la [página distrital de Transporte Escolar](https://www.cali.gov.co/educacion/publicaciones/166488/transporte-escolar/). El [registro del trámite](https://web1.cali.gov.co/loader.php?idTramite=251&lFuncion=tramite&lServicio=Tramites) identifica la tarjeta MIO y la asignación por año lectivo.
+- Seguimiento de Medellín: el [micrositio de Sapiencia](https://sapiencia.gov.co/tarifa-preferencial-metro-2/) publica un ciclo histórico del 11 al 24 de septiembre de 2026, sin un nuevo plazo para 2027 en la fuente revisada.
+- Siguiente paso: verificar el manual de Cali del próximo año lectivo y comprobar si publica criterios, cupos y un plazo para solicitudes. La ficha actual es estática y este incremento no requiere variables, migraciones ni consultas a la base de datos.
+
 ## 11 de diciembre de 2026 · Transporte estudiantil en Medellín
 
 - Desde `origin/main` (`58b2347`, PR #103 integrado), Transporte en `/transferencias` incluye el Perfil Estudiante Municipio. La ficha identifica la tarifa diferencial del Sistema Metro, resume los requisitos generales y orienta a consultar la postulación con la institución educativa. [Guía de Transporte Escolar](https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/).
