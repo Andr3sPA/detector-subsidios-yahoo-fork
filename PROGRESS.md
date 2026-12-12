@@ -1,5 +1,11 @@
 # Progreso
 
+## 11 de diciembre de 2026 · Transporte estudiantil en Medellín
+
+- Desde `origin/main` (`58b2347`, PR #103 integrado), Transporte en `/transferencias` incluye el Perfil Estudiante Municipio. La ficha identifica la tarifa diferencial del Sistema Metro, resume los requisitos generales y orienta a consultar la postulación con la institución educativa. [Guía de Transporte Escolar](https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/).
+- La convocatoria de abril de 2026 daba plazo hasta el 13 de abril para beneficiarios de Fondos Sapiencia y Matrícula Cero. Ese antecedente documenta una postulación con fecha y población específicas. La ficha nueva ofrece orientación general y no publica ese ciclo como vigente. [Anuncio distrital de abril](https://www.medellin.gov.co/es/sala-de-prensa/noticias/abierta-la-segunda-convocatoria-del-tiquete-metro-para-estudiantes-de-medellin-hay-50-000-cupos-disponibles/).
+- La ficha reutiliza la página estática. Siguiente paso: verificar un anuncio de un nuevo ciclo, con población, fechas y canal oficial, antes de incorporarlo al calendario. Este incremento no requiere cambios de entorno ni de base de datos.
+
 ## 11 de diciembre de 2026 · Pasajes Gratis de TransMilenio
 
 - Desde `origin/main` (`37499fe`, PR #102 integrado), `/transferencias` incorpora la categoría Transporte y una ficha de Pasajes Gratis de Bogotá. La guía explica a quién prioriza el Distrito, dónde consultar la asignación y cómo activar la recarga con TuLlave personalizada. [Consulta oficial de Ingreso Mínimo Garantizado](https://www.integracionsocial.gov.co/SitePages/Qu%C3%A9-es-la-estrategia-Ingreso-M%C3%ADnimo-Garantizado-%28IMG%29.aspx) y [guía de activación](https://www.integracionsocial.gov.co/index.php/noticias/173-noticias-ingreso-minimo-garantizado/7168-conozca-el-abc-de-pasajes-gratis-de-transmilenio).

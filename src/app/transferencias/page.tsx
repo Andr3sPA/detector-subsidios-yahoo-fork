@@ -137,6 +137,14 @@ const programs = [
     url: "https://www.integracionsocial.gov.co/SitePages/Qu%C3%A9-es-la-estrategia-Ingreso-M%C3%ADnimo-Garantizado-%28IMG%29.aspx",
   },
   {
+    name: "Perfil Estudiante Municipio para el Metro (Medellín)",
+    topic: "transporte",
+    entity: "Secretaría de Educación de Medellín",
+    audience: "Estudiantes de instituciones oficiales de Medellín que viven en estratos 1 a 3. La guía indica el rango general de 10 a 28 años y detalla las excepciones.",
+    access: "Consulta los requisitos de la tarifa preferencial del Sistema Metro y pregunta en tu institución educativa por el trámite y las fechas de postulación.",
+    url: "https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
