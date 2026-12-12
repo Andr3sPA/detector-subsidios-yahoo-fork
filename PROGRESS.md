@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Comparación de capturas de Neon
+
+- Base `d20a774`, con el PR #115 integrado. `db:stats:compare` calcula la duración y los deltas de dos capturas locales. Usa aritmética entera exacta y rechaza ventanas invertidas, reinicios detectables y contadores que disminuyen.
+- Verifiqué el comando con capturas de prueba: coincidieron la duración y los deltas, incluido un contador superior al límite de precisión de JavaScript. También comprobé cinco casos rechazados: reinicio del servidor, reinicio de estadísticas, contador decreciente, fecha final repetida y contador con formato incorrecto.
+- Siguiente paso: comparar dos capturas de la misma base durante tráfico normal y cruzar los deltas con Vercel. Esta prueba valida la herramienta y todavía no mide tráfico real. No requiere cambios de `.env`, dependencias ni migraciones.
+
 ## 12 de diciembre de 2026 · Captura reproducible de lecturas
 
 - Base `bac75df`, con el PR #114 integrado. `npm run --silent db:stats:rounds` genera una captura JSON de los escaneos y bloques de `program_rounds` usando `DATABASE_URL` y una transacción de solo lectura. Conserva la precisión de los contadores y omite las credenciales de la salida.

@@ -4,7 +4,7 @@
 
 Desde el repositorio puedes usar `npm run --silent db:stats:rounds` para obtener una captura en JSON con la conexión `DATABASE_URL` de la aplicación. El comando abre una transacción de solo lectura y devuelve los contadores como cadenas decimales para conservar su precisión. También puedes ejecutar el SQL a continuación desde una consola de PostgreSQL.
 
-Ejecuta esta consulta al inicio y al final de una ventana de tráfico normal, en la misma base y con el mismo rol. Cada captura se hace por separado para evitar reutilizar estadísticas de una transacción anterior. Guarda las dos salidas y resta los contadores iniciales de los finales.
+Toma una captura al inicio y otra al final de una ventana de tráfico normal, en la misma base y con el mismo rol. Guarda las salidas JSON en dos archivos UTF-8 y ejecuta `npm run --silent db:stats:compare -- inicial.json final.json` para obtener la duración y los deltas. El comando compara archivos locales y requiere que ambos provengan de la misma base. Cada captura se hace por separado para evitar reutilizar estadísticas de una transacción anterior.
 
 ```sql
 SELECT clock_timestamp() AS captured_at,
