@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Medición HTTP de rutas públicas
+
+- Base `4be3d47`, con el PR #108 integrado. `npm run app:check -- http://localhost:3000 --timing` muestra el tiempo hasta recibir cabeceras, el tiempo hasta completar la lectura y el tamaño UTF-8 del HTML. Usa las mismas solicitudes y validaciones del chequeo normal, incluidas la página de beneficios y su variante filtrada. La medición corre fuera de la aplicación y no requiere variables ni dependencias nuevas.
+- En una pasada contra `next start` local, las seis rutas verificadas respondieron correctamente. `/beneficios` registró 2.061 ms y 93.965 B de HTML. La variante `?estado=accepting` registró 308 ms y 64.545 B. Son páginas con resultados distintos y una sola muestra local.
+- Siguiente paso: repetir la medición sobre el mismo despliegue en condiciones comparables y contrastar los tiempos HTTP con las métricas de Neon. Una pasada mide tiempos puntuales y tamaño de HTML, no percentiles ni frecuencia de consultas.
+
 ## 12 de diciembre de 2026 · Medición en Neon y lecturas paralelas del directorio
 
 - Base `f3dda5d`, con el PR #107 integrado. En la base Neon configurada localmente, una transacción de solo lectura comparó ambos planes con `EXPLAIN (ANALYZE, BUFFERS)` y 15 ediciones publicadas. El plan pasó de tres hash joins a cero y de cuatro bloques compartidos accedidos a uno. Una ejecución por plan dio 1,075 ms y 0,069 ms dentro de PostgreSQL, respectivamente. La muestra no mide la latencia HTTP ni el ahorro mensual de Neon.

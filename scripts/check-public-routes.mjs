@@ -25,22 +25,26 @@ function readOrigin(value) {
 
 const origin = readOrigin(process.argv[2]);
 const requireHistory = process.argv.slice(3).includes("--require-history");
+const reportTiming = process.argv.slice(3).includes("--timing");
 if (!origin) {
   console.error("Indica el origen de la aplicación. Ejemplo: npm run app:check -- http://localhost:3000");
   process.exitCode = 1;
 } else {
   for (const [path, title, unavailable] of routes) {
     try {
+      const startedAt = performance.now();
       const response = await fetch(new URL(path, origin), {
         redirect: "manual",
         signal: AbortSignal.timeout(15_000),
       });
+      const headersAt = performance.now();
       if (response.status !== 200 || !response.headers.get("content-type")?.includes("text/html")) {
         await response.body?.cancel();
         throw new Error(`HTTP ${response.status} o respuesta no HTML`);
       }
 
       const html = await response.text();
+      const bodyAt = performance.now();
       if (!html.includes(`<title>${title}${path === "/" ? "" : " | Detector de Subsidios Colombia"}</title>`)) {
         throw new Error("título inesperado");
       }
@@ -64,6 +68,9 @@ if (!origin) {
         }
       }
       console.log(`${path} · disponible`);
+      if (reportTiming) {
+        console.log(`${path} · cabeceras ${(headersAt - startedAt).toFixed(1)} ms · total ${(bodyAt - startedAt).toFixed(1)} ms · HTML ${Buffer.byteLength(html)} B sin comprimir`);
+      }
     } catch (error) {
       console.error(`${path} · ${error instanceof Error ? error.message : "comprobación fallida"}`);
       process.exitCode = 1;
