@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Muestras HTTP repetibles
+
+- Base `64a9192`, con el PR #109 integrado. `app:check` admite `--samples=1` a `--samples=5`. Las solicitudes son secuenciales y se validan todas. El resumen muestra mediana, primera muestra y rango del tiempo total. El chequeo normal conserva una solicitud por ruta.
+- Validación contra `next start` local: seis rutas pasaron con tres muestras y en modo normal. `/beneficios` registró 1.553 ms en la primera solicitud y 201 ms de mediana. La variante filtrada registró 398 ms y 172 ms. También se verificó que `--samples=6` se rechaza. El orden de las solicitudes puede calentar la caché y las conexiones.
+- Siguiente paso: ejecutar el mismo comando sobre la URL final de Vercel, anotar el commit y la región de prueba y contrastar con Neon. Aún no hay una medición de producción. No se requieren cambios de `.env` ni dependencias.
+
 ## 12 de diciembre de 2026 · Medición HTTP de rutas públicas
 
 - Base `4be3d47`, con el PR #108 integrado. `npm run app:check -- http://localhost:3000 --timing` muestra el tiempo hasta recibir cabeceras, el tiempo hasta completar la lectura y el tamaño UTF-8 del HTML. Usa las mismas solicitudes y validaciones del chequeo normal, incluidas la página de beneficios y su variante filtrada. La medición corre fuera de la aplicación y no requiere variables ni dependencias nuevas.
