@@ -1,5 +1,27 @@
 # Modelo preliminar de datos
 
+## Medir lecturas del catálogo en Neon
+
+Ejecuta esta consulta al inicio y al final de una ventana de tráfico normal, en la misma base y con el mismo rol. Cada captura se hace por separado para evitar reutilizar estadísticas de una transacción anterior. Guarda las dos salidas y resta los contadores iniciales de los finales.
+
+```sql
+SELECT clock_timestamp() AS captured_at,
+       pg_postmaster_start_time() AS server_started_at,
+       d.stats_reset,
+       t.seq_scan,
+       t.idx_scan,
+       io.heap_blks_read,
+       io.heap_blks_hit
+FROM pg_stat_user_tables AS t
+JOIN pg_statio_user_tables AS io USING (relid)
+JOIN pg_stat_database AS d ON d.datname = current_database()
+WHERE t.relid = 'public.program_rounds'::regclass;
+```
+
+Si cambia el inicio del servidor o la fecha de reinicio de estadísticas, o si un contador disminuye, vuelve a tomar la muestra inicial. La comparación también queda invalidada si sabes que se reiniciaron las estadísticas de la tabla durante la ventana.
+
+Estos contadores incluyen todo acceso a `program_rounds`, como directorio, calendario, fichas y tareas de mantenimiento. Miden escaneos y actividad del búfer de la tabla, por lo que no permiten atribuir consultas a una ruta. Para atribuirlas por sentencia, comprueba si `pg_stat_statements` está habilitada y si el rol puede ver las consultas de la aplicación. [Estadísticas de PostgreSQL](https://www.postgresql.org/docs/18/monitoring-stats.html) · [Estadísticas por sentencia](https://www.postgresql.org/docs/18/pgstatstatements.html).
+
 ## Descubrimiento asistido de metadatos · migración 0019
 
 `opportunity_discovery_state` guarda la última hora de inicio, el lease activo y un resultado/código acotado. La adquisición es una única escritura condicional: permite una corrida solo si pasaron 14 días y no hay lease vigente. `opportunity_discovery_items` persiste cada metadato mínimo antes de la llamada al modelo y guarda después la salida JSON validada, estado y hora de checkpoint. La clave SHA-256 deduplica la misma URL y huella de metadatos; un índice parcial evita repetir una URL/edición ya identificada. `opportunity_discovery_search_cache` conserva solo ETag/Last-Modified por consulta fija. No se guardan cuerpos de página ni filas de datasets.
