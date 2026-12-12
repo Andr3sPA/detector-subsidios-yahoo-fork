@@ -20,12 +20,12 @@ export async function loadDirectory(filters?: DirectoryFilters, asOf = new Date(
 
   try {
     const db = connectDatabase();
-    const counts = await countPublishedProgramRounds(db, asOf);
     const filtered = filters?.query || filters?.status || filters?.benefitType || filters?.sort || filters?.topic || filters?.territory
       || filters?.dateFrom || filters?.dateTo || (filters?.page ?? 1) > 1;
-    const rounds = filtered
-      ? await listProgramRounds(db, asOf, filters)
-      : (await loadFirstDirectoryPage(colombianDay(asOf))).map((round) => {
+    const countsPromise = countPublishedProgramRounds(db, asOf);
+    const roundsPromise = filtered
+      ? listProgramRounds(db, asOf, filters)
+      : loadFirstDirectoryPage(colombianDay(asOf)).then((cachedRounds) => cachedRounds.map((round) => {
         const hydrated = {
           ...round,
           opensAt: round.opensAt ? new Date(round.opensAt) : null,
@@ -33,7 +33,8 @@ export async function loadDirectory(filters?: DirectoryFilters, asOf = new Date(
           lastVerifiedAt: round.lastVerifiedAt ? new Date(round.lastVerifiedAt) : null,
         };
         return { ...hydrated, status: getRoundStatus(hydrated, asOf) };
-      });
+      }));
+    const [counts, rounds] = await Promise.all([countsPromise, roundsPromise]);
     if (rounds.length === 0) return { kind: "empty", counts } as const;
     return {
       kind: "ready",

@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Medición en Neon y lecturas paralelas del directorio
+
+- Base `f3dda5d`, con el PR #107 integrado. En la base Neon configurada localmente, una transacción de solo lectura comparó ambos planes con `EXPLAIN (ANALYZE, BUFFERS)` y 15 ediciones publicadas. El plan pasó de tres hash joins a cero y de cuatro bloques compartidos accedidos a uno. Una ejecución por plan dio 1,075 ms y 0,069 ms dentro de PostgreSQL, respectivamente. La muestra no mide la latencia HTTP ni el ahorro mensual de Neon.
+- `/beneficios` inicia el conteo global y la carga de la lista en paralelo con la misma fecha de referencia. Se conservan las claves y el TTL de la primera página, los filtros y el número de lecturas en una visita exitosa. La prueba del directorio mantiene pendiente el conteo para verificar que la lista filtrada ya comenzó.
+- Siguiente paso: medir la latencia del directorio y la frecuencia de lecturas con tráfico representativo. Priorizar una caché de conteos solo si esas mediciones lo justifican y se pueden respetar las transiciones de estado. No se requieren variables nuevas, migraciones ni servicios adicionales.
+
 ## 12 de diciembre de 2026 · Consulta de conteos del directorio
 
 - Desde `origin/main` (`2512047`, PR #106 integrado), el resumen de `/beneficios` agrega los cinco conteos en `program_rounds`. Se eliminaron las tres uniones con programas, entidades y fuentes porque las claves foráneas obligatorias garantizan esas relaciones. La consulta conserva el filtro de publicación y las reglas de estado por hora y fecha de Colombia.
