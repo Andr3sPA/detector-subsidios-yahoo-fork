@@ -1,10 +1,19 @@
+import { createHash } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { neon } from "@neondatabase/serverless";
 import { databaseUrl } from "../src/config/database-env";
 
 async function main() {
   loadEnvConfig(process.cwd());
-  const sql = neon(databaseUrl(process.env, "query"), {
+  const connection = databaseUrl(process.env, "query");
+  const target = new URL(connection);
+  const scope = createHash("sha256").update(JSON.stringify([
+    target.hostname.toLowerCase().replace(/-pooler(?=\..*\.neon\.tech$)/, ""),
+    target.port || "5432",
+    decodeURIComponent(target.pathname),
+    decodeURIComponent(target.username),
+  ])).digest("hex");
+  const sql = neon(connection, {
     fetchOptions: { signal: AbortSignal.timeout(15_000) },
   });
   const [[snapshot]] = await sql.transaction([
@@ -22,7 +31,7 @@ async function main() {
   ], { readOnly: true });
 
   if (!snapshot) throw new Error("Estadísticas no disponibles");
-  console.log(JSON.stringify(snapshot));
+  console.log(JSON.stringify({ scope, ...snapshot }));
 }
 
 main().catch(() => {

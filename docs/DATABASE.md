@@ -6,6 +6,8 @@ Desde el repositorio puedes usar `npm run --silent db:stats:rounds` para obtener
 
 Toma una captura al inicio y otra al final de una ventana de tráfico normal, en la misma base y con el mismo rol. Guarda las salidas JSON en dos archivos UTF-8 y ejecuta `npm run --silent db:stats:compare -- inicial.json final.json` para obtener la duración y los deltas. El comando compara archivos locales y requiere que ambos provengan de la misma base. Cada captura se hace por separado para evitar reutilizar estadísticas de una transacción anterior.
 
+Las capturas nuevas incluyen una huella del servidor, puerto, base y rol configurados. La huella excluye la contraseña y los parámetros de conexión. El comparador rechaza huellas distintas y mezclas de formatos. Si ambos archivos son anteriores a este cambio, el comparador avisa que debes confirmar su origen manualmente.
+
 ```sql
 SELECT clock_timestamp() AS captured_at,
        pg_postmaster_start_time() AS server_started_at,
