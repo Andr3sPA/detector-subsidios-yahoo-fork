@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Ventana de lecturas en Neon
+
+- Base `eef8926`, con el PR #113 integrado. Una verificación de solo lectura confirmó que `pg_stat_statements` no está instalada en la base Neon configurada localmente.
+- [DATABASE.md](docs/DATABASE.md#medir-lecturas-del-catálogo-en-neon) documenta una captura por tabla con los contadores nativos de escaneos y bloques. Ejecuté el SQL documentado en una transacción de solo lectura y validé que devolvió una fila con los siete campos esperados. La consulta no requiere migraciones, extensiones ni cambios de entorno.
+- Siguiente paso: guardar dos capturas durante una ventana de tráfico normal y cruzar sus deltas con el tráfico de Vercel. Los contadores agregados no atribuyen consultas a `/beneficios`. Una medición por sentencia queda pendiente de la disponibilidad de `pg_stat_statements` y los permisos de lectura.
+
 ## 12 de diciembre de 2026 · Verificación del HTML en Vercel
 
 - Base `e452dbd`, con el PR #112 integrado y estado de despliegue exitoso en GitHub. Las seis rutas pasaron el chequeo con tres muestras. El HTML sin comprimir de `/beneficios` pasó de 95.005 a 90.747 B en las mediciones registradas (4,5 % menos). Con `?estado=accepting` pasó de 65.284 a 63.020 B (3,5 % menos). La medición anterior no registró cuántas ediciones se mostraban, así que el diferencial no aísla el efecto del PR.
