@@ -2,6 +2,8 @@
 
 ## Medir lecturas del catálogo en Neon
 
+Desde el repositorio puedes usar `npm run --silent db:stats:rounds` para obtener una captura en JSON con la conexión `DATABASE_URL` de la aplicación. El comando abre una transacción de solo lectura y devuelve los contadores como cadenas decimales para conservar su precisión. También puedes ejecutar el SQL a continuación desde una consola de PostgreSQL.
+
 Ejecuta esta consulta al inicio y al final de una ventana de tráfico normal, en la misma base y con el mismo rol. Cada captura se hace por separado para evitar reutilizar estadísticas de una transacción anterior. Guarda las dos salidas y resta los contadores iniciales de los finales.
 
 ```sql
