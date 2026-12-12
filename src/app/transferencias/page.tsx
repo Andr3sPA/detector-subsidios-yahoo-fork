@@ -9,6 +9,7 @@ const topics = {
   educacion: "Educación",
   alimentacion: "Alimentación y apoyo rural",
   vivienda: "Vivienda",
+  transporte: "Transporte",
   empleo: "Empleo",
 };
 
@@ -126,6 +127,14 @@ const programs = [
     audience: "Hogares que compraron vivienda VIS o VIP con Mi Techo Propio en la modalidad no concurrente y tienen crédito hipotecario o leasing habitacional con una entidad registrada.",
     access: "El apoyo reduce la cuota mensual. Revisa la guía distrital y consulta con tu entidad financiera si puedes solicitarlo y qué condiciones aplican.",
     url: "https://barranquilla.gov.co/alivio-a-la-cuota-de-mi-techo-propio-que-es-y-como-funciona",
+  },
+  {
+    name: "Pasajes Gratis de TransMilenio (Bogotá)",
+    topic: "transporte",
+    entity: "Secretaría Distrital de Integración Social de Bogotá",
+    audience: "Personas mayores, personas con discapacidad y personas en situación de pobreza que el Distrito prioriza a través de Ingreso Mínimo Garantizado.",
+    access: "Consulta si tienes pasajes asignados en el portal oficial. Si tienes una recarga, puedes activarla en taquillas de TransMilenio o puntos de carga automáticos con pantalla usando tu tarjeta TuLlave personalizada.",
+    url: "https://www.integracionsocial.gov.co/SitePages/Qu%C3%A9-es-la-estrategia-Ingreso-M%C3%ADnimo-Garantizado-%28IMG%29.aspx",
   },
   {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",

@@ -1,5 +1,12 @@
 # Progreso
 
+## 11 de diciembre de 2026 · Pasajes Gratis de TransMilenio
+
+- Desde `origin/main` (`37499fe`, PR #102 integrado), `/transferencias` incorpora la categoría Transporte y una ficha de Pasajes Gratis de Bogotá. La guía explica a quién prioriza el Distrito, dónde consultar la asignación y cómo activar la recarga con TuLlave personalizada. [Consulta oficial de Ingreso Mínimo Garantizado](https://www.integracionsocial.gov.co/SitePages/Qu%C3%A9-es-la-estrategia-Ingreso-M%C3%ADnimo-Garantizado-%28IMG%29.aspx) y [guía de activación](https://www.integracionsocial.gov.co/index.php/noticias/173-noticias-ingreso-minimo-garantizado/7168-conozca-el-abc-de-pasajes-gratis-de-transmilenio).
+- La ficha usa la página estática existente. La consulta personal se realiza en el portal del Distrito. El cambio no requiere variables, migraciones ni llamadas de servidor.
+- Seguimiento del PR #102: el [Decreto 0158](https://barranquilla.gov.co/wp-content/uploads/2026/03/decreto-0158-del-26-de-marzo-de-2026.pdf#page=12) admite otra asignación del alivio en Barranquilla previa solicitud de la entidad financiera y sujeta a presupuesto. Las fuentes revisadas no fijan un plazo de solicitud para hogares en 2027.
+- Siguiente paso: buscar apoyos oficiales de transporte en otras ciudades y verificar en cada caso si son asignaciones por focalización o requieren postulación, antes de incorporarlos a la guía o al calendario.
+
 ## 11 de diciembre de 2026 · Alivio a la Cuota en Barranquilla
 
 - Punto de partida: `origin/main` (`1294331`), con el PR #101 integrado. En `/transferencias`, Vivienda incluye el alivio mensual para hogares que adquirieron vivienda con Mi Techo Propio no concurrente y financiaron la compra con una entidad registrada. [Guía oficial del alivio](https://barranquilla.gov.co/alivio-a-la-cuota-de-mi-techo-propio-que-es-y-como-funciona).
