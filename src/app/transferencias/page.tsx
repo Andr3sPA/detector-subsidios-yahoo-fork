@@ -104,6 +104,14 @@ const programs = [
     url: "https://isvimed.gov.co/Paginas/Vivienda-Nueva.aspx",
   },
   {
+    name: "Subsidio Distrital de Vivienda Nueva (Cali)",
+    topic: "vivienda",
+    entity: "Secretaría de Vivienda Social y Hábitat de Cali",
+    audience: "Hogares que buscan adquirir vivienda nueva de interés social o prioritario en Cali y cumplen las condiciones de la convocatoria distrital.",
+    access: "Consulta el listado oficial de convocatorias para confirmar si hay una edición abierta y revisar sus requisitos, fechas y canal de postulación.",
+    url: "https://www.cali.gov.co/vivienda/publicaciones/150846/convocatorias-de-la-secretaria-de-vivienda-social-y-habitat/",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
