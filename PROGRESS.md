@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Prueba de punta a punta en Neon
+
+- Base `9f40c20`, con el PR #116 integrado. Tomé dos capturas con `db:stats:rounds` y ejecuté entre ellas tres veces el conteo que usa `/beneficios`. La prueba usó la conexión Neon del entorno local y operaciones de solo lectura.
+- `db:stats:compare` aceptó la ventana de 4,753 segundos. Registró cuatro escaneos secuenciales, un escaneo por índice, cero bloques leídos del heap y cinco aciertos del búfer del heap. Son incrementos de toda la tabla. Se observaron más escaneos que consultas de prueba, así que no sirven para atribuir lecturas a la ruta.
+- Siguiente paso: si se necesita medir impacto por ruta, usar métricas de invocaciones de Vercel y una ventana representativa de Neon. Para atribución por consulta se necesita instrumentación de la aplicación o estadísticas por sentencia, que no están habilitadas en la base consultada. No se cambiaron variables, datos ni esquema.
+
 ## 12 de diciembre de 2026 · Comparación de capturas de Neon
 
 - Base `d20a774`, con el PR #115 integrado. `db:stats:compare` calcula la duración y los deltas de dos capturas locales. Usa aritmética entera exacta y rechaza ventanas invertidas, reinicios detectables y contadores que disminuyen.
