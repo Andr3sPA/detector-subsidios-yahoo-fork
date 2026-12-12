@@ -90,6 +90,8 @@ it("marca explícitamente los datos opcionales que no están publicados", async 
   const html = renderToStaticMarkup(await Page());
   expect(html).toContain("Tipo de beneficio no publicado");
   expect(html).toContain("Mostrando 1 convocatoria en esta página.");
+  expect(html.match(/href="\/beneficios\/programa-sin-datos\/2027-1"/g)).toHaveLength(1);
+  expect(html).toContain('href="https://example.org/convocatoria"');
   expect(html).toContain("Cierre ");
   expect(html).toContain("No publicada");
 });
