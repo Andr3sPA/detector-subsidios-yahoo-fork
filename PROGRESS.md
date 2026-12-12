@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Verificación del HTML en Vercel
+
+- Base `e452dbd`, con el PR #112 integrado y estado de despliegue exitoso en GitHub. Las seis rutas pasaron el chequeo con tres muestras. El HTML sin comprimir de `/beneficios` pasó de 95.005 a 90.747 B en las mediciones registradas (4,5 % menos). Con `?estado=accepting` pasó de 65.284 a 63.020 B (3,5 % menos). La medición anterior no registró cuántas ediciones se mostraban, así que el diferencial no aísla el efecto del PR.
+- El chequeo ahora informa las ediciones enlazadas únicas por muestra, sin solicitudes adicionales. Una segunda tanda confirmó 15 en el directorio y 8 con el filtro. Los tamaños fueron iguales en ambas tandas posteriores al PR. El cambio no requiere variables ni dependencias nuevas.
+- Siguiente paso: usar 90.747 B con 15 ediciones y 63.020 B con 8 como referencias para comparaciones del mismo filtro y volumen. Sigue pendiente medir las consultas de Neon en una ventana representativa.
+
 ## 12 de diciembre de 2026 · Menos enlaces repetidos en el directorio
 
 - Base `30e2f91`, con el PR #111 integrado. Cada tarjeta de `/beneficios` conserva un enlace a su ficha en el título, ahora subrayado, y mantiene el acceso independiente a la fuente oficial. Se elimina un enlace duplicado y una parada de teclado por tarjeta.
