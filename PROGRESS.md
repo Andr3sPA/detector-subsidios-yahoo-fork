@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Origen de las capturas de Neon
+
+- Base `073f987`, con el PR #117 integrado. La captura incorpora una huella de la conexión sin contraseña. El comparador rechaza orígenes distintos y mezclas de formatos. Dos capturas antiguas siguen siendo compatibles con un aviso de verificación manual.
+- Validé una captura real en Neon y los casos de huella igual, distinta, formato mixto y dos capturas antiguas. No se requieren variables ni migraciones.
+- Siguiente paso: usar dos capturas con huella coincidente durante tráfico normal y contrastar los deltas con las invocaciones en Vercel. La huella comprueba la conexión configurada. Los contadores siguen agregados por tabla.
+
 ## 12 de diciembre de 2026 · Prueba de punta a punta en Neon
 
 - Base `9f40c20`, con el PR #116 integrado. Tomé dos capturas con `db:stats:rounds` y ejecuté entre ellas tres veces el conteo que usa `/beneficios`. La prueba usó la conexión Neon del entorno local y operaciones de solo lectura.
