@@ -1,5 +1,11 @@
 # Progreso
 
+## 11 de diciembre de 2026 · Alivio a la Cuota en Barranquilla
+
+- Punto de partida: `origin/main` (`1294331`), con el PR #101 integrado. En `/transferencias`, Vivienda incluye el alivio mensual para hogares que adquirieron vivienda con Mi Techo Propio no concurrente y financiaron la compra con una entidad registrada. [Guía oficial del alivio](https://barranquilla.gov.co/alivio-a-la-cuota-de-mi-techo-propio-que-es-y-como-funciona).
+- Seguimiento del PR #101: la convocatoria 005 de 2025 corresponde al registro de proyectos por constructoras. El período de cobertura de una cuota asignada tampoco acredita un plazo de postulación para hogares. La nueva ficha es estática y orientativa. [Guía para constructores](https://barranquilla.gov.co/informacion-para-constructores-mi-techo-propio).
+- Siguiente paso (F5.1): verificar si el Distrito publica condiciones de solicitud del alivio para 2027 y un plazo explícito para hogares antes de crear una edición en el calendario. Este incremento no requiere variables, migraciones ni consultas a la base.
+
 ## 11 de diciembre de 2026 · Mi Techo Propio en Barranquilla
 
 - Base de trabajo: `origin/main` (`017d514`), que ya incluye la ficha de Cali del PR #100. La sección Vivienda de `/transferencias` incorpora Mi Techo Propio de Barranquilla como orientación permanente.

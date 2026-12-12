@@ -120,6 +120,14 @@ const programs = [
     url: "https://barranquilla.gov.co/planeacion/subsidios-de-vivienda",
   },
   {
+    name: "Alivio a la Cuota de Mi Techo Propio (Barranquilla)",
+    topic: "vivienda",
+    entity: "Secretaría Distrital de Planeación de Barranquilla",
+    audience: "Hogares que compraron vivienda VIS o VIP con Mi Techo Propio en la modalidad no concurrente y tienen crédito hipotecario o leasing habitacional con una entidad registrada.",
+    access: "El apoyo reduce la cuota mensual. Revisa la guía distrital y consulta con tu entidad financiera si puedes solicitarlo y qué condiciones aplican.",
+    url: "https://barranquilla.gov.co/alivio-a-la-cuota-de-mi-techo-propio-que-es-y-como-funciona",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
