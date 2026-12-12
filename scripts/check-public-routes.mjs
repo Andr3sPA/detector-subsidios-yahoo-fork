@@ -24,56 +24,81 @@ function readOrigin(value) {
 }
 
 const origin = readOrigin(process.argv[2]);
-const requireHistory = process.argv.slice(3).includes("--require-history");
-const reportTiming = process.argv.slice(3).includes("--timing");
+const flags = process.argv.slice(3);
+const requireHistory = flags.includes("--require-history");
+const sampleFlags = flags.filter((flag) => flag === "--samples" || flag.startsWith("--samples="));
+const sampleFlag = sampleFlags[0];
+const sampleCount = sampleFlag ? Number(sampleFlag.split("=")[1]) : 1;
+const reportTiming = flags.includes("--timing") || Boolean(sampleFlag);
+
+function median(values) {
+  const sorted = values.toSorted((a, b) => a - b);
+  return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2;
+}
+
 if (!origin) {
   console.error("Indica el origen de la aplicación. Ejemplo: npm run app:check -- http://localhost:3000");
   process.exitCode = 1;
+} else if (sampleFlags.length > 1 || !Number.isInteger(sampleCount) || sampleCount < 1 || sampleCount > 5) {
+  console.error("Usa --samples=N una sola vez, con un entero entre 1 y 5.");
+  process.exitCode = 1;
 } else {
   for (const [path, title, unavailable] of routes) {
-    try {
-      const startedAt = performance.now();
-      const response = await fetch(new URL(path, origin), {
-        redirect: "manual",
-        signal: AbortSignal.timeout(15_000),
-      });
-      const headersAt = performance.now();
-      if (response.status !== 200 || !response.headers.get("content-type")?.includes("text/html")) {
-        await response.body?.cancel();
-        throw new Error(`HTTP ${response.status} o respuesta no HTML`);
-      }
+    const timings = [];
+    let completed = 0;
+    for (let sample = 0; sample < sampleCount; sample++) {
+      try {
+        const startedAt = performance.now();
+        const response = await fetch(new URL(path, origin), {
+          redirect: "manual",
+          signal: AbortSignal.timeout(15_000),
+        });
+        const headersAt = performance.now();
+        if (response.status !== 200 || !response.headers.get("content-type")?.includes("text/html")) {
+          await response.body?.cancel();
+          throw new Error(`HTTP ${response.status} o respuesta no HTML`);
+        }
 
-      const html = await response.text();
-      const bodyAt = performance.now();
-      if (!html.includes(`<title>${title}${path === "/" ? "" : " | Detector de Subsidios Colombia"}</title>`)) {
-        throw new Error("título inesperado");
-      }
-      if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
-      if (path === acceptingPath && !html.includes('aria-label="Quitar filtro: Abiertas o con cierre hoy"')) {
-        throw new Error("el directorio no muestra el filtro de inscripciones aplicado");
-      }
-      if (title === "Ficha de convocatoria") {
-        if (!hasOfficialSourceLink(html)) throw new Error("la ficha no muestra un enlace HTTPS a su fuente oficial");
-        if (requireHistory && !html.includes('id="round-history-heading"')) {
-          throw new Error("la ficha no muestra la sección de historial público");
+        const html = await response.text();
+        const bodyAt = performance.now();
+        if (!html.includes(`<title>${title}${path === "/" ? "" : " | Detector de Subsidios Colombia"}</title>`)) {
+          throw new Error("título inesperado");
         }
-      }
-      if (path === "/beneficios") {
-        const detail = html.match(/href="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/i)?.[1];
-        if (detail && new URL(detail, origin).pathname === detail) {
-          routes.push([detail, "Ficha de convocatoria", "Ficha no disponible"]);
-        } else {
-          console.error("/beneficios · el directorio no enlaza ninguna ficha para comprobar");
-          process.exitCode = 1;
+        if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
+        if (path === acceptingPath && !html.includes('aria-label="Quitar filtro: Abiertas o con cierre hoy"')) {
+          throw new Error("el directorio no muestra el filtro de inscripciones aplicado");
         }
+        if (title === "Ficha de convocatoria") {
+          if (!hasOfficialSourceLink(html)) throw new Error("la ficha no muestra un enlace HTTPS a su fuente oficial");
+          if (requireHistory && !html.includes('id="round-history-heading"')) {
+            throw new Error("la ficha no muestra la sección de historial público");
+          }
+        }
+        if (path === "/beneficios" && sample === 0) {
+          const detail = html.match(/href="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/i)?.[1];
+          if (detail && new URL(detail, origin).pathname === detail) {
+            routes.push([detail, "Ficha de convocatoria", "Ficha no disponible"]);
+          } else {
+            throw new Error("el directorio no enlaza ninguna ficha para comprobar");
+          }
+        }
+        completed++;
+        if (reportTiming) {
+          timings.push({ headers: headersAt - startedAt, total: bodyAt - startedAt, bytes: Buffer.byteLength(html) });
+        }
+      } catch (error) {
+        console.error(`${path} · ${error instanceof Error ? error.message : "comprobación fallida"}`);
+        process.exitCode = 1;
+        break;
       }
-      console.log(`${path} · disponible`);
-      if (reportTiming) {
-        console.log(`${path} · cabeceras ${(headersAt - startedAt).toFixed(1)} ms · total ${(bodyAt - startedAt).toFixed(1)} ms · HTML ${Buffer.byteLength(html)} B sin comprimir`);
-      }
-    } catch (error) {
-      console.error(`${path} · ${error instanceof Error ? error.message : "comprobación fallida"}`);
-      process.exitCode = 1;
+    }
+    if (completed === sampleCount) console.log(`${path} · disponible`);
+    if (reportTiming && timings.length === sampleCount) {
+      const total = timings.map(({ total }) => total);
+      const bytes = timings.map(({ bytes }) => bytes);
+      const size = Math.min(...bytes) === Math.max(...bytes) ? bytes[0] : `${Math.min(...bytes)}–${Math.max(...bytes)}`;
+      console.log(`${path} · cabeceras ${median(timings.map(({ headers }) => headers)).toFixed(1)} ms · total ${median(total).toFixed(1)} ms · HTML ${size} B sin comprimir`);
+      if (sampleCount > 1) console.log(`${path} · ${sampleCount} muestras · total inicial ${total[0].toFixed(1)} ms · rango ${Math.min(...total).toFixed(1)}–${Math.max(...total).toFixed(1)} ms`);
     }
   }
 }
