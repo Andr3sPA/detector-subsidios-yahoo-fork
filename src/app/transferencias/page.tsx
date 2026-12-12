@@ -145,6 +145,14 @@ const programs = [
     url: "https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/",
   },
   {
+    name: "Subsidio de Transporte Escolar con tarjeta MIO (Cali)",
+    topic: "transporte",
+    entity: "Secretaría de Educación de Cali",
+    audience: "Estudiantes de instituciones educativas oficiales de Cali que cumplen los criterios de la estrategia distrital de transporte escolar.",
+    access: "Pregunta en tu colegio cómo se solicita el apoyo para los viajes en el MIO. En la página de Transporte Escolar de la Alcaldía puedes consultar el manual operativo del año lectivo.",
+    url: "https://www.cali.gov.co/educacion/publicaciones/166488/transporte-escolar/",
+  },
+  {
     name: "Subsidio al desempleo (Mecanismo de Protección al Cesante)",
     topic: "empleo",
     entity: "Cajas de Compensación Familiar",
