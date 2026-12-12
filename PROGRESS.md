@@ -1,5 +1,12 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Medición del directorio en Vercel
+
+- Base `3654937`, con el PR #110 integrado y estado de despliegue exitoso en GitHub. Dos tandas secuenciales de tres muestras verificaron las seis rutas en `https://detector-subsidios.vercel.app`. Una comprobación HEAD aparte devolvió la región `iad1` para `/beneficios`.
+- `/beneficios` entregó 95.005 B de HTML sin comprimir y medianas de 241 y 161 ms. La variante `?estado=accepting` entregó 65.284 B y medianas de 156 y 142 ms. En la segunda tanda, el inicio y el asistente devolvieron `HIT` en las tres muestras. El directorio, su variante, el calendario y la ficha devolvieron `MISS` en las tres.
+- `app:check --samples=3` registra `x-vercel-cache` por muestra cuando el origen devuelve esa cabecera. Es un indicador de caché HTTP. No se midieron lecturas de Neon ni aciertos de la caché de datos de Next.js. Esta instrumentación se ejecuta bajo demanda y no requiere variables nuevas.
+- Siguiente paso: revisar los conteos acumulados de invocaciones y consultas en Vercel y Neon durante una ventana representativa. Usar esos datos para decidir si conviene reducir lecturas o el tamaño del directorio.
+
 ## 12 de diciembre de 2026 · Muestras HTTP repetibles
 
 - Base `64a9192`, con el PR #109 integrado. `app:check` admite `--samples=1` a `--samples=5`. Las solicitudes son secuenciales y se validan todas. El resumen muestra mediana, primera muestra y rango del tiempo total. El chequeo normal conserva una solicitud por ruta.
