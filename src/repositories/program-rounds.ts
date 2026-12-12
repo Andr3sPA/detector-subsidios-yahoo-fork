@@ -76,11 +76,7 @@ export async function countPublishedProgramRounds(
         and ${closingDate} >= ${today}::date - 30
         and ${closingDate} <= ${today}::date
     )::int`,
-  }).from(programRounds)
-    .innerJoin(programs, eq(programs.id, programRounds.programId))
-    .innerJoin(governmentEntities, eq(governmentEntities.id, programs.entityId))
-    .innerJoin(dataSources, eq(dataSources.id, programRounds.sourceId))
-    .where(lte(programRounds.publishedOn, today));
+  }).from(programRounds).where(lte(programRounds.publishedOn, today));
   return counts ?? { total: 0, open: 0, closingToday: 0, upcoming: 0, recentlyClosed: 0 };
 }
 
