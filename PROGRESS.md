@@ -1,5 +1,10 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Consultas para fichas inexistentes
+
+- Base `604564a`, con el PR #118 integrado. En una ficha que devuelve 404 después del lote inicial, se omite la consulta de observaciones oficiales. La prueba verifica el 404 y la ausencia de esa llamada. Las fichas existentes siguen mostrando sus observaciones.
+- Siguiente paso: evaluar si las observaciones de fichas existentes se pueden incluir en el lote inicial preservando el historial en instalaciones que aún no tienen la migración 0017. Queda pendiente la comparación de tráfico representativo entre Neon y Vercel. Este cambio no requiere variables ni migraciones.
+
 ## 12 de diciembre de 2026 · Origen de las capturas de Neon
 
 - Base `073f987`, con el PR #117 integrado. La captura incorpora una huella de la conexión sin contraseña. El comparador rechaza orígenes distintos y mezclas de formatos. Dos capturas antiguas siguen siendo compatibles con un aviso de verificación manual.

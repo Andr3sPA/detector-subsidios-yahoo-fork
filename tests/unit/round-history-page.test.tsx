@@ -38,6 +38,7 @@ it("returns a 404 for an unknown edition", async () => {
   await expect(Page({
     params: Promise.resolve({ programa: "desconocido", edicion: "desconocida" }),
   })).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+  expect(listProgramRoundStatusObservations).not.toHaveBeenCalled();
 });
 
 it("propagates database failures so the route returns a server error", async () => {

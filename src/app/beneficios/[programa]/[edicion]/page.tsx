@@ -50,10 +50,12 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
         listProgramRoundRequirementHistory(db, programa, edition),
       ]);
       let persistedStatusObservations: Awaited<ReturnType<typeof listProgramRoundStatusObservations>> = [];
-      try {
-        persistedStatusObservations = await listProgramRoundStatusObservations(db, programa, edition);
-      } catch (error) {
-        if (!isMissingRelation(error)) throw error;
+      if (data[0].length > 0) {
+        try {
+          persistedStatusObservations = await listProgramRoundStatusObservations(db, programa, edition);
+        } catch (error) {
+          if (!isMissingRelation(error)) throw error;
+        }
       }
       return { data, historyAvailable: true, persistedStatusObservations } as const;
     } catch (error) {
