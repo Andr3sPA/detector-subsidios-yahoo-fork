@@ -1,5 +1,12 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Consulta de conteos del directorio
+
+- Desde `origin/main` (`2512047`, PR #106 integrado), el resumen de `/beneficios` agrega los cinco conteos en `program_rounds`. Se eliminaron las tres uniones con programas, entidades y fuentes porque las claves foráneas obligatorias garantizan esas relaciones. La consulta conserva el filtro de publicación y las reglas de estado por hora y fecha de Colombia.
+- El cambio reduce de cuatro a una las tablas consultadas por el agregado. Se sigue haciendo una consulta de conteos por carga, incluidas las páginas filtradas. No requiere cambios de `.env`, migraciones ni servicios adicionales.
+- Verificación local con las migraciones y 15 ediciones del seed en PGlite: `EXPLAIN` pasó de tres nodos de unión a cero. Los cinco conteos coincidieron en cuatro instantes, incluidos el segundo anterior a un cierre, el instante de cierre y la medianoche de Colombia. Esta comparación mide el plan local, no el consumo en Neon.
+- Siguiente paso: medir el agregado en Neon con un plan de consulta de solo lectura y datos representativos. Si el costo por solicitud sigue siendo relevante, evaluar una caché compartida que respete la siguiente apertura, cierre o medianoche colombiana antes de agregar índices o infraestructura.
+
 ## 11 de diciembre de 2026 · Tiquete Estudiantil para buses en Medellín
 
 - Desde `origin/main` (`e4b9a97`, PR #105 integrado), la sección Transporte incluye el Tiquete Estudiantil para buses de empresas participantes. El descuento del 50 % y los requisitos de edad, distancia y focalización corresponden a esta modalidad de transporte colectivo. El Perfil Estudiante Municipio conserva su ficha para el Sistema Metro. [Guía oficial de Medellín](https://www.medellin.gov.co/es/secretaria-de-educacion/estudiantes/transporte-escolar/).
