@@ -1,5 +1,10 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Plan de ampliación del catálogo
+
+- Desde `eb1ae03`, el chequeo de Vercel observó 15 ediciones enlazadas en `/beneficios` y 8 con el filtro de inscripciones. El [plan de ampliación](docs/CATALOG_GROWTH.md) prioriza fuentes oficiales, fichas útiles y descubrimiento automatizado acotado.
+- Siguiente paso: inventariar 12 candidatos en Hábitat Bogotá, Fondo Emprender e ICETEX, deduplicarlos y preparar el primer lote curado. Esta entrega es documental y no requiere variables nuevas.
+
 ## 13 de diciembre de 2026 · Generación de archivos del calendario
 
 - Base `dbc1a27`, con el PR #123 integrado. El generador de archivos `.ics` mide primero la línea completa en bytes UTF-8 y solo la recorre carácter por carácter cuando supera 75 bytes. El calendario y las fichas usan el mismo generador. El cambio no requiere nuevos servicios, variables ni migraciones.
