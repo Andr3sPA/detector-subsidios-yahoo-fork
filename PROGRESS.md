@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Chequeo de navegación del calendario
+
+- Base `c730e5a`, con el PR #122 integrado. `app:check --calendar-months` sigue los enlaces de mes anterior y siguiente y comprueba que cada respuesta muestre el mes solicitado. El chequeo normal conserva las rutas habituales.
+- Verifiqué en Vercel ocho rutas con dos muestras cada una. Noviembre de 2026 y enero de 2027 respondieron correctamente. Las medianas fueron 132,3 y 127,5 ms. Ambos meses devolvieron `MISS` en la caché HTTP, que es independiente de la caché de datos de Next.js.
+- Siguiente paso: medir la frecuencia de navegación por mes y las lecturas de Neon antes de ampliar el alcance de la caché. Este chequeo verifica navegación y disponibilidad, no los aciertos de la caché de datos. No requiere variables nuevas ni migraciones.
+
 ## 12 de diciembre de 2026 · Caché de meses adyacentes del calendario
 
 - Base `7bf566b`, con el PR #121 integrado. El calendario amplía la caché existente de 120 segundos al mes anterior y al siguiente. La clave incluye el día colombiano y el mes consultado. En una visita repetida con caché vigente, el mes adyacente evita una consulta a Neon.
