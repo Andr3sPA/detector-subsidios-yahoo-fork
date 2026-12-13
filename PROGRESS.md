@@ -1,5 +1,12 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Verificación del lote de ficha en producción
+
+- Base `5c5af00`, con el PR #120 integrado y despliegue exitoso en Vercel. `app:check --samples=3 --require-history` verificó las seis rutas. La ficha ICETEX Ciencias de la Salud 2027-1 mostró su sección de historial y su enlace a la fuente oficial.
+- La ficha registró 135,0 ms de mediana y un rango de 130,4 a 213,1 ms. Su HTML quedó en 32.861 B sin comprimir. La medición previa registrada para esa misma ficha fue de 170,7 ms de mediana. Las muestras se tomaron en momentos distintos y no permiten atribuir la diferencia al lote.
+- En una prueba separada contra la conexión Neon local, el lote devolvió los seis resultados en una sola solicitud HTTP, contada con un envoltorio de `fetch`. Esta verificación cubre el caso con esquema completo y no mide tráfico de Vercel hacia Neon.
+- Siguiente paso: cuando haya una ventana representativa, cruzar las invocaciones de fichas y directorio en Vercel con dos capturas compatibles de Neon. El cambio de esta entrega es documental y no requiere variables ni migraciones.
+
 ## 12 de diciembre de 2026 · Una solicitud para leer la ficha y su historial
 
 - Base `11e29ef`, con el PR #119 integrado. La ficha incluye las observaciones oficiales en el lote de lectura. Con el esquema completo, las seis consultas usan una sola solicitud HTTP a Neon, frente a dos para una ficha existente. El volumen de sentencias para esa ficha se conserva.
