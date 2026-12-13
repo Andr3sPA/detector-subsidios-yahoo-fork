@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Ruta de acceso a Fondo Emprender
+
+- Base `1f764b0`, con el PR #127 integrado. La guía de apoyos añade Emprendimiento y una ficha de capital semilla del SENA. Indica dónde buscar convocatorias y pedir orientación, y explica que la condonación depende de cumplir las condiciones del plan. [Fondo Emprender](https://www.sena.edu.co/empleabilidad/fondo-emprender) · [Acuerdo 3 de 2026](https://normograma.sena.edu.co/compilacion/docs/acuerdo_sena_0003_2026.htm).
+- El anuncio del SENA sobre Volver a Crecer confirma el cierre del 30 de diciembre y corresponde a la edición 168 ya existente. Las adendas consultadas de Córdoba (167), Tame (312) y Aipe (328) contienen cierres de postulación anteriores al 13 de diciembre. Las fechas posteriores de evaluación u observaciones no acreditan nuevas inscripciones.
+- Siguiente paso: revisar los términos y adendas de la próxima edición nueva con plazo verificable. La ficha orientativa es estática y no requiere variables ni migraciones.
+
 ## 13 de diciembre de 2026 · Becas de posgrado en China
 
 - Desde `9520a3b`, el seed incorpora dos ediciones nuevas del convenio China–Colombia, una de [maestrías](https://web.icetex.gov.co/es/-/maestrias-presenciales-china-2027) y otra de [doctorados](https://web.icetex.gov.co/es/-/doctorados-presenciales-china-2027). Ambas cierran el 22 de enero de 2027 a la 1:00 p. m. de Colombia. Las 30 becas se comparten entre ambos niveles. Las fichas describen la cobertura y la doble inscripción.
