@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Becas de posgrado en China
+
+- Desde `9520a3b`, el seed incorpora dos ediciones nuevas del convenio China–Colombia, una de [maestrías](https://web.icetex.gov.co/es/-/maestrias-presenciales-china-2027) y otra de [doctorados](https://web.icetex.gov.co/es/-/doctorados-presenciales-china-2027). Ambas cierran el 22 de enero de 2027 a la 1:00 p. m. de Colombia. Las 30 becas se comparten entre ambos niveles. Las fichas describen la cobertura y la doble inscripción.
+- Se identifican como becas en el título y se usa el filtro existente de Financiación. El seed sigue siendo idempotente. Para verlas en producción falta ejecutar la carga habitual en la base de destino después de integrar el cambio. No se requieren variables nuevas ni migraciones.
+- Siguiente paso: revisar candidatas de Fondo Emprender con términos y fechas oficiales por edición, y verificar estas dos fichas en el directorio y el calendario después de la carga.
+
 ## 13 de diciembre de 2026 · Primer lote de vivienda de Bogotá
 
 - Base `8d75b23`, con el PR #125 integrado. La guía de Vivienda añade Oferta Preferente, Reactiva tu Compra y Reduce tu Cuota con enlaces a las fichas oficiales de Hábitat Bogotá. Las fichas distinguen la compra en proyectos con unidades reservadas, el apoyo al cierre financiero y el descuento sobre la cuota mensual. Los montos y condiciones anuales se identifican con su vigencia.

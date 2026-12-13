@@ -1,4 +1,6 @@
 import { eq, type SQL } from "drizzle-orm";
+import { icetexChinaEdition, icetexChinaFinancing, icetexChinaRounds } from "../services/sources/icetex-china";
+import { saveOfficialRound } from "./official-round";
 import type { connectDatabase } from "../db";
 import { programRounds, programs } from "../db/schema";
 import { saveAteneaTrainingRound } from "./atenea-pilot";
@@ -38,6 +40,18 @@ export async function seedCatalog(
     ...icetexUndergrad2027Rounds.map((round) => [round.programId, round.edition, () => saveIcetexUndergrad2027Rounds(
       db, new Date("2026-12-06T09:08:03-05:00"), mode, round.programId,
     )] as const),
+    ...icetexChinaRounds.map(({ programId, programName, sourceUrl }) => [
+      programId, icetexChinaEdition, () => saveOfficialRound(db, new Date("2026-12-13T12:00:00-05:00"), {
+        programId, programName, sourceUrl, edition: icetexChinaEdition,
+        entitySlug: "icetex",
+        entityName: "Instituto Colombiano de Crédito Educativo y Estudios Técnicos en el Exterior",
+        entityUrl: "https://web.icetex.gov.co/",
+        format: "html", benefitType: "financing", coverage: ["nacional"],
+        startsOn: "2026-11-18", publishedOn: "2026-11-26",
+        closesAt: "2027-01-22T13:00:00-05:00", closesOn: null,
+        financingText: icetexChinaFinancing,
+      }, mode),
+    ] as const),
   ] as const;
 
   let attempted = 0;
