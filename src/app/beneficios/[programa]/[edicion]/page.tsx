@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDatabase } from "../../../../db";
 import { selectProgramRound, getRoundStatus } from "../../../../repositories/program-rounds";
 import { listProgramRoundHistory } from "../../../../repositories/program-round-history";
-import { listProgramRoundStatusObservations } from "../../../../repositories/program-round-status-observations";
+import { parseProgramRoundStatusObservations, programRoundStatusObservationsQuery } from "../../../../repositories/program-round-status-observations";
 import { listProgramRoundCoverageHistory } from "../../../../repositories/program-round-coverage-history";
 import { listProgramRoundFinancingHistory } from "../../../../repositories/program-round-financing-history";
 import { listProgramRoundRequirementHistory } from "../../../../repositories/program-round-requirement-history";
@@ -41,30 +41,29 @@ export default async function RoundPage({ params }: { params: Promise<{ programa
   const result = await Promise.resolve().then(async () => {
     const db = connectDatabase();
     const editionQuery = selectProgramRound(db, programa, edition, now);
+    const historyQueries = [
+      editionQuery,
+      listProgramRoundHistory(db, programa, edition),
+      listProgramRoundCoverageHistory(db, programa, edition),
+      listProgramRoundFinancingHistory(db, programa, edition),
+      listProgramRoundRequirementHistory(db, programa, edition),
+    ] as const;
     try {
-      const data = await db.batch([
-        editionQuery,
-        listProgramRoundHistory(db, programa, edition),
-        listProgramRoundCoverageHistory(db, programa, edition),
-        listProgramRoundFinancingHistory(db, programa, edition),
-        listProgramRoundRequirementHistory(db, programa, edition),
+      const [record, history, coverage, financing, requirements, observations] = await db.batch([
+        ...historyQueries,
+        db.execute(programRoundStatusObservationsQuery(programa, edition)),
       ]);
-      let persistedStatusObservations: Awaited<ReturnType<typeof listProgramRoundStatusObservations>> = [];
-      if (data[0].length > 0) {
-        try {
-          persistedStatusObservations = await listProgramRoundStatusObservations(db, programa, edition);
-        } catch (error) {
-          if (!isMissingRelation(error)) throw error;
-        }
-      }
-      return { data, historyAvailable: true, persistedStatusObservations } as const;
+      const persistedStatusObservations = record.length ? parseProgramRoundStatusObservations(observations) : [];
+      return { data: [record, history, coverage, financing, requirements], historyAvailable: true, persistedStatusObservations } as const;
     } catch (error) {
       if (!isMissingRelation(error)) throw error;
-      return {
-        data: [await editionQuery, [], [], [], []],
-        historyAvailable: false,
-        persistedStatusObservations: [],
-      } as const;
+      try {
+        const data = await db.batch([...historyQueries]);
+        return { data, historyAvailable: true, persistedStatusObservations: [] } as const;
+      } catch (historyError) {
+        if (!isMissingRelation(historyError)) throw historyError;
+        return { data: [await editionQuery, [], [], [], []], historyAvailable: false, persistedStatusObservations: [] } as const;
+      }
     }
   });
   const {

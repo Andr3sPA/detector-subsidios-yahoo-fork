@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Una solicitud para leer la ficha y su historial
+
+- Base `11e29ef`, con el PR #119 integrado. La ficha incluye las observaciones oficiales en el lote de lectura. Con el esquema completo, las seis consultas usan una sola solicitud HTTP a Neon, frente a dos para una ficha existente. El volumen de sentencias para esa ficha se conserva.
+- Si falta una relación, se reintenta el lote sin observaciones para conservar el historial en instalaciones anteriores a 0017. Si también faltan tablas de historial, se sirve la ficha base. Las nueve pruebas de la página pasaron, con cobertura de las dos degradaciones y del lote de seis lecturas.
+- Siguiente paso: comparar tiempos de ficha en Vercel tras integrar el PR. En instalaciones con el esquema completo, verificar una solicitud de Neon por ficha. El cambio no requiere variables nuevas ni migraciones.
+
 ## 12 de diciembre de 2026 · Consultas para fichas inexistentes
 
 - Base `604564a`, con el PR #118 integrado. En una ficha que devuelve 404 después del lote inicial, se omite la consulta de observaciones oficiales. La prueba verifica el 404 y la ausencia de esa llamada. Las fichas existentes siguen mostrando sus observaciones.
