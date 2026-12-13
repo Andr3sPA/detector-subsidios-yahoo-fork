@@ -1,12 +1,14 @@
 const directoryTitle = "Directorio de beneficios";
 const directoryUnavailable = "El directorio no está disponible en este momento.";
 const acceptingPath = "/beneficios?estado=accepting";
+const calendarTitle = "Calendario de oportunidades";
+const calendarUnavailable = "El calendario no está disponible en este momento.";
 
 const routes = [
   ["/", "Detector de Subsidios Colombia"],
   ["/beneficios", directoryTitle, directoryUnavailable],
   [acceptingPath, directoryTitle, directoryUnavailable],
-  ["/calendario", "Calendario de oportunidades", "El calendario no está disponible en este momento."],
+  ["/calendario", calendarTitle, calendarUnavailable],
   ["/asistente", "Asistente de beneficios"],
 ];
 
@@ -26,6 +28,7 @@ function readOrigin(value) {
 const origin = readOrigin(process.argv[2]);
 const flags = process.argv.slice(3);
 const requireHistory = flags.includes("--require-history");
+const checkCalendarMonths = flags.includes("--calendar-months");
 const sampleFlags = flags.filter((flag) => flag === "--samples" || flag.startsWith("--samples="));
 const sampleFlag = sampleFlags[0];
 const sampleCount = sampleFlag ? Number(sampleFlag.split("=")[1]) : 1;
@@ -43,7 +46,7 @@ if (!origin) {
   console.error("Usa --samples=N una sola vez, con un entero entre 1 y 5.");
   process.exitCode = 1;
 } else {
-  for (const [path, title, unavailable] of routes) {
+  for (const [path, title, unavailable, expectedMonth] of routes) {
     const timings = [];
     let completed = 0;
     for (let sample = 0; sample < sampleCount; sample++) {
@@ -65,6 +68,16 @@ if (!origin) {
           throw new Error("título inesperado");
         }
         if (unavailable && html.includes(unavailable)) throw new Error("la página informa que los datos están indisponibles");
+        if (expectedMonth && !new RegExp(`<input\\b(?=[^>]*\\bname="mes")(?=[^>]*\\bvalue="${expectedMonth}")[^>]*>`).test(html)) {
+          throw new Error(`el calendario no muestra el mes solicitado (${expectedMonth})`);
+        }
+        if (checkCalendarMonths && path === "/calendario" && sample === 0) {
+          const links = [...html.matchAll(/<a\b[^>]*\shref="(\/calendario\?mes=([1-9]\d{3}-(?:0[1-9]|1[0-2])))"[^>]*>Mes (anterior|siguiente)<\/a>/g)];
+          if (new Set(links.map(([, , , direction]) => direction)).size !== 2 || new Set(links.map(([, , month]) => month)).size !== 2) {
+            throw new Error("faltan enlaces distintos a los meses anterior y siguiente");
+          }
+          for (const [, href, month] of links) routes.push([href, calendarTitle, calendarUnavailable, month]);
+        }
         if (path === acceptingPath && !html.includes('aria-label="Quitar filtro: Abiertas o con cierre hoy"')) {
           throw new Error("el directorio no muestra el filtro de inscripciones aplicado");
         }
