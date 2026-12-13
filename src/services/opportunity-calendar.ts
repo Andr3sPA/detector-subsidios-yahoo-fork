@@ -79,23 +79,26 @@ export function groupCalendarDays(events: readonly CalendarEvent[]) {
   return Array.from(days);
 }
 
-const loadCurrentCalendarMonth = unstable_cache(async (day: string) => {
-  const rounds = await queryCalendarMonth(day.slice(0, 7), new Date(`${day}T00:00:00-05:00`));
+const loadNearbyCalendarMonth = unstable_cache(async (day: string, month: string) => {
+  const rounds = await queryCalendarMonth(month, new Date(`${day}T00:00:00-05:00`));
   return rounds.map((round) => ({
     ...round,
     opensAt: round.opensAt?.toISOString() ?? null,
     closesAt: round.closesAt?.toISOString() ?? null,
     lastVerifiedAt: round.lastVerifiedAt?.toISOString() ?? null,
   }));
-}, ["public-calendar-current-month"], { revalidate: 120 });
+}, ["public-calendar-nearby-month"], { revalidate: 120 });
 
 export async function loadCalendar(month: string, now: Date, filters?: CalendarFilters) {
   if (!process.env.DATABASE_URL?.trim()) return { kind: "ready", events: [] } as const;
   try {
     const day = colombianDay(now);
-    const cached = month === day.slice(0, 7) && !filters?.topic && !filters?.territory;
+    const currentMonth = day.slice(0, 7);
+    const cached = !filters?.topic && !filters?.territory && [
+      shiftCalendarMonth(currentMonth, -1), currentMonth, shiftCalendarMonth(currentMonth, 1),
+    ].includes(month);
     const rounds = cached
-      ? (await loadCurrentCalendarMonth(day)).map((round) => ({
+      ? (await loadNearbyCalendarMonth(day, month)).map((round) => ({
         ...round,
         opensAt: round.opensAt ? new Date(round.opensAt) : null,
         closesAt: round.closesAt ? new Date(round.closesAt) : null,
