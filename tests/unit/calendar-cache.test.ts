@@ -5,11 +5,12 @@ import { loadCalendar } from "../../src/services/opportunity-calendar";
 vi.mock("../../src/db", () => ({ connectDatabase: vi.fn() }));
 vi.mock("../../src/repositories/program-rounds", () => ({ listCalendarRounds: vi.fn() }));
 vi.mock("next/cache", () => ({
-  unstable_cache: (query: (day: string) => Promise<unknown>) => {
+  unstable_cache: (query: (day: string, month: string) => Promise<unknown>) => {
     const entries = new Map<string, string>();
-    return async (day: string) => {
-      if (!entries.has(day)) entries.set(day, JSON.stringify(await query(day)));
-      return JSON.parse(entries.get(day)!);
+    return async (day: string, month: string) => {
+      const key = `${day}/${month}`;
+      if (!entries.has(key)) entries.set(key, JSON.stringify(await query(day, month)));
+      return JSON.parse(entries.get(key)!);
     };
   },
 }));
@@ -32,9 +33,16 @@ it("comparte la lectura mensual por día colombiano y conserva las horas al filt
 
     await loadCalendar("2026-12", new Date("2026-12-04T05:00:00Z"));
     await loadCalendar("2026-12", now, { territory: "bogota" });
-    await loadCalendar("2026-11", now);
-    expect(listCalendarRounds).toHaveBeenCalledTimes(4);
-    expect(listCalendarRounds).toHaveBeenLastCalledWith(undefined, now, "2026-11-01", "2026-12-01", undefined);
+    for (const month of ["2026-11", "2027-01"]) {
+      await loadCalendar(month, now);
+      await loadCalendar(month, now, { kind: "closing" });
+    }
+    expect(listCalendarRounds).toHaveBeenCalledTimes(5);
+    expect(listCalendarRounds).toHaveBeenLastCalledWith(undefined, new Date("2026-12-03T05:00:00Z"), "2027-01-01", "2027-02-01", undefined);
+    await loadCalendar("2026-10", now);
+    await loadCalendar("2026-10", now);
+    expect(listCalendarRounds).toHaveBeenCalledTimes(7);
+    expect(listCalendarRounds).toHaveBeenLastCalledWith(undefined, now, "2026-10-01", "2026-11-01", undefined);
   } finally {
     vi.unstubAllEnvs();
   }

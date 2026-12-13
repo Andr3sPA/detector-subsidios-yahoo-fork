@@ -1,5 +1,11 @@
 # Progreso
 
+## 12 de diciembre de 2026 · Caché de meses adyacentes del calendario
+
+- Base `7bf566b`, con el PR #121 integrado. El calendario amplía la caché existente de 120 segundos al mes anterior y al siguiente. La clave incluye el día colombiano y el mes consultado. En una visita repetida con caché vigente, el mes adyacente evita una consulta a Neon.
+- La caché se comparte al cambiar el tipo de evento. Las consultas con filtro de tema o territorio y los meses más lejanos siguen leyendo directamente de Neon. La prueba simula la serialización de la caché y comprueba el cambio de día colombiano, los límites de mes, la conservación de horas y las lecturas omitidas.
+- Siguiente paso: comprobar en Vercel la navegación entre meses y medir la frecuencia de uso de los meses adyacentes antes de ampliar la caché. No se requieren cambios en `.env`, dependencias ni migraciones.
+
 ## 12 de diciembre de 2026 · Verificación del lote de ficha en producción
 
 - Base `5c5af00`, con el PR #120 integrado y despliegue exitoso en Vercel. `app:check --samples=3 --require-history` verificó las seis rutas. La ficha ICETEX Ciencias de la Salud 2027-1 mostró su sección de historial y su enlace a la fuente oficial.
