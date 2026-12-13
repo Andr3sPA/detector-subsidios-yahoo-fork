@@ -34,13 +34,13 @@ it("reconcilia solo cuando se solicita y versiona los cambios del catálogo cura
       coverage: ["nacional"],
     });
 
-    expect(await seedCatalog(db)).toMatchObject({ attempted: 14, existing: 1 });
+    expect(await seedCatalog(db)).toMatchObject({ attempted: 16, existing: 1 });
     const openFilters = readDirectoryFilters({ estado: "accepting" });
-    expect(await listProgramRounds(db, new Date("2026-12-07T17:00:00Z"), openFilters)).toHaveLength(7);
+    expect(await listProgramRounds(db, new Date("2026-12-07T17:00:00Z"), openFilters)).toHaveLength(9);
     const asOf = new Date("2026-12-07T17:00:00Z");
     expect(await countPublishedProgramRounds(db, asOf)).toEqual({
-      total: 15,
-      open: 7,
+      total: 17,
+      open: 9,
       closingToday: 0,
       upcoming: 0,
       recentlyClosed: 4,
@@ -52,11 +52,11 @@ it("reconcilia solo cuando se solicita y versiona los cambios del catálogo cura
     `, [stem.programId, stem.edition])).rows).toEqual([{ closes_on: "2026-11-19" }]);
 
     expect(await seedCatalog(db, { reconcileExisting: true }))
-      .toMatchObject({ attempted: 0, existing: 15, observations: 0 });
-    expect(await listProgramRounds(db, new Date("2026-12-07T17:00:00Z"), openFilters)).toHaveLength(8);
+      .toMatchObject({ attempted: 0, existing: 17, observations: 0 });
+    expect(await listProgramRounds(db, new Date("2026-12-07T17:00:00Z"), openFilters)).toHaveLength(10);
     expect(await countPublishedProgramRounds(db, asOf)).toEqual({
-      total: 15,
-      open: 8,
+      total: 17,
+      open: 10,
       closingToday: 0,
       upcoming: 0,
       recentlyClosed: 3,

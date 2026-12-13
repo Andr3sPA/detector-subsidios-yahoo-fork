@@ -1,4 +1,5 @@
 import { prosperidadTelasSnapshot } from "./sources/prosperidad-telas";
+import { icetexChinaEdition, icetexChinaFinancing, icetexChinaRounds } from "./sources/icetex-china";
 
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento", vivienda: "Vivienda" };
 export const departments = {
@@ -68,6 +69,14 @@ export type OfficialRequirement = {
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  ...icetexChinaRounds.map(({ programId, audience, sourceUrl }): RoundFacts => ({
+    programSlug: programId, edition: icetexChinaEdition, topic: "educacion", territories: ["nacional"],
+    summary: "Beca del Gobierno chino para estudios presenciales, con matrícula completa y estipendio.",
+    audience,
+    financing: icetexChinaFinancing,
+    applicationUrl: sourceUrl,
+    steps: ["Consulta los requisitos y documentos de tu nivel en la ficha oficial.", "Completa la inscripción tanto en el portal del Consejo de Becas de China como en el de ICETEX."],
+  })),
   {
     programSlug: "mi-casa-segura-meta", edition: "2026-2", topic: "vivienda", territories: ["villavicencio"],
     summary: "Subsidio complementario para comprar vivienda nueva de interés social en proyectos seleccionados en Villavicencio.",
