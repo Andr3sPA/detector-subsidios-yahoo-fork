@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Generación de archivos del calendario
+
+- Base `dbc1a27`, con el PR #123 integrado. El generador de archivos `.ics` mide primero la línea completa en bytes UTF-8 y solo la recorre carácter por carácter cuando supera 75 bytes. El calendario y las fichas usan el mismo generador. El cambio no requiere nuevos servicios, variables ni migraciones.
+- Comparé el archivo generado antes y después para un cierre sin hora y otro con hora y texto multibyte largo. La salida fue idéntica. En una microprueba local de cinco tandas de 12.000 archivos, la mediana pasó de 3.418 a 1.391 ms. Es una medida del generador aislado, no de la página en Vercel.
+- Siguiente paso: tras integrar, verificar la descarga en un mes con eventos y medir la ruta completa en Vercel si se quiere estimar el efecto en latencia.
+
 ## 12 de diciembre de 2026 · Chequeo de navegación del calendario
 
 - Base `c730e5a`, con el PR #122 integrado. `app:check --calendar-months` sigue los enlaces de mes anterior y siguiente y comprueba que cada respuesta muestre el mes solicitado. El chequeo normal conserva las rutas habituales.

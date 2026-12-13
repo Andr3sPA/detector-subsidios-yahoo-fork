@@ -13,6 +13,8 @@ function calendarText(value: string) {
 }
 
 function foldLine(line: string) {
+  if (Buffer.byteLength(line) <= 75) return line;
+
   const parts: string[] = [];
   let part = "";
   let bytes = 0;
