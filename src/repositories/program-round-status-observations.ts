@@ -65,12 +65,8 @@ function observationSeeds() {
   );
 }
 
-export async function listProgramRoundStatusObservations(
-  db: SqlExecutor,
-  programSlug: string,
-  edition: string,
-) {
-  const rows = resultRows(await db.execute(sql`
+export function programRoundStatusObservationsQuery(programSlug: string, edition: string) {
+  return sql`
     select observations.observed_on::text as "observedOn",
       observations.status, observations.note, observations.source_url as "sourceUrl"
     from program_round_status_observations observations
@@ -78,8 +74,15 @@ export async function listProgramRoundStatusObservations(
     where programs.slug = ${programSlug}
       and observations.edition = ${edition}
     order by observations.observed_on desc, observations.id desc
-  `));
-  return rows.map(readObservation);
+  `;
+}
+
+export function parseProgramRoundStatusObservations(result: unknown) {
+  return resultRows(result).map(readObservation);
+}
+
+export async function listProgramRoundStatusObservations(db: SqlExecutor, programSlug: string, edition: string) {
+  return parseProgramRoundStatusObservations(await db.execute(programRoundStatusObservationsQuery(programSlug, edition)));
 }
 
 export async function seedOfficialStatusObservations(db: SqlExecutor) {

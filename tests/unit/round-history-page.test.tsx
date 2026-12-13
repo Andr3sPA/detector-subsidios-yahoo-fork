@@ -18,12 +18,16 @@ vi.mock("../../src/repositories/program-round-coverage-history", () => ({ listPr
 vi.mock("../../src/repositories/program-round-financing-history", () => ({ listProgramRoundFinancingHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-requirement-history", () => ({ listProgramRoundRequirementHistory: vi.fn() }));
 vi.mock("../../src/repositories/program-round-history", () => ({ listProgramRoundHistory: vi.fn() }));
-vi.mock("../../src/repositories/program-round-status-observations", () => ({ listProgramRoundStatusObservations: vi.fn() }));
+vi.mock("../../src/repositories/program-round-status-observations", () => ({
+  listProgramRoundStatusObservations: vi.fn(),
+  programRoundStatusObservationsQuery: vi.fn(),
+  parseProgramRoundStatusObservations: (rows: unknown) => rows,
+}));
 
 const batch = vi.fn((queries: PromiseLike<unknown>[]) => Promise.all(queries));
 beforeEach(() => {
   batch.mockImplementation((queries) => Promise.all(queries));
-  vi.mocked(connectDatabase).mockReturnValue({ batch } as unknown as ReturnType<typeof connectDatabase>);
+  vi.mocked(connectDatabase).mockReturnValue({ batch, execute: listProgramRoundStatusObservations } as unknown as ReturnType<typeof connectDatabase>);
   vi.mocked(listProgramRoundStatusObservations).mockResolvedValue([]);
 });
 
@@ -38,7 +42,7 @@ it("returns a 404 for an unknown edition", async () => {
   await expect(Page({
     params: Promise.resolve({ programa: "desconocido", edicion: "desconocida" }),
   })).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
-  expect(listProgramRoundStatusObservations).not.toHaveBeenCalled();
+  expect(batch).toHaveBeenCalledOnce();
 });
 
 it("propagates database failures so the route returns a server error", async () => {
@@ -50,7 +54,8 @@ it("propagates database failures so the route returns a server error", async () 
 });
 
 it("muestra la ficha base cuando faltan las tablas de historial", async () => {
-  batch.mockRejectedValueOnce(Object.assign(new Error("Undefined table"), { code: "42P01" }));
+  const missingTable = Object.assign(new Error("Undefined table"), { code: "42P01" });
+  batch.mockRejectedValueOnce(missingTable).mockRejectedValueOnce(missingTable);
   vi.mocked(selectProgramRound).mockResolvedValue([{
     programSlug: "fondos-sapiencia-pregrados",
     programName: "Fondos Sapiencia",
@@ -73,7 +78,7 @@ it("muestra la ficha base cuando faltan las tablas de historial", async () => {
   expect(html).toContain("Explorar convocatorias de educación");
   expect(html).toContain("El historial de cambios de esta convocatoria no está disponible");
   expect(html).not.toContain("Historial público de cambios verificados");
-  expect(batch).toHaveBeenCalledOnce();
+  expect(batch).toHaveBeenCalledTimes(2);
 });
 
 it("publishes version differences with the evidence link on the edition page", async () => {
@@ -190,7 +195,7 @@ it("publishes version differences with the evidence link on the edition page", a
   expect(html).toContain("https://example.org/requirements-second");
   expect(connectDatabase).toHaveBeenCalledOnce();
   expect(batch).toHaveBeenCalledOnce();
-  expect(batch.mock.calls[0][0]).toHaveLength(5);
+  expect(batch.mock.calls[0][0]).toHaveLength(6);
 });
 
 it("shows an explicit empty history state without fabricating past changes", async () => {
