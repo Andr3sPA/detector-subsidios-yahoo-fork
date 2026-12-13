@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Primer lote de vivienda de Bogotá
+
+- Base `8d75b23`, con el PR #125 integrado. La guía de Vivienda añade Oferta Preferente, Reactiva tu Compra y Reduce tu Cuota con enlaces a las fichas oficiales de Hábitat Bogotá. Las fichas distinguen la compra en proyectos con unidades reservadas, el apoyo al cierre financiero y el descuento sobre la cuota mensual. Los montos y condiciones anuales se identifican con su vigencia.
+- El lote se publica como orientación estática en `/transferencias`. Queda por verificar cupos y fechas por edición antes de incorporarlas al calendario. No se requieren variables, migraciones ni consultas adicionales a Neon.
+- Siguiente paso: inventariar y deduplicar los candidatos de Fondo Emprender e ICETEX para completar el primer lote. Después, llevar los apoyos continuos verificados a la búsqueda principal.
+
 ## 13 de diciembre de 2026 · Plan de ampliación del catálogo
 
 - Desde `eb1ae03`, el chequeo de Vercel observó 15 ediciones enlazadas en `/beneficios` y 8 con el filtro de inscripciones. El [plan de ampliación](docs/CATALOG_GROWTH.md) prioriza fuentes oficiales, fichas útiles y descubrimiento automatizado acotado.
