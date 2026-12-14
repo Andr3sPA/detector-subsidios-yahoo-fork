@@ -29,6 +29,8 @@ const origin = readOrigin(process.argv[2]);
 const flags = process.argv.slice(3);
 const requireHistory = flags.includes("--require-history");
 const checkCalendarMonths = flags.includes("--calendar-months");
+const expectedRoundFlags = flags.filter((flag) => flag === "--expect-round" || flag.startsWith("--expect-round="));
+const expectedRounds = [...new Set(expectedRoundFlags.map((flag) => flag.slice("--expect-round=".length)))];
 const sampleFlags = flags.filter((flag) => flag === "--samples" || flag.startsWith("--samples="));
 const sampleFlag = sampleFlags[0];
 const sampleCount = sampleFlag ? Number(sampleFlag.split("=")[1]) : 1;
@@ -45,7 +47,14 @@ if (!origin) {
 } else if (sampleFlags.length > 1 || !Number.isInteger(sampleCount) || sampleCount < 1 || sampleCount > 5) {
   console.error("Usa --samples=N una sola vez, con un entero entre 1 y 5.");
   process.exitCode = 1;
+} else if (expectedRoundFlags.length > 10 || expectedRounds.some((round) =>
+  !/^[a-z0-9][a-z0-9-]*\/[a-z0-9](?:[a-z0-9._-]|%[a-f0-9]{2})*$/i.test(round))) {
+  console.error("Usa hasta diez opciones --expect-round=programa/edicion con los segmentos de la URL pública.");
+  process.exitCode = 1;
 } else {
+  for (const round of expectedRounds) {
+    routes.push([`/beneficios/${round}`, "Ficha de convocatoria", "Ficha no disponible"]);
+  }
   for (const [path, title, unavailable, expectedMonth] of routes) {
     const timings = [];
     let completed = 0;
@@ -90,7 +99,9 @@ if (!origin) {
         if (path === "/beneficios" && sample === 0) {
           const detail = html.match(/href="(\/beneficios\/[a-z0-9._%-]+\/[a-z0-9._%-]+)"/i)?.[1];
           if (detail && new URL(detail, origin).pathname === detail) {
-            routes.push([detail, "Ficha de convocatoria", "Ficha no disponible"]);
+            if (!routes.some(([route]) => route === detail)) {
+              routes.push([detail, "Ficha de convocatoria", "Ficha no disponible"]);
+            }
           } else {
             throw new Error("el directorio no enlaza ninguna ficha para comprobar");
           }
