@@ -44,6 +44,12 @@ La [cola activa del plan maestro](../PLAN.md#cola-activa) indica qué retomar. M
 npm run app:check -- https://detector-subsidios.vercel.app --expect-round=ant-campo-milagro-sucre/2026 --expect-round=icetex-beca-maestria-nebrija/2027-2028 --expect-round=icetex-beca-maestria-uoc/2026 --expect-round=icetex-beca-maestria-china/2027-2028 --expect-round=icetex-beca-doctorado-china/2027-2028 --expect-round=icetex-descuentos-maestria-salford/2027 --expect-round=icetex-beca-gobierno-digital-singapur/2027
 ```
 
+Comprueba también el lote de cursos:
+
+```text
+npm run app:check -- https://detector-subsidios.vercel.app --expect-round=icetex-beca-tvet-singapur/2027 --expect-round=icetex-beca-analitica-india/2027 --expect-round=icetex-beca-ingles-india/2027 --expect-round=icetex-beca-liderazgo-india/2027 --expect-round=icetex-beca-mercados-carbono-singapur/2027
+```
+
 ## Inventario de becas de ICETEX
 
 En GitHub, abre **Actions → Inventario de becas ICETEX → Run workflow** y selecciona `main`. En local, con las dependencias instaladas, ejecuta `npx tsx scripts/discover-icetex-scholarships.ts`.

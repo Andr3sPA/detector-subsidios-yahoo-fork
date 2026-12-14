@@ -1,5 +1,10 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Lote de cursos cortos de ICETEX
+
+- Se verificaron los cinco enlaces restantes del inventario inicial. Se incorporaron las becas de [formación técnica](https://web.icetex.gov.co/es/-/2026-beca-100-curso-presencial-singapur-digital-solutions-for-tvet-scp) y [mercados de carbono](https://web.icetex.gov.co/es/-/tdr-curso-corto-singapur) en Singapur, y las de [analítica de datos](https://web.icetex.gov.co/es/-/beca-del-100-curso-corto-presencial-data-analytics-using-power-bi-tableau-advance-excel-in-government-sector), [inglés](https://web.icetex.gov.co/es/-/beca-ingles-itec-india) y [liderazgo](https://web.icetex.gov.co/es/-/beca-liderazgo-itec-india) en India. Inglés y liderazgo conservan el cierre por fecha, sin hora informada.
+- La revisión inicial de ICETEX queda cerrada con siete fichas nuevas y AIT Colombia 5 descartada por vencimiento. Siguen la verificación pública del lote y la revisión de los avisos rurales, con FINAGRO como prioridad. La carga en producción queda pendiente. No se requieren credenciales nuevas ni migraciones.
+
 ## 13 de diciembre de 2026 · Descuentos y formación internacional
 
 - Se revisaron tres candidatos del inventario de ICETEX. Se incorporaron los [descuentos para maestrías en Salford](https://web.icetex.gov.co/es/-/descuentos-maestrias-university-salford), con cierre el 26 de febrero de 2027, y la [beca de gobierno digital en Singapur](https://web.icetex.gov.co/es/-/beca-scp-digital-government-transformation-singapur), con cierre el 8 de febrero de 2027. [AIT Colombia 5](https://web.icetex.gov.co/es/-/academia-industry-training-ait-colombia-5) cerró el 23 de noviembre y se descartó del lote.
