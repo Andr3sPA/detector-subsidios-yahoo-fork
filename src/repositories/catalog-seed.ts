@@ -1,6 +1,7 @@
 import { eq, type SQL } from "drizzle-orm";
 import { icetexChinaEdition, icetexChinaFinancing, icetexChinaRounds } from "../services/sources/icetex-china";
 import { icetexVirtualMastersRounds } from "../services/sources/icetex-virtual-masters";
+import { antCampoMilagroSucre } from "../services/sources/ant-campo-milagro";
 import { saveOfficialRound } from "./official-round";
 import type { connectDatabase } from "../db";
 import { programRounds, programs } from "../db/schema";
@@ -29,6 +30,14 @@ export async function seedCatalog(
 
   // Las fechas corresponden al registro de la revisión en el repositorio.
   const seeds = [
+    [antCampoMilagroSucre.programId, antCampoMilagroSucre.edition, () => saveOfficialRound(db, new Date("2026-12-13T12:00:00-05:00"), {
+      ...antCampoMilagroSucre,
+      entitySlug: "ant",
+      entityName: "Agencia Nacional de Tierras",
+      entityUrl: "https://www.ant.gov.co/",
+      format: "html", benefitType: "financing", coverage: ["sucre"],
+      closesAt: null,
+    }, mode)],
     ["fondos-sapiencia-pregrados", "2027-1", () => saveSapienciaPilot(db, new Date("2026-11-26T21:18:08-05:00"), "2027-1", mode)],
     ["fondos-sapiencia-pregrados", "2026-1", () => saveSapienciaPilot(db, new Date("2026-11-27T07:34:13-05:00"), "2026-1", mode)],
     ["fondo-emprender-sena", "309 · El Peñol, Antioquia", () => saveSenaPilot(db, new Date("2026-11-27T12:02:40-05:00"), mode)],

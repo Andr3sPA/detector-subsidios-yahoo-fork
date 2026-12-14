@@ -1,11 +1,12 @@
 import { prosperidadTelasSnapshot } from "./sources/prosperidad-telas";
 import { icetexChinaEdition, icetexChinaFinancing, icetexChinaRounds } from "./sources/icetex-china";
 import { icetexVirtualMastersRounds } from "./sources/icetex-virtual-masters";
+import { antCampoMilagroSucre } from "./sources/ant-campo-milagro";
 
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento", vivienda: "Vivienda" };
 export const departments = {
   antioquia: "Antioquia", bogota: "Bogotá D. C.", caldas: "Caldas", choco: "Chocó", huila: "Huila",
-  meta: "Meta", quindio: "Quindío", risaralda: "Risaralda", tolima: "Tolima", "valle-del-cauca": "Valle del Cauca",
+  meta: "Meta", quindio: "Quindío", risaralda: "Risaralda", sucre: "Sucre", tolima: "Tolima", "valle-del-cauca": "Valle del Cauca",
 } as const;
 
 export const territorialCoverage = {
@@ -70,6 +71,20 @@ export type OfficialRequirement = {
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  {
+    programSlug: antCampoMilagroSucre.programId,
+    edition: antCampoMilagroSucre.edition,
+    topic: "emprendimiento",
+    territories: ["sucre"],
+    summary: "Cofinanciación de cultivos de ciclo corto y actividades pecuarias en Sucre.",
+    audience: "Organizaciones campesinas de Sucre afectadas por El Niño que participan en programas de acceso a tierras, reconocimiento de derechos o territorialidades campesinas de la ANT.",
+    financing: antCampoMilagroSucre.financingText,
+    applicationUrl: antCampoMilagroSucre.applicationUrl,
+    steps: [
+      "Descarga los formatos y reúne los documentos de la organización y del predio según los términos de la ANT.",
+      "Radica la iniciativa en el formulario oficial o en la Unidad de Gestión Territorial de la ANT en Sincelejo.",
+    ],
+  },
   ...icetexVirtualMastersRounds.map((round): RoundFacts => ({
     programSlug: round.programId, edition: round.edition, topic: "educacion", territories: ["nacional"],
     summary: round.summary, audience: round.audience, financing: round.financingText,

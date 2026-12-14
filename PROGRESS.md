@@ -1,5 +1,12 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Apoyos con nombres técnicos o territoriales
+
+- Datos.gov.co añade tres consultas de metadatos para cofinanciación productiva, incentivo a la capitalización y alivio financiero agropecuario. El máximo pasa a diez solicitudes secuenciales de cinco resultados. Las siete consultas originales conservan la caché condicional. Las tres nuevas se ejecutan sin persistir validadores, por lo que el cambio funciona con el esquema actual.
+- Se incorporó al catálogo curado [Campo Milagro Sucre](https://www.ant.gov.co/prensa/noticias/ant-abrio-convocatoria-para-organizaciones-campesinas-de-sucre), cofinanciación de hasta $750 millones por iniciativa para organizaciones campesinas elegibles. La recepción cierra el 30 de diciembre. Sucre queda disponible en el filtro territorial.
+- La consulta real de Datos.gov.co devolvió dos datasets para revisar entre las diez búsquedas. Campo Milagro se halló buscando avisos oficiales con vocabulario de cofinanciación. Su ficha se verificó en la ANT.
+- Siguiente paso. Cargar el lote desde **Publicar catálogo curado** tras integrar el PR y verificar la ficha filtrando por Sucre. Para ampliar el descubrimiento, inventariar los avisos y circulares de ANT y FINAGRO. Revisar cupos, canal y vigencia por edición. No se requieren claves ni variables nuevas.
+
 ## 13 de diciembre de 2026 · Inventario automático de becas ICETEX
 
 - El piloto leyó [Becas vigentes de ICETEX](https://web.icetex.gov.co/becas/becas-para-estudios-en-el-exterior/becas-vigentes) y encontró 12 enlaces únicos. Cuatro coinciden con fichas del catálogo curado y ocho quedaron para revisión. Estos ocho aún no se contabilizan como convocatorias nuevas publicadas.

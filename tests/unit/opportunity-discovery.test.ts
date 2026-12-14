@@ -33,7 +33,7 @@ function dataset(overrides: {
   };
 }
 
-it("busca siete páginas acotadas de metadatos y deduplica datasets licenciados", async () => {
+it("busca diez páginas acotadas de metadatos y deduplica datasets licenciados", async () => {
   const requested: URL[] = [];
   const waits: number[] = [];
   const { candidates, searches } = await discoverOpportunitySourceCandidates(async (input) => {
@@ -41,16 +41,17 @@ it("busca siete páginas acotadas de metadatos y deduplica datasets licenciados"
     return response([dataset(), dataset({ id: "efgh-5678", name: "Apoyos educativos", license: "Creative Commons Attribution 4.0 International" })]);
   }, async (milliseconds) => { waits.push(milliseconds); });
 
-  expect(searches).toBe(7);
+  expect(searches).toBe(10);
   expect(requested.map((url) => url.searchParams.get("q"))).toEqual([
     "convocatoria", "becas", "subsidio", "apoyo económico", "capital semilla", "estímulos culturales", "formación gratuita",
+    "cofinanciación productiva", "incentivo a la capitalización", "alivio financiero agropecuario",
   ]);
   expect(requested.every((url) =>
     url.origin === "https://api.us.socrata.com"
     && url.pathname === "/api/catalog/v1"
     && url.searchParams.get("search_context") === "datos.gov.co"
     && url.searchParams.get("limit") === "5")).toBe(true);
-  expect(waits).toEqual(Array(6).fill(1_000));
+  expect(waits).toEqual(Array(9).fill(1_000));
   expect(candidates).toHaveLength(2);
   expect(candidates[0]).toMatchObject({
     id: "abcd-1234",
@@ -69,7 +70,7 @@ it("omite fuentes no oficiales, sin licencia explícita o con indicadores de dat
   ]), async () => {});
 
   expect(candidates).toEqual([]);
-  expect(skipped).toBe(28);
+  expect(skipped).toBe(40);
 });
 
 it("omite datasets cuyos campos indican nombres o atributos personales", async () => {
@@ -79,7 +80,7 @@ it("omite datasets cuyos campos indican nombres o atributos personales", async (
   ]), async () => {});
 
   expect(candidates).toEqual([]);
-  expect(skipped).toBe(14);
+  expect(skipped).toBe(20);
 });
 
 it("no envía atribuciones que no identifican una entidad institucional", async () => {
@@ -129,5 +130,6 @@ it("reutiliza ETag y Last-Modified para el catálogo oficial y no vuelve a parse
   expect(requested[0].headers.get("if-modified-since")).toBe("Mon, 30 Nov 2026 12:00:00 GMT");
   expect(requested[0].headers.get("user-agent")).toContain("DetectorSubsidios");
   expect(writes).toHaveLength(6);
+  expect(requested.slice(7).every(({ headers }) => !headers.has("if-none-match"))).toBe(true);
   expect(writes[0]).toMatchObject({ etag: '"fresh-v2"', lastModified: "Mon, 07 Dec 2026 12:00:00 GMT" });
 });

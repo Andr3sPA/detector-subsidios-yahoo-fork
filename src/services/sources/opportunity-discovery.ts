@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const opportunityDiscoverySearchTerms = [
+const cachedSearchTerms = [
   "convocatoria",
   "becas",
   "subsidio",
@@ -8,6 +8,13 @@ export const opportunityDiscoverySearchTerms = [
   "capital semilla",
   "estímulos culturales",
   "formación gratuita",
+] as const;
+
+export const opportunityDiscoverySearchTerms = [
+  ...cachedSearchTerms,
+  "cofinanciación productiva",
+  "incentivo a la capitalización",
+  "alivio financiero agropecuario",
 ] as const;
 const pageSize = 5;
 const maxResponseBytes = 512 * 1024;
@@ -104,13 +111,16 @@ export async function discoverOpportunitySourceCandidates(
 
   for (let index = 0; index < opportunityDiscoverySearchTerms.length; index += 1) {
     if (index > 0) await wait(1_000);
+    const term = opportunityDiscoverySearchTerms[index];
+    // La restricción de la tabla de validadores cubre las siete consultas originales.
+    const termCache = index < cachedSearchTerms.length ? cache : undefined;
     const url = new URL("https://api.us.socrata.com/api/catalog/v1");
     url.search = new URLSearchParams({
       search_context: "datos.gov.co",
-      q: opportunityDiscoverySearchTerms[index],
+      q: term,
       limit: String(pageSize),
     }).toString();
-    const previous = await cache?.read(opportunityDiscoverySearchTerms[index]);
+    const previous = await termCache?.read(term);
     const headers = new Headers({
       accept: "application/json",
       "cache-control": "max-age=3600",
@@ -141,8 +151,8 @@ export async function discoverOpportunitySourceCandidates(
     }
 
     const results = searchResponseSchema.parse(await readJsonBody(response)).results;
-    await cache?.write(
-      opportunityDiscoverySearchTerms[index],
+    await termCache?.write(
+      term,
       responseValidator(response, "etag") ?? previous?.etag ?? null,
       responseValidator(response, "last-modified") ?? previous?.lastModified ?? null,
     );
