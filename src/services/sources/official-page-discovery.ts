@@ -4,7 +4,8 @@ const maxPageBytes = 512 * 1024;
 const maxRobotsBytes = 64 * 1024;
 const maxExcerptLength = 2_000;
 const minimumRequestDelayMs = 1_000;
-const allowedHosts = new Set(["prosperidadsocial.gov.co"]);
+const allowedHosts = new Set(["prosperidadsocial.gov.co", "web.icetex.gov.co"]);
+const icetexListingUrl = "https://web.icetex.gov.co/becas/becas-para-estudios-en-el-exterior/becas-vigentes";
 
 export const officialPageSources = [
   {
@@ -205,13 +206,12 @@ function assertAllowedSource(urlValue: string) {
   return url;
 }
 
-export async function discoverOfficialPageCandidates(
+function createOfficialPageReader(
   request: typeof fetch = fetch,
   wait: (milliseconds: number) => Promise<void> = (milliseconds) =>
     new Promise((resolve) => setTimeout(resolve, milliseconds)),
 ) {
   const policies = new Map<string, RobotsPolicy>();
-  const candidates: OpportunitySourceCandidate[] = [];
   let delayBeforeNextRequest = minimumRequestDelayMs;
   let hasRequested = false;
 
@@ -243,8 +243,8 @@ export async function discoverOfficialPageCandidates(
     return { response, text: await readLimitedBody(response, maxBytes) };
   };
 
-  for (const source of officialPageSources) {
-    const sourceUrl = assertAllowedSource(source.url);
+  return async (url: string) => {
+    const sourceUrl = assertAllowedSource(url);
     let policy = policies.get(sourceUrl.origin);
     if (!policy) {
       const robotsUrl = new URL("/robots.txt", sourceUrl.origin);
@@ -254,10 +254,47 @@ export async function discoverOfficialPageCandidates(
       delayBeforeNextRequest = policy.crawlDelayMs;
     }
     if (!robotsAllowsPath(policy, sourceUrl.pathname + sourceUrl.search)) {
-      throw new Error(`Robots.txt no permite consultar la fuente oficial ${source.id}.`);
+      throw new Error(`Robots.txt no permite consultar la fuente oficial ${sourceUrl.href}.`);
     }
 
     const { text: html } = await get(sourceUrl, maxPageBytes);
+    return html;
+  };
+}
+
+export async function inventoryIcetexScholarships(
+  knownUrls: readonly string[],
+  request?: typeof fetch,
+  wait?: (milliseconds: number) => Promise<void>,
+) {
+  const read = createOfficialPageReader(request, wait);
+  const html = await read(icetexListingUrl);
+  const listUrl = new URL(icetexListingUrl);
+  const links = new Set<string>();
+
+  for (const [, attrs] of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<a\s+([^>]+)>/gi)) {
+    const classes = attrs.match(/(?:^|\s)class\s*=\s*["']([^"']*)["']/i)?.[1].split(/\s+/);
+    const href = attrs.match(/(?:^|\s)href\s*=\s*["']([^"']*)["']/i)?.[1];
+    if (!classes?.includes("lnk_art_nuevo_cred") || !href || !URL.canParse(href, listUrl)) continue;
+    const link = new URL(href, listUrl);
+    if (link.origin !== listUrl.origin || link.username || link.password) continue;
+    const slug = link.pathname.match(/^\/(?:es\/)?-\/([a-z0-9-]+)\/?$/)?.[1];
+    if (slug) links.add(`${listUrl.origin}/es/-/${slug}`);
+  }
+
+  if (!links.size) throw new Error("El listado de ICETEX no devolvió enlaces de becas reconocibles.");
+  const known = new Set(knownUrls);
+  return [...links].map((url) => ({ url, inCatalog: known.has(url) }));
+}
+
+export async function discoverOfficialPageCandidates(
+  request?: typeof fetch,
+  wait?: (milliseconds: number) => Promise<void>,
+) {
+  const read = createOfficialPageReader(request, wait);
+  const candidates: OpportunitySourceCandidate[] = [];
+  for (const source of officialPageSources) {
+    const html = await read(source.url);
     const page = extractReadableOfficialPage(html);
     if (!page.text) throw new Error(`La página oficial ${source.id} no contiene texto legible.`);
     const evidenceText = [

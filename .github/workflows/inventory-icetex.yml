@@ -1,0 +1,30 @@
+name: Inventario de becas ICETEX
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inventory-icetex
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Consultar el listado oficial
+        run: |
+          npx --no-install tsx scripts/discover-icetex-scholarships.ts > "$RUNNER_TEMP/icetex.md"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/icetex.md"

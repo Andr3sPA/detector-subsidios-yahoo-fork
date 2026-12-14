@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Inventario automático de becas ICETEX
+
+- El piloto leyó [Becas vigentes de ICETEX](https://web.icetex.gov.co/becas/becas-para-estudios-en-el-exterior/becas-vigentes) y encontró 12 enlaces únicos. Cuatro coinciden con fichas del catálogo curado y ocho quedaron para revisión. Estos ocho aún no se contabilizan como convocatorias nuevas publicadas.
+- La acción manual **Inventario de becas ICETEX** genera el resumen con una consulta a `robots.txt` y una al listado. Funciona sin llaves, sin consultas a Neon y sin usar recursos de Vercel.
+- Siguiente paso. Revisar los ocho enlaces por cobertura, vigencia y duplicados por edición. Registrar cuáles se convierten en fichas públicas antes de fijar una frecuencia o ampliar el piloto a Fondo Emprender.
+
 ## 13 de diciembre de 2026 · Becas para maestrías virtuales
 
 - Se revisó el listado de becas del ICETEX y se añadieron dos convocatorias al catálogo curado. [Nebrija](https://web.icetex.gov.co/es/-/becas-maestrias-virtuales-universidad-nebrija) ofrece 150 becas del 50 % hasta el 4 de febrero de 2027. La [UOC](https://web.icetex.gov.co/es/-/becas-45-maestrias-virtuales-universitat-oberta-catalunya) ofrece 50 ayudas de aproximadamente el 45 % hasta el 16 de diciembre de 2026. Ambas cierran a las 5:00 p. m. de Colombia.

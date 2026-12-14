@@ -6,6 +6,7 @@ import {
 import {
   discoverOfficialPageCandidates,
   extractReadableOfficialPage,
+  inventoryIcetexScholarships,
 } from "../../src/services/sources/official-page-discovery";
 import {
   officialPageReviewCandidates,
@@ -16,6 +17,31 @@ import {
 
 const rentaJovenFixture = await readFile("tests/fixtures/official-pages/renta-joven.html", "utf8");
 const icetexFixture = await readFile("tests/fixtures/official-pages/icetex-calendar.html", "utf8");
+
+it("inventories official ICETEX cards once and distinguishes URLs already in the curated catalog", async () => {
+  const known = "https://web.icetex.gov.co/es/-/beca-conocida";
+  const requests: string[] = [];
+  const entries = await inventoryIcetexScholarships([known], async (input) => {
+    const url = new URL(String(input));
+    requests.push(url.pathname);
+    if (url.pathname === "/robots.txt") {
+      return new Response("User-agent: *\nDisallow:", { headers: { "content-type": "text/plain" } });
+    }
+    return new Response(`
+      <a href="/-/beca-conocida?tracking=1" class="lnk_art_nuevo_cred">Beca conocida</a>
+      <a class="link lnk_art_nuevo_cred" href="${known}#detalle">Duplicado</a>
+      <a class="lnk_art_nuevo_cred" href="/es/-/beca-nueva">Beca nueva</a>
+      <a class="lnk_art_nuevo_cred" href="https://example.com/es/-/externa">Otro dominio</a>
+      <a href="/es/-/noticia">Navegación</a>
+    `, { headers: { "content-type": "text/html" } });
+  }, async () => undefined);
+
+  expect(requests).toEqual(["/robots.txt", "/becas/becas-para-estudios-en-el-exterior/becas-vigentes"]);
+  expect(entries).toEqual([
+    { url: known, inCatalog: true },
+    { url: "https://web.icetex.gov.co/es/-/beca-nueva", inCatalog: false },
+  ]);
+});
 
 it("extracts bounded, readable official content without navigation, scripts, styles, or footer boilerplate", () => {
   const page = extractReadableOfficialPage(rentaJovenFixture);
