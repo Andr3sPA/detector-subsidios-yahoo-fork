@@ -39,3 +39,9 @@ El próximo lote empieza por Hábitat Bogotá, Fondo Emprender e ICETEX. Primero
 1. Integra las fichas revisadas en `main`. Verifica que el secreto `DATABASE_URL` de GitHub Actions apunte a la base que sirve el directorio público.
 2. En **Actions → Publicar catálogo curado → Run workflow**, selecciona `main`. La ejecución carga el seed en modo de inserción y puede repetirse. Reutiliza el secreto del descubrimiento quincenal.
 3. Revisa el resumen de la carga y ejecuta `npm run app:check -- https://detector-subsidios.vercel.app`. Confirma las fichas del lote en el directorio y sus cierres en el calendario. Registra el resultado en `Progress.md`.
+
+## Inventario de becas de ICETEX
+
+En GitHub, abre **Actions → Inventario de becas ICETEX → Run workflow** y selecciona `main`. En local, con las dependencias instaladas, ejecuta `npx tsx scripts/discover-icetex-scholarships.ts`.
+
+El resumen agrupa los enlaces por coincidencia con las fichas curadas de ICETEX del repositorio. Para los enlaces pendientes, abre la fuente y confirma fechas, cobertura, población, canal y si corresponde a una edición existente. Registra el resultado en `Progress.md`.
