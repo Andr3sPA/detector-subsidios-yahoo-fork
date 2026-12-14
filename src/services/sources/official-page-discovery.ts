@@ -4,7 +4,7 @@ const maxPageBytes = 512 * 1024;
 const maxRobotsBytes = 64 * 1024;
 const maxExcerptLength = 2_000;
 const minimumRequestDelayMs = 1_000;
-const allowedHosts = new Set(["prosperidadsocial.gov.co", "web.icetex.gov.co"]);
+const allowedHosts = new Set(["prosperidadsocial.gov.co", "web.icetex.gov.co", "www.ant.gov.co", "www.finagro.com.co"]);
 const icetexListingUrl = "https://web.icetex.gov.co/becas/becas-para-estudios-en-el-exterior/becas-vigentes";
 
 export const officialPageSources = [
@@ -206,7 +206,7 @@ function assertAllowedSource(urlValue: string) {
   return url;
 }
 
-function createOfficialPageReader(
+export function createOfficialPageReader(
   request: typeof fetch = fetch,
   wait: (milliseconds: number) => Promise<void> = (milliseconds) =>
     new Promise((resolve) => setTimeout(resolve, milliseconds)),

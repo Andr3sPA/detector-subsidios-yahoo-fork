@@ -45,3 +45,7 @@ El próximo lote empieza por Hábitat Bogotá, Fondo Emprender e ICETEX. Primero
 En GitHub, abre **Actions → Inventario de becas ICETEX → Run workflow** y selecciona `main`. En local, con las dependencias instaladas, ejecuta `npx tsx scripts/discover-icetex-scholarships.ts`.
 
 El resumen agrupa los enlaces por coincidencia con las fichas curadas de ICETEX del repositorio. Para los enlaces pendientes, abre la fuente y confirma fechas, cobertura, población, canal y si corresponde a una edición existente. Registra el resultado en `Progress.md`.
+
+## Inventario de apoyos rurales
+
+En **Actions → Inventario de apoyos rurales → Run workflow**, selecciona `main`. En local, ejecuta `npx tsx scripts/discover-rural-support.ts`. El piloto consulta la primera página de noticias de la ANT y el índice de circulares de FINAGRO. Detecta términos como ICR, LEC, cofinanciación y alivio. El informe conserva señales de cierre para relacionarlas con la circular de apertura durante la revisión.

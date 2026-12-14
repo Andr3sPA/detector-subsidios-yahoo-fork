@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Inventario de apoyos rurales
+
+- La consulta real revisó ocho avisos de la [ANT](https://www.ant.gov.co/prensa/noticias) y 30 circulares de [FINAGRO](https://www.finagro.com.co/transparencia-acceso-informacion-publica/normativa/circulares). Encontró Campo Milagro, que ya tiene ficha curada, y 20 enlaces de FINAGRO para revisar. Entre ellos hay avisos de apertura, modificaciones y cierres.
+- **Inventario de apoyos rurales** publica el resumen bajo demanda en GitHub Actions. Cada entidad requiere una lectura de `robots.txt` y una del índice. No necesita claves, base de datos ni ejecución en Vercel.
+- Siguiente paso. Contrastar la [Circular 140](https://www.finagro.com.co/sites/default/files/2026-12/Circular%20Externa%20No.%20140%20de%202026.pdf) con el [estado presupuestal de ICR](https://www.finagro.com.co/estadisticas/ejecucion-icr) y los destinos incluidos. La bolsa nacional puede cerrar por agotamiento antes del 30 de diciembre. Falta confirmar disponibilidad para presentar la ficha como abierta. Después revisar las demás circulares por edición e intermediario.
+
 ## 13 de diciembre de 2026 · Apoyos con nombres técnicos o territoriales
 
 - Datos.gov.co añade tres consultas de metadatos para cofinanciación productiva, incentivo a la capitalización y alivio financiero agropecuario. El máximo pasa a diez solicitudes secuenciales de cinco resultados. Las siete consultas originales conservan la caché condicional. Las tres nuevas se ejecutan sin persistir validadores, por lo que el cambio funciona con el esquema actual.
