@@ -1,5 +1,6 @@
 import { prosperidadTelasSnapshot } from "./sources/prosperidad-telas";
 import { icetexChinaEdition, icetexChinaFinancing, icetexChinaRounds } from "./sources/icetex-china";
+import { icetexVirtualMastersRounds } from "./sources/icetex-virtual-masters";
 
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento", vivienda: "Vivienda" };
 export const departments = {
@@ -69,6 +70,12 @@ export type OfficialRequirement = {
 };
 
 export const roundFacts: readonly RoundFacts[] = [
+  ...icetexVirtualMastersRounds.map((round): RoundFacts => ({
+    programSlug: round.programId, edition: round.edition, topic: "educacion", territories: ["nacional"],
+    summary: round.summary, audience: round.audience, financing: round.financingText,
+    applicationUrl: round.sourceUrl,
+    steps: [round.admissionStep, "Completa la postulación y adjunta los documentos exigidos en el portal de ICETEX."],
+  })),
   ...icetexChinaRounds.map(({ programId, audience, sourceUrl }): RoundFacts => ({
     programSlug: programId, edition: icetexChinaEdition, topic: "educacion", territories: ["nacional"],
     summary: "Beca del Gobierno chino para estudios presenciales, con matrícula completa y estipendio.",
