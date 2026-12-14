@@ -41,7 +41,7 @@ La [cola activa del plan maestro](../PLAN.md#cola-activa) indica qué retomar. M
 3. Revisa el resumen de la carga y prueba las fichas concretas del lote. El comando general puede pasar con una ficha antigua aunque falten las nuevas. Confirma también los cierres en el calendario y registra el resultado en [PROGRESS.md](../PROGRESS.md).
 
 ```text
-npm run app:check -- https://detector-subsidios.vercel.app --expect-round=ant-campo-milagro-sucre/2026 --expect-round=icetex-beca-maestria-nebrija/2027-2028 --expect-round=icetex-beca-maestria-uoc/2026 --expect-round=icetex-beca-maestria-china/2027-2028 --expect-round=icetex-beca-doctorado-china/2027-2028
+npm run app:check -- https://detector-subsidios.vercel.app --expect-round=ant-campo-milagro-sucre/2026 --expect-round=icetex-beca-maestria-nebrija/2027-2028 --expect-round=icetex-beca-maestria-uoc/2026 --expect-round=icetex-beca-maestria-china/2027-2028 --expect-round=icetex-beca-doctorado-china/2027-2028 --expect-round=icetex-descuentos-maestria-salford/2027 --expect-round=icetex-beca-gobierno-digital-singapur/2027
 ```
 
 ## Inventario de becas de ICETEX
