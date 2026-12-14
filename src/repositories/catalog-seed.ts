@@ -62,14 +62,14 @@ export async function seedCatalog(
         financingText: icetexChinaFinancing,
       }, mode),
     ] as const),
-    ...icetexInternationalAwardRounds.map(({ programId, programName, sourceUrl, edition, startsOn, publishedOn, closesAt, financingText }) => [
+    ...icetexInternationalAwardRounds.map(({ programId, programName, sourceUrl, edition, startsOn, publishedOn, closesAt, closesOn, financingText }) => [
       programId, edition, () => saveOfficialRound(db, new Date("2026-12-13T12:00:00-05:00"), {
         programId, programName, sourceUrl, edition, startsOn, publishedOn, closesAt, financingText,
         entitySlug: "icetex",
         entityName: "Instituto Colombiano de Crédito Educativo y Estudios Técnicos en el Exterior",
         entityUrl: "https://web.icetex.gov.co/",
         format: "html", benefitType: "financing", coverage: ["nacional"],
-        closesOn: null,
+        closesOn,
       }, mode),
     ] as const),
   ] as const;
