@@ -33,3 +33,9 @@ Son fuentes candidatas. En cada ficha registrar entidad, modalidad, público, te
 ## Qué sigue
 
 El próximo lote empieza por Hábitat Bogotá, Fondo Emprender e ICETEX. Primero inventariar y deduplicar candidatos. Después publicar las fichas que superen la revisión y conectar los apoyos continuos con la búsqueda principal. Medir mensualmente fichas útiles publicadas, oportunidades con acceso confirmado, municipios cubiertos y candidatos descartados por fuente. La fase de inventario no requiere cambios en `.env`. Las fases posteriores pueden reutilizar el entorno existente y deben verificar requisitos antes del despliegue.
+
+## Publicar un lote curado
+
+1. Integra las fichas revisadas en `main`. Verifica que el secreto `DATABASE_URL` de GitHub Actions apunte a la base que sirve el directorio público.
+2. En **Actions → Publicar catálogo curado → Run workflow**, selecciona `main`. La ejecución carga el seed en modo de inserción y puede repetirse. Reutiliza el secreto del descubrimiento quincenal.
+3. Revisa el resumen de la carga y ejecuta `npm run app:check -- https://detector-subsidios.vercel.app`. Confirma las fichas del lote en el directorio y sus cierres en el calendario. Registra el resultado en `Progress.md`.
