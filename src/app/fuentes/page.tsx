@@ -16,7 +16,7 @@ export default function Page() {
           El estado se calcula desde las fechas y no confirma que el formulario siga funcionando.
         </p>
         <p className="mt-2">
-          El flujo de descubrimiento del repositorio consulta solo metadatos de hasta siete búsquedas acotadas en Datos.gov.co:
+          El flujo de descubrimiento del repositorio consulta metadatos de Datos.gov.co con términos como cofinanciación productiva, incentivos y alivios:
           {" "}<code>npm run sources:discover:opportunities</code>. No lee filas de datasets, no guarda resultados ni agrega convocatorias.
           Los candidatos requieren revisión de la ficha individual, licencia, vigencia y posibles datos personales antes de proponer un cambio.
         </p>
