@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Publicación del catálogo curado
+
+- Vercel seguía mostrando 15 ediciones enlazadas en la primera página y 8 con el filtro de inscripciones. Las dos becas de posgrado en China ya están preparadas en el seed.
+- Se añade la acción manual **Publicar catálogo curado** para cargar fichas desde `main` con el `DATABASE_URL` existente. Esta entrega no ejecuta la carga de producción ni requiere variables nuevas.
+- Siguiente paso. Tras integrar y ejecutar la carga, comprobar las dos becas en el catálogo. Luego implementar el piloto de descubrimiento con dos fuentes oficiales y registrar candidatos, duplicados y fichas que superen la revisión. El [plan de ampliación](docs/CATALOG_GROWTH.md) documenta ambos pasos.
+
 ## 13 de diciembre de 2026 · Ruta de acceso a Fondo Emprender
 
 - Base `1f764b0`, con el PR #127 integrado. La guía de apoyos añade Emprendimiento y una ficha de capital semilla del SENA. Indica dónde buscar convocatorias y pedir orientación, y explica que la condonación depende de cumplir las condiciones del plan. [Fondo Emprender](https://www.sena.edu.co/empleabilidad/fondo-emprender) · [Acuerdo 3 de 2026](https://normograma.sena.edu.co/compilacion/docs/acuerdo_sena_0003_2026.htm).
