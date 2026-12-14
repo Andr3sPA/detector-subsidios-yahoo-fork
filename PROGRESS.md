@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Becas para maestrías virtuales
+
+- Se revisó el listado de becas del ICETEX y se añadieron dos convocatorias al catálogo curado. [Nebrija](https://web.icetex.gov.co/es/-/becas-maestrias-virtuales-universidad-nebrija) ofrece 150 becas del 50 % hasta el 4 de febrero de 2027. La [UOC](https://web.icetex.gov.co/es/-/becas-45-maestrias-virtuales-universitat-oberta-catalunya) ofrece 50 ayudas de aproximadamente el 45 % hasta el 16 de diciembre de 2026. Ambas cierran a las 5:00 p. m. de Colombia.
+- Las fichas incluyen cobertura y requisitos de admisión. La publicación queda pendiente de ejecutar la acción **Publicar catálogo curado** desde `main` después de integrar los cambios. No se requieren nuevas credenciales, variables ni migraciones.
+- Siguiente paso. Automatizar el inventario de enlaces del listado de ICETEX y contrastarlo con las fichas existentes. Registrar enlaces nuevos, duplicados y ediciones con postulación verificable antes de incorporar Fondo Emprender.
+
 ## 13 de diciembre de 2026 · Publicación del catálogo curado
 
 - Vercel seguía mostrando 15 ediciones enlazadas en la primera página y 8 con el filtro de inscripciones. Las dos becas de posgrado en China ya están preparadas en el seed.
