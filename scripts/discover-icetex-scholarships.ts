@@ -1,9 +1,9 @@
 import { icetexChinaRounds } from "../src/services/sources/icetex-china";
-import { icetexVirtualMastersRounds } from "../src/services/sources/icetex-virtual-masters";
+import { icetexInternationalAwardRounds } from "../src/services/sources/icetex-international-awards";
 import { inventoryIcetexScholarships } from "../src/services/sources/official-page-discovery";
 
 async function main() {
-  const knownUrls = [...icetexChinaRounds, ...icetexVirtualMastersRounds].map(({ sourceUrl }) => sourceUrl);
+  const knownUrls = [...icetexChinaRounds, ...icetexInternationalAwardRounds].map(({ sourceUrl }) => sourceUrl);
   const entries = await inventoryIcetexScholarships(knownUrls);
   const knownCount = entries.filter(({ inCatalog }) => inCatalog).length;
 

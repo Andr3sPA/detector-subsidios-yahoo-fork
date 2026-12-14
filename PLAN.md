@@ -4,13 +4,13 @@ Propuesta para aprobación · 25 de noviembre de 2026
 
 ## Cola activa
 
-Actualizada el 13 de diciembre de 2026. Base revisada `07590fd`, con el PR #133 integrado. Revisa [PROGRESS.md](PROGRESS.md) para conocer lo que cambió desde esa base.
+Actualizada el 13 de diciembre de 2026. Base revisada `0c47e42`, con el PR #134 integrado. Revisa [PROGRESS.md](PROGRESS.md) para conocer lo que cambió desde esa base.
 
 | Orden | Estado | Tarea | Resultado verificable |
 | --- | --- | --- | --- |
-| 1 | Pendiente en producción | Comprobar el lote curado de ICETEX y Campo Milagro Sucre. | El flujo **Publicar catálogo curado** termina correctamente y las cinco fichas esperadas pasan el chequeo público. Consulta el [procedimiento y la lista de fichas](docs/CATALOG_GROWTH.md#publicar-un-lote-curado). |
+| 1 | Pendiente en producción | Comprobar el lote curado de ICETEX y Campo Milagro Sucre. | El flujo **Publicar catálogo curado** termina correctamente y las siete fichas esperadas pasan el chequeo público. Consulta el [procedimiento y la lista de fichas](docs/CATALOG_GROWTH.md#publicar-un-lote-curado). |
 | 2 | En revisión | FINAGRO. Contrastar la Circular 140 con disponibilidad de recursos y destinos admitidos. | Registrar la fecha y evidencia de disponibilidad, el canal mediante intermediario y el límite por agotamiento. Si la disponibilidad sigue sin confirmarse, conservar el candidato pendiente o preparar una ficha de orientación. |
-| 3 | Pendiente | Completar el primer lote de nuevas oportunidades. | Revisar los ocho enlaces de ICETEX y el lote rural. Registrar aperturas verificadas, cierres, duplicados y candidatos pendientes. Priorizar fichas con cobertura y canal de acceso claros. |
+| 3 | En progreso | Completar el primer lote de nuevas oportunidades. | De los ocho enlaces iniciales de ICETEX, dos quedaron curados y uno cerró. Revisar los cinco restantes y el lote rural. Registrar aperturas verificadas, cierres, duplicados y pendientes. |
 | 4 | Pendiente | Hacer visibles los apoyos continuos de la guía desde el directorio. | Se pueden encontrar con filtros de tema y territorio y su disponibilidad se distingue de las inscripciones con fecha. |
 
 Las lecturas de fuentes y las pruebas locales usan el entorno actual. La carga en producción requiere verificar la base de destino. Registra cualquier credencial nueva antes de integrarla y avisa al responsable del despliegue.

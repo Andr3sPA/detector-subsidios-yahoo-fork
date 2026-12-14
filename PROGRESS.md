@@ -1,5 +1,10 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Descuentos y formación internacional
+
+- Se revisaron tres candidatos del inventario de ICETEX. Se incorporaron los [descuentos para maestrías en Salford](https://web.icetex.gov.co/es/-/descuentos-maestrias-university-salford), con cierre el 26 de febrero de 2027, y la [beca de gobierno digital en Singapur](https://web.icetex.gov.co/es/-/beca-scp-digital-government-transformation-singapur), con cierre el 8 de febrero de 2027. [AIT Colombia 5](https://web.icetex.gov.co/es/-/academia-industry-training-ait-colombia-5) cerró el 23 de noviembre y se descartó del lote.
+- La consulta real devolvió 12 enlaces y reconoció seis fichas curadas, incluidas las dos nuevas. De los seis enlaces sin ficha, cinco siguen pendientes de revisión manual y uno corresponde a AIT Colombia 5, ya descartado. Para publicar, confirmar la base de destino y ejecutar la carga autorizada. [El chequeo del lote](docs/CATALOG_GROWTH.md#publicar-un-lote-curado) incluye las siete fichas esperadas. No se requieren claves, cambios de entorno ni migraciones nuevas.
+
 ## 13 de diciembre de 2026 · Continuidad y comprobación de publicación
 
 - Base `07590fd`, con el PR #133 integrado. Las seis rutas de la comprobación general respondieron correctamente en Vercel. Las cinco fichas curadas de Campo Milagro y becas ICETEX de Nebrija, UOC y China devolvieron HTTP 404 en sus rutas directas. La API pública de GitHub reportó cero ejecuciones del [flujo de publicación](https://github.com/YahooAcoooount/detector_subsidios/actions/workflows/publish-catalog.yml). Falta comprobar la base de destino y ejecutar la carga.

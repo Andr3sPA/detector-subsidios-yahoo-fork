@@ -1,6 +1,6 @@
 import { prosperidadTelasSnapshot } from "./sources/prosperidad-telas";
 import { icetexChinaEdition, icetexChinaFinancing, icetexChinaRounds } from "./sources/icetex-china";
-import { icetexVirtualMastersRounds } from "./sources/icetex-virtual-masters";
+import { icetexInternationalAwardRounds } from "./sources/icetex-international-awards";
 import { antCampoMilagroSucre } from "./sources/ant-campo-milagro";
 
 export const topicLabels = { educacion: "Educación", emprendimiento: "Emprendimiento", vivienda: "Vivienda" };
@@ -85,7 +85,7 @@ export const roundFacts: readonly RoundFacts[] = [
       "Radica la iniciativa en el formulario oficial o en la Unidad de Gestión Territorial de la ANT en Sincelejo.",
     ],
   },
-  ...icetexVirtualMastersRounds.map((round): RoundFacts => ({
+  ...icetexInternationalAwardRounds.map((round): RoundFacts => ({
     programSlug: round.programId, edition: round.edition, topic: "educacion", territories: ["nacional"],
     summary: round.summary, audience: round.audience, financing: round.financingText,
     applicationUrl: round.sourceUrl,
