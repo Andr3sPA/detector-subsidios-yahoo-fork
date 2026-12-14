@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Continuidad y comprobación de publicación
+
+- Base `07590fd`, con el PR #133 integrado. Las seis rutas de la comprobación general respondieron correctamente en Vercel. Las cinco fichas curadas de Campo Milagro y becas ICETEX de Nebrija, UOC y China devolvieron HTTP 404 en sus rutas directas. La API pública de GitHub reportó cero ejecuciones del [flujo de publicación](https://github.com/YahooAcoooount/detector_subsidios/actions/workflows/publish-catalog.yml). Falta comprobar la base de destino y ejecutar la carga.
+- `app:check` acepta `--expect-round=programa/edicion` para verificar fichas concretas y su enlace oficial. El [procedimiento de publicación](docs/CATALOG_GROWTH.md#publicar-un-lote-curado) incluye el comando del lote.
+- La [cola activa](PLAN.md#cola-activa) fija el orden y el criterio de cierre para retomar en otra sesión. La Circular 140 de FINAGRO confirma la apertura de la bolsa nacional del ICR y el posible cierre anticipado por agotamiento. La página de ejecución consultada no permitió confirmar saldo disponible, por lo que la ficha queda pendiente de revisión. [Circular 140](https://www.finagro.com.co/sites/default/files/2026-12/Circular%20Externa%20No.%20140%20de%202026.pdf) · [Ejecución ICR](https://www.finagro.com.co/estadisticas/ejecucion-icr)
+
 ## 13 de diciembre de 2026 · Inventario de apoyos rurales
 
 - La consulta real revisó ocho avisos de la [ANT](https://www.ant.gov.co/prensa/noticias) y 30 circulares de [FINAGRO](https://www.finagro.com.co/transparencia-acceso-informacion-publica/normativa/circulares). Encontró Campo Milagro, que ya tiene ficha curada, y 20 enlaces de FINAGRO para revisar. Entre ellos hay avisos de apertura, modificaciones y cierres.

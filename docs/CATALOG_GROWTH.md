@@ -32,13 +32,17 @@ Son fuentes candidatas. En cada ficha registrar entidad, modalidad, público, te
 
 ## Qué sigue
 
-El próximo lote empieza por Hábitat Bogotá, Fondo Emprender e ICETEX. Primero inventariar y deduplicar candidatos. Después publicar las fichas que superen la revisión y conectar los apoyos continuos con la búsqueda principal. Medir mensualmente fichas útiles publicadas, oportunidades con acceso confirmado, municipios cubiertos y candidatos descartados por fuente. La fase de inventario no requiere cambios en `.env`. Las fases posteriores pueden reutilizar el entorno existente y deben verificar requisitos antes del despliegue.
+La [cola activa del plan maestro](../PLAN.md#cola-activa) indica qué retomar. Mide fichas útiles publicadas, oportunidades con acceso confirmado, municipios cubiertos y candidatos descartados por fuente. Registra si cada ficha quedó en el repositorio, cargada en la base o verificada públicamente.
 
 ## Publicar un lote curado
 
 1. Integra las fichas revisadas en `main`. Verifica que el secreto `DATABASE_URL` de GitHub Actions apunte a la base que sirve el directorio público.
 2. En **Actions → Publicar catálogo curado → Run workflow**, selecciona `main`. La ejecución carga el seed en modo de inserción y puede repetirse. Reutiliza el secreto del descubrimiento quincenal.
-3. Revisa el resumen de la carga y ejecuta `npm run app:check -- https://detector-subsidios.vercel.app`. Confirma las fichas del lote en el directorio y sus cierres en el calendario. Registra el resultado en `Progress.md`.
+3. Revisa el resumen de la carga y prueba las fichas concretas del lote. El comando general puede pasar con una ficha antigua aunque falten las nuevas. Confirma también los cierres en el calendario y registra el resultado en [PROGRESS.md](../PROGRESS.md).
+
+```text
+npm run app:check -- https://detector-subsidios.vercel.app --expect-round=ant-campo-milagro-sucre/2026 --expect-round=icetex-beca-maestria-nebrija/2027-2028 --expect-round=icetex-beca-maestria-uoc/2026 --expect-round=icetex-beca-maestria-china/2027-2028 --expect-round=icetex-beca-doctorado-china/2027-2028
+```
 
 ## Inventario de becas de ICETEX
 
