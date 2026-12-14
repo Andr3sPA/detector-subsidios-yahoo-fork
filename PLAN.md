@@ -4,12 +4,12 @@ Propuesta para aprobación · 25 de noviembre de 2026
 
 ## Cola activa
 
-Actualizada el 13 de diciembre de 2026. Base revisada `d45e090`, con el PR #135 integrado. Revisa [PROGRESS.md](PROGRESS.md) para conocer lo que cambió desde esa base.
+Actualizada el 13 de diciembre de 2026. Base revisada `35460ce`, con el PR #136 integrado. Revisa [PROGRESS.md](PROGRESS.md) para conocer lo que cambió desde esa base.
 
 | Orden | Estado | Tarea | Resultado verificable |
 | --- | --- | --- | --- |
 | 1 | Pendiente en producción | Comprobar el lote curado de ICETEX y Campo Milagro Sucre. | El flujo **Publicar catálogo curado** termina correctamente y las doce fichas esperadas pasan el chequeo público. Consulta el [procedimiento y la lista de fichas](docs/CATALOG_GROWTH.md#publicar-un-lote-curado). |
-| 2 | En revisión | FINAGRO. Contrastar la Circular 140 con disponibilidad de recursos y destinos admitidos. | Registrar la fecha y evidencia de disponibilidad, el canal mediante intermediario y el límite por agotamiento. Si la disponibilidad sigue sin confirmarse, conservar el candidato pendiente o preparar una ficha de orientación. |
+| 2 | Orientación preparada, edición en revisión | FINAGRO. Contrastar la Circular 140 con disponibilidad de recursos y destinos admitidos. | La guía explica el abono al crédito y el canal mediante intermediario. Para publicar la edición como abierta, registrar evidencia fechada de recursos y destinos admitidos, junto al límite por agotamiento. |
 | 3 | En progreso | Completar el primer lote de nuevas oportunidades. | La revisión de los ocho enlaces iniciales de ICETEX terminó con siete fichas curadas y una edición cerrada. Sigue el lote rural. Registrar aperturas verificadas, cierres, duplicados y pendientes por fuente. |
 | 4 | Pendiente | Hacer visibles los apoyos continuos de la guía desde el directorio. | Se pueden encontrar con filtros de tema y territorio y su disponibilidad se distingue de las inscripciones con fecha. |
 

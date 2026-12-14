@@ -1,5 +1,11 @@
 # Progreso
 
+## 13 de diciembre de 2026 · Ruta de acceso al Incentivo a la Capitalización Rural
+
+- La guía de alimentación y apoyo rural añade el ICR. Explica que el incentivo se abona al crédito, que el productor consulta a su intermediario financiero y dónde seguir la disponibilidad de recursos. [FINAGRO](https://www.finagro.com.co/atencion-servicios-ciudadania/tramites-opa-consulta-informacion/incentivos/incentivo-capitalizacion-rural) · [Ejecución ICR](https://www.finagro.com.co/estadisticas/ejecucion-icr)
+- La bolsa nacional de la Circular 140 permanece en revisión. La información consultada no confirmó recursos disponibles y la recepción puede acabar por agotamiento antes del 30 de diciembre. La orientación queda fuera del conteo de inscripciones abiertas. [Circular 140](https://www.finagro.com.co/sites/default/files/2026-12/Circular%20Externa%20No.%20140%20de%202026.pdf)
+- Siguiente paso. Confirmar disponibilidad y destinos elegibles para registrar la edición. Sigue pendiente verificar en producción las doce fichas del lote curado. La guía es estática y no requiere credenciales ni migraciones.
+
 ## 13 de diciembre de 2026 · Lote de cursos cortos de ICETEX
 
 - Se verificaron los cinco enlaces restantes del inventario inicial. Se incorporaron las becas de [formación técnica](https://web.icetex.gov.co/es/-/2026-beca-100-curso-presencial-singapur-digital-solutions-for-tvet-scp) y [mercados de carbono](https://web.icetex.gov.co/es/-/tdr-curso-corto-singapur) en Singapur, y las de [analítica de datos](https://web.icetex.gov.co/es/-/beca-del-100-curso-corto-presencial-data-analytics-using-power-bi-tableau-advance-excel-in-government-sector), [inglés](https://web.icetex.gov.co/es/-/beca-ingles-itec-india) y [liderazgo](https://web.icetex.gov.co/es/-/beca-liderazgo-itec-india) en India. Inglés y liderazgo conservan el cierre por fecha, sin hora informada.

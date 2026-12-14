@@ -216,6 +216,18 @@ test("la sección de fuentes dirige a las entidades responsables", async ({ page
   await expect(page.getByText(/No lee filas de datasets, no guarda resultados ni agrega convocatorias/)).toBeVisible();
 });
 
+test("la guía rural explica el incentivo ICR y enlaza su disponibilidad oficial", async ({ page }) => {
+  await page.goto("/transferencias");
+  const rural = page.getByRole("region", { name: "Alimentación y apoyo rural" });
+  const card = rural.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Incentivo a la Capitalización Rural (ICR)" }),
+  });
+  await expect(card.getByText(/se abona al saldo del crédito/)).toBeVisible();
+  await expect(card.getByText(/disponibilidad de la bolsa nacional está por confirmar/)).toBeVisible();
+  await expect(card.getByRole("link", { name: "Consultar disponibilidad de recursos del ICR" }))
+    .toHaveAttribute("href", "https://www.finagro.com.co/estadisticas/ejecucion-icr");
+});
+
 test("la sección de fuentes ofrece revisión técnica de solo lectura", async ({ page }) => {
   await page.goto("/fuentes");
   await page.getByRole("link", { name: "Revisar señales técnicas de fuentes" }).click();

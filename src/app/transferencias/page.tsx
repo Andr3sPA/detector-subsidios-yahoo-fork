@@ -201,6 +201,15 @@ const programs = [
     access: "Consulta los requisitos y presenta la solicitud ante la última caja a la que estuviste afiliado. Según el caso, el apoyo puede incluir aportes a salud y pensión.",
     url: "https://www.ssf.gov.co/preguntas-frecuentes-fosfec",
   },
+  {
+    name: "Incentivo a la Capitalización Rural (ICR)",
+    topic: "alimentacion",
+    entity: "FINAGRO",
+    audience: "Productores agropecuarios que financian una inversión elegible con un crédito registrado por su intermediario financiero.",
+    access: "Pregunta en tu entidad financiera si tu inversión y tu crédito pueden acceder al ICR y si hay recursos disponibles. Si FINAGRO otorga el incentivo, se abona al saldo del crédito. La disponibilidad de la bolsa nacional está por confirmar.",
+    url: "https://www.finagro.com.co/atencion-servicios-ciudadania/tramites-opa-consulta-informacion/incentivos/incentivo-capitalizacion-rural",
+    availabilityUrl: "https://www.finagro.com.co/estadisticas/ejecucion-icr",
+  },
 ] as const;
 
 export default function Page() {
@@ -225,6 +234,11 @@ export default function Page() {
                 <p className="mt-2">{program.audience}</p>
                 <p className="my-2">{program.access}</p>
                 <OfficialSourceLink href={program.url} className="font-semibold text-[var(--green)] underline">Consultar {program.name}</OfficialSourceLink>
+                {"availabilityUrl" in program && (
+                  <OfficialSourceLink href={program.availabilityUrl} className="mt-2 font-semibold text-[var(--green)] underline">
+                    Consultar disponibilidad de recursos del ICR
+                  </OfficialSourceLink>
+                )}
               </li>
             ))}
           </ul>
